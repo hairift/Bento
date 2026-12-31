@@ -42,3 +42,7 @@ Tidak ada skor piksel atau selisih tata letak. Aplikasi acuan tidak dijalankan d
 5. Lengkapi alat, bahasa, diagnostik, CLI dan audit lisensi biner sebelum menyiapkan rilis.
 
 Jalankan `python parity.py replica/features.csv --markdown` dengan skrip replica-diff untuk menghitung ulang skor dan daftar kekurangan.
+
+## Catatan pengujian perangkat
+
+Dua varian berhasil dipasang pada emulator API 36. Pengujian dengan RAM emulator 1,5 GB menunjukkan proses awal lambat dan layar hitam, sehingga perangkat bermemori rendah belum dapat direkomendasikan. Tanda tangan debug v2 diverifikasi dengan apksigner. ABI yang dikemas pada varian lengkap adalah arm64-v8a, armeabi-v7a, x86, dan x86_64. Build sumber saat ini menargetkan API 36 dengan minimum API 29. Hasil ini tidak menjamin setiap kombinasi perangkat dapat menjalankannya.

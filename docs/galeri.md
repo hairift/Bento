@@ -41,3 +41,9 @@ Viewport peramban berukuran 390 × 844. Berkas di bawah merupakan rekaman web re
 ![Konversi gambar di web](web/gambar.png)
 
 <p><img alt="Kompres video Android" src="android/kompres.png" width="30%"> <img alt="Ekstrak audio Android" src="android/audio.png" width="30%"> <img alt="Gambar menjadi PDF" src="android/gabung.png" width="30%"></p>
+
+## Pemeriksaan ukuran layar
+
+![Lima belas ukuran Beranda](ukuran.png)
+
+Pemeriksaan otomatis terakhir mencakup 1.010 elemen di 15 ukuran dari 280 × 653 hingga 3440 × 1440. Tujuh temuan awal terkait tepi layar telah diperbaiki. Masih ada 17 peringatan tumpang tindih dengan bilah navigasi tetap saat konten dapat digulir, serta satu peringatan teks pada mode ikon untuk lebar 280 piksel. Pengujian ini hanya mencakup kondisi awal Beranda.
