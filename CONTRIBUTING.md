@@ -47,3 +47,10 @@ python -m http.server 8345 --bind 127.0.0.1 --directory .100x/contoh
 2. Di terminal ketiga jalankan `python uji/layar.py`. Skrip menulis ulang gambar web dalam `docs/web`, menguji tujuh alat lokal, meminta profil publik TikTok dan menguji PIN pada profil peramban sementara.
 3. Jalankan `python uji/pdf.py` untuk memeriksa teks PDF. Gunakan `python uji/diagnostik.py` untuk menghubungi 18 situs. Lihat [hasil layanan](docs/layanan.md) untuk analisis per URL.
 4. Untuk Android, jalankan emulator uji kosong API 36 berukuran 1080 x 2340. Pilih serial lewat `ANDROID_SERIAL`, lalu jalankan `python uji/android.py`. Skrip memasang APK Lengkap debug dan memeriksa pembukaan, halaman Alat serta lembar Bagikan. Tekan Unduh pada emulator. Bandingkan hasil `adb shell sha256sum /sdcard/Download/Bento/uji-001.mp4` dengan hash sumber. Setelah selesai jalankan `adb reverse --remove tcp:8345` dan hentikan kedua server.
+
+## Pengujian tambahan 0.3.0
+
+- Jalankan `python uji/bahasa.py` dengan server Bento di port 4174. Chromium menguji pilihan bahasa, arah tulisan dan lebar Beranda serta Alat pada 360 dan 1280 piksel. Skrip menyimpan tiga gambar di `docs/web`.
+- Jalankan `python uji/perpindahan.py` ketika Beranda pada emulator API 36 (1080 x 2340) sudah terbuka. Skrip melakukan tiga putaran Alat, Bagikan, kembali, dan Beranda. Selama pengujian, PID harus tetap sama, fokus jendela sesuai, gambar tidak kosong, dan tidak boleh ada ANR dari PID tersebut. Periksa gambar di `.100x/perpindahan` untuk memastikan isi halaman.
+- Untuk uji instalasi, pakai emulator sementara tanpa akun atau data pribadi. Skrip `uji/android.py` mengaktifkan mode tetap menyala saat terhubung ke pengisi daya. Matikan emulator sementara setelah pengujian.
+- Buat paket terminal dengan `npm pack` lalu periksa isinya sebelum distribusi. Untuk pemasangan melalui `/update --pasang`, rilis GitHub harus memiliki tag versi, paket `hairift-bento-VERSI.tgz` dan digest SHA-256 yang disediakan GitHub. Perintah ini hanya memperbarui CLI global, tidak mengubah direktori sumber web.

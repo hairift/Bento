@@ -12,3 +12,4 @@ web/vendor/
 __pycache__/
 
 hasil-layanan.json
+.venv/

@@ -11,7 +11,14 @@ tujuan.mkdir(exist_ok=True,parents=True)
 def adb(*args,timeout=200):
     return subprocess.check_output(['adb','-s',serial,*args],timeout=timeout)
 def foto(nama):
-    gambar=Image.open(io.BytesIO(adb('exec-out','screencap','-p')))
+    for _ in range(8):
+        gambar=Image.open(io.BytesIO(adb('exec-out','screencap','-p')))
+        bagian=gambar.crop((20,gambar.height//10,gambar.width-20,gambar.height*9//10)).convert('L')
+        if len(bagian.getcolors(256))>50 and bagian.getextrema()[1]>150:
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError('Tampilan kosong pada '+nama)
     gambar.save(tujuan/(nama+'.png'))
     gambar.thumbnail((300,650))
     gambar.save(tujuan/(nama+'-kecil.png'))
@@ -29,10 +36,18 @@ tunggu()
 print('Android siap',flush=True)
 print(adb('install','-r','-g','android/build/outputs/apk/lengkap/debug/Bento-lengkap-debug.apk',timeout=420).decode(),flush=True)
 adb('reverse','tcp:8345','tcp:8345')
+# Gunakan emulator sementara. Layar perlu menyala selama uji interaksi.
+adb('shell','input','keyevent','KEYCODE_WAKEUP')
+adb('shell','wm','dismiss-keyguard')
+adb('shell','svc','power','stayon','true')
 adb('shell','am','force-stop','id.hairift.bento')
 print(adb('shell','am','start','-W','-n','id.hairift.bento/.Utama').decode(),flush=True)
 def proses():
-    return adb('shell','pidof','id.hairift.bento').strip().decode()
+    try:
+        return adb('shell','pidof','id.hairift.bento').strip().decode()
+    except subprocess.CalledProcessError:
+        print(adb('shell','dumpsys','activity','exit-info','id.hairift.bento').decode(errors='replace')[:1500])
+        raise RuntimeError('Proses Bento berhenti')
 pid = proses()
 def pastikan_aktif():
     if not pid or proses() != pid:

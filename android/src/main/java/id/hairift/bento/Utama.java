@@ -30,6 +30,12 @@ public class Utama extends Activity {
 
     @Override public void onCreate(Bundle awal) {
         super.onCreate(awal);
+        // Hindari menyalin bitmap satu layar ke GPU virtual pada setiap bingkai.
+        boolean virtual=Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.equals("goldfish");
+        if(!virtual && !getSystemService(ActivityManager.class).isLowRamDevice()){
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+        }
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xfffcfbf8));
         bingkai = new FrameLayout(this);
         bingkai.setBackgroundColor(0xfffcfbf8);
         setContentView(bingkai);
@@ -59,9 +65,22 @@ public class Utama extends Activity {
         menunggu();
     }
     private boolean dimulai;
+    private boolean aktif;
+    private boolean tertunda;
+    private void lanjutkan(){
+        if(layar!=null)return;
+        if(!aktif||!hasWindowFocus()||isFinishing()||isDestroyed()){
+            tertunda=true;
+            return;
+        }
+        tertunda=false;
+        mulai(false);
+    }
     @Override public void onWindowFocusChanged(boolean fokus){
         super.onWindowFocusChanged(fokus);
-        if(!fokus || dimulai || bingkai==null)return;
+        if(!fokus||bingkai==null)return;
+        if(tertunda && aktif){bingkai.post(this::lanjutkan);return;}
+        if(dimulai)return;
         dimulai=true;
         // Jawab peristiwa fokus dahulu supaya pemuatan Chromium tidak menahan masukan.
         bingkai.post(()->{
@@ -70,7 +89,7 @@ public class Utama extends Activity {
                 new WebViewStartUpConfig.Builder(pekerja).build(),
                 new WebViewOutcomeReceiver<WebViewStartUpResult,WebViewStartupException>(){
                     @Override public void onResult(WebViewStartUpResult hasil){
-                        bingkai.post(()->mulai(false));
+                        bingkai.post(Utama.this::lanjutkan);
                     }
                     @Override public void onError(WebViewStartupException galat){
                         bingkai.post(()->gagal("WebView belum siap. Periksa pembaruan Android System WebView."));
@@ -117,6 +136,7 @@ public class Utama extends Activity {
         }
         bingkai.postDelayed(()->{
             if(isDestroyed()||sesi!=generasi||siap||ulang.getVisibility()==View.VISIBLE)return;
+            if(!aktif){lepaskan();tertunda=true;return;}
             if(!pemulihan)mulai(true);
             else gagal("Halaman belum siap. Perbarui WebView atau coba lagi.");
         },pemulihan?30000:20000);
@@ -124,7 +144,7 @@ public class Utama extends Activity {
     private void buatLayar(int sesi,boolean pemulihan){
         layar = new WebView(this);
         layar.setBackgroundColor(0xfffcfbf8);
-        if(pemulihan)layar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        if(pemulihan && bingkai.isHardwareAccelerated())layar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bingkai.addView(layar,0,new FrameLayout.LayoutParams(-1,-1));
         WebSettings opsi = layar.getSettings();
         opsi.setJavaScriptEnabled(true);
@@ -181,6 +201,27 @@ public class Utama extends Activity {
     @JavascriptInterface public void tampil(int sesi){
         runOnUiThread(()->{
             if(sesi!=generasi||layar==null)return;
+            if(!bingkai.isHardwareAccelerated()){
+                // Tunggu gambar pertama sebelum melepas layar pembuka.
+                WebView asal=layar;
+                asal.getViewTreeObserver().addOnDrawListener(new ViewTreeObserver.OnDrawListener(){
+                    boolean selesai;
+                    @Override public void onDraw(){
+                        if(selesai||sesi!=generasi||asal!=layar||asal.getContentHeight()==0)return;
+                        selesai=true;
+                        asal.post(()->{
+                            if(asal.getViewTreeObserver().isAlive())asal.getViewTreeObserver().removeOnDrawListener(this);
+                            if(sesi!=generasi||asal!=layar)return;
+                            siap=true;
+                            pembuka.setVisibility(View.GONE);
+                            android.util.Log.i("Bento","Beranda siap");
+                        });
+                    }
+                });
+                pembuka.getBackground().setAlpha(254);
+                asal.invalidate();
+                return;
+            }
             layar.postVisualStateCallback(sesi,new WebView.VisualStateCallback(){
                 @Override public void onComplete(long id){
                     if(id!=generasi||layar==null)return;
@@ -190,6 +231,17 @@ public class Utama extends Activity {
                 }
             });
         });
+    }
+    @Override protected void onPause(){
+        aktif=false;
+        if(layar!=null)layar.onPause();
+        super.onPause();
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        aktif=true;
+        if(layar!=null)layar.onResume();
+        if(tertunda && hasWindowFocus())bingkai.post(this::lanjutkan);
     }
     @Override protected void onDestroy(){
         ++generasi;
@@ -299,7 +351,9 @@ public class Utama extends Activity {
             String isi="null",galat="null";
             try{
                 JSONObject data=new JSONObject(masukan);
-                if(jalur.equals("baca"))isi=bacaPublik(data);
+                if(jalur.equals("hilang"))isi=Koleksi.hilang(this);
+                else if(jalur.equals("album"))Koleksi.gabung(this,data.getString("id"));
+                else if(jalur.equals("baca"))isi=bacaPublik(data);
                 else if(jalur.equals("analisis")){
                     isi=Mesin.analisis(this,data);
                 }else if(jalur.equals("daftar"))isi=Unduhan.daftar(this);

@@ -64,3 +64,27 @@ test("Estimasi menyertakan audio bila aliran terpisah", () => {
     145,
   );
 });
+
+test("Sembilan penyedia awan mempertahankan alamat dan kode dari teks", () => {
+  for (const domain of [
+    "pan.quark.cn",
+    "drive.uc.cn",
+    "pan.baidu.com",
+    "pan.xunlei.com",
+    "115.com",
+    "www.123pan.com",
+    "contoh.lanzou.com",
+    "www.aliyundrive.com",
+    "www.alipan.com",
+  ]) {
+    const alamat = "https://" + domain + "/s/abc";
+    assert.deepEqual(penyimpanan("Album " + alamat + " kode: t7Xa"), {
+      alamat,
+      kode: "t7Xa",
+    });
+    assert.equal(
+      penyimpanan("https://" + domain + ".example.net/s/abc kode: t7Xa"),
+      null,
+    );
+  }
+});

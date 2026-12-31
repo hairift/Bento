@@ -9,3 +9,9 @@ Peramban Android memuat situs eksternal tanpa antarmuka JavaScript milik Bento. 
 Riwayat web dan CLI disimpan sebagai SQLite lokal. Pengaturan web tersimpan di penyimpanan peramban. Pada Android, riwayat ada di penyimpanan privat aplikasi dan media hasil unduhan masuk ke direktori publik. Kunci tampilan menggunakan PIN lokal dengan garam acak dan PBKDF2. Biometrik opsional memakai dialog sistem Android. Kunci ini tidak mengenkripsi berkas, tidak berlaku untuk CLI dan tidak menggantikan penguncian perangkat.
 
 Menghapus riwayat tidak menghapus media. Hapus media melalui pengelola berkas jika diperlukan. Server web hanya mendengarkan alamat loopback. Jangan meneruskannya ke internet atau jaringan bersama.
+
+## Sesi layanan opsional
+
+Web lokal dan CLI dapat memakai berkas sesi Netscape yang Anda sediakan secara eksplisit untuk satu layanan. Contohnya, variabel `BENTO_SESI_REDDIT` menunjuk ke lokasi absolut berkas khusus Reddit di luar proyek. Variabel serupa tersedia untuk Douyin, RedNote, Instagram, Twitter, TikTok, Bilibili, YouTube, Facebook, Weibo, Pinterest dan SoundCloud. Gunakan nama layanan dalam huruf kapital. Hanya gunakan akun milik Anda dan media yang boleh disimpan.
+
+Bento tidak membaca penyimpanan peramban. Mesin menerima salinan sementara agar perubahan sesi tidak menimpa berkas sumber. Salinan dihapus saat proses selesai atau gagal secara normal. Penghentian paksa komputer bisa menyisakan salinan di folder sementara sistem. Jangan mengunggah berkas sesi, basis data atau log mentah ke GitHub.

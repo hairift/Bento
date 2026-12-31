@@ -1,3 +1,5 @@
+import { pasangBahasa, artikan } from "./bahasa.mjs";
+const terjemahkan = pasangBahasa();
 import {
   layanan,
   penyedia,
@@ -22,8 +24,9 @@ const aman = (s) =>
     .replaceAll('"', "&quot;");
 const ikon = (n) => '<i data-i="' + n + '"></i>';
 function gambar() {
+  terjemahkan();
   document
-    .querySelectorAll("[data-i]")
+    .querySelectorAll("[data-i]:not([style])")
     .forEach((i) =>
       i.style.setProperty("--ikon", "url(vendor/" + i.dataset.i + ".svg)"),
     );
@@ -50,14 +53,14 @@ let waktu;
 export function pesan(teks) {
   let el = $("output");
   el.hidden = false;
-  el.textContent = teks;
+  el.textContent = artikan(teks);
   clearTimeout(waktu);
   waktu = setTimeout(() => (el.hidden = true), 4800);
 }
-export function buka(judul, html) {
+export function buka(judul, html, terjemahJudul = true) {
   dialog.innerHTML =
     '<div class="judul"><h2>' +
-    aman(judul) +
+    aman(terjemahJudul ? artikan(judul) : judul) +
     "</h2>" +
     tombol("x", "Tutup", 'id="tutup"') +
     "</div>" +
@@ -332,6 +335,7 @@ $("#masuk").onsubmit = async (e) => {
               batas: pilihan.batas || 3,
             });
             localStorage[kunci] = nomor;
+            if (ponsel) segar();
             el.remove();
             if (!$("#hasil").children.length) {
               kolom.value = "";
@@ -417,11 +421,11 @@ function daftarHtml() {
         "</b><small>" +
         aman(new URL(x.url).hostname) +
         " · " +
-        x.status +
+        aman(artikan(x.status)) +
         " " +
         ukuran(x.berkas?.reduce((a, b) => a + b.ukuran, 0)) +
         " · " +
-        new Date(x.waktu).toLocaleDateString("id-ID") +
+        new Date(x.waktu).toLocaleDateString(document.documentElement.lang) +
         "</small>" +
         (aktif
           ? '<progress max="100" value="' + (x.persen || 0) + '"></progress>'
@@ -539,7 +543,7 @@ function pindah(n, terbuka = false) {
       '<div class="grid">' + alat.map((_, i) => kartu(i)).join("") + "</div>";
   else if (n === 5) {
     badan.innerHTML +=
-      '<label>Pola nama berkas<input id="pola" value="' +
+      '<label>Bahasa<select id="bahasa" dir="auto"></select></label><label>Pola nama berkas<input id="pola" value="' +
       aman(pilihan.pola || "{title}") +
       '"><small>{title} · {platform} · {date} · {time} · {quality} · {num}</small></label><label>Unduhan bersamaan<input id="batas" type="number" min="1" max="20" value="' +
       (pilihan.batas || 3) +
@@ -563,7 +567,7 @@ function pindah(n, terbuka = false) {
             "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.2.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.3.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(
@@ -718,13 +722,18 @@ function pindah(n, terbuka = false) {
             (x) => x.value,
           ),
         );
-      $("#bersih").onclick = () =>
-        lepas(
-          daftar
-            .filter((x) => x.status === "Selesai" && !x.berkas?.length)
-            .map((x) => x.id),
-        );
-      if (ponsel) $("#bersih").hidden = true;
+      $("#bersih").onclick = async () => {
+        try {
+          const ids = ponsel
+            ? await api("hilang")
+            : daftar
+                .filter((x) => x.status === "Selesai" && !x.berkas?.length)
+                .map((x) => x.id);
+          await lepas(ids);
+        } catch (e) {
+          pesan(e.message);
+        }
+      };
     }
     if (n)
       $("[type=search]").oninput = (e) => {
@@ -762,6 +771,7 @@ document.addEventListener("click", async (e) => {
                 '<button data-file="' + i + '">' + aman(x.nama) + "</button>",
             )
             .join("") || "Berkas sudah dipindahkan."),
+        false,
       );
       dialog.querySelectorAll("[data-file]").forEach(
         (el) =>
@@ -790,7 +800,7 @@ document.addEventListener("click", async (e) => {
                   e.offsetX > media.clientWidth / 2 ? 10 : -10);
           }),
       );
-      if (!ponsel && item.berkas.some((x) => tipe(x.nama) === "Foto")) {
+      if (item.berkas.some((x) => tipe(x.nama) === "Foto")) {
         let gabung = document.createElement("button");
         gabung.textContent = "Gabung foto menjadi PDF";
         gabung.onclick = async () => {
@@ -843,7 +853,26 @@ async function tempelOtomatis() {
 window.addEventListener("focus", tempelOtomatis);
 pindah(0);
 
-setInterval(segar, 1500);
+// Hentikan permintaan berkala ketika aplikasi tertutup atau antrean Android kosong.
+let menyegarkan = false;
+async function pantau() {
+  if (menyegarkan || document.hidden) return;
+  menyegarkan = true;
+  try {
+    await segar();
+  } finally {
+    menyegarkan = false;
+  }
+}
+setInterval(() => {
+  if (
+    !ponsel ||
+    daftar.some((x) => ["Menunggu", "Mengunduh"].includes(x.status))
+  )
+    pantau();
+}, 1500);
+document.addEventListener("visibilitychange", pantau);
+window.addEventListener("focus", pantau);
 if (ponsel && ponsel.bagikan())
   setTimeout(() => window.bagikan(ponsel.bagikan()), 100);
 

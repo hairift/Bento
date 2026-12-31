@@ -1,6 +1,26 @@
+import { fotoPublik, unduhKumpulan } from "./kumpulan.mjs";
+import { DatabaseSync } from "node:sqlite";
+import { langsung, salin } from "./langsung.mjs";
+import { spawn } from "node:child_process";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tautan, format, namaBerkas, ringkas } from "./web/inti.mjs";
+import { denganSesi } from "./sesi.mjs";
 import { bandcamp, unduhAlbum } from "./bandcamp.mjs";
 import { penyedia, katalog, informasi, sumberPublik } from "./web/penyedia.mjs";
-const galeri = process.env.BENTO_GALERI || "gallery-dl";
+function programLokal(nama) {
+  const lokasi = join(
+    import.meta.dirname,
+    ".venv",
+    process.platform === "win32" ? "Scripts" : "bin",
+    nama + (process.platform === "win32" ? ".exe" : ""),
+  );
+  return existsSync(lokasi) ? lokasi : nama;
+}
+const galeri = process.env.BENTO_GALERI || programLokal("gallery-dl");
+const pengunduh = process.env.BENTO_YTDLP || programLokal("yt-dlp");
 const fotoBaru = new Set([
   "TikTok",
   "Twitter",
@@ -26,27 +46,11 @@ async function bacaSumber(url) {
   if (!r.ok) throw Error("Sumber menjawab HTTP " + r.status);
   return r;
 }
-import { langsung, salin } from "./langsung.mjs";
-import { spawn } from "node:child_process";
-import { homedir } from "node:os";
-import { join, extname } from "node:path";
-import {
-  mkdirSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-  renameSync,
-  readdirSync,
-  statSync,
-} from "node:fs";
-import { randomUUID } from "node:crypto";
-import { tautan, format, namaBerkas, ringkas } from "./web/inti.mjs";
 export const folder = join(
   process.env.BENTO_DIR || join(homedir(), "Downloads"),
   "Bento",
 );
 mkdirSync(folder, { recursive: true });
-import { DatabaseSync } from "node:sqlite";
 const db = new DatabaseSync(join(folder, ".bento.sqlite"));
 db.exec(
   "PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, data TEXT, pemilik INTEGER); CREATE TABLE IF NOT EXISTS urutan(situs TEXT PRIMARY KEY, nomor INTEGER)",
@@ -126,22 +130,29 @@ export async function analisis(url, foto = false) {
       try {
         return await analisisFoto(url);
       } catch (g) {
-        throw Error(e.message + " � " + g.message);
+        throw Error(e.message + " / " + g.message);
       }
     throw e;
   }
 }
-async function analisisFoto(url) {
-  let data = await jalankan(galeri, [
-    ...argFoto,
-    "--range",
-    "1-100",
-    "-g",
-    "--",
-    url,
-  ]);
+async function alamatFoto(url) {
+  let data = await denganSesi(url, (sesi) =>
+    jalankan(galeri, [
+      ...sesi,
+      ...argFoto,
+      "--range",
+      "1-100",
+      "-g",
+      "--",
+      url,
+    ]),
+  );
   let daftar = data.split(/\r?\n/).filter((x) => /^https?:/.test(x));
   if (!daftar.length) throw Error("Tidak ada foto publik.");
+  return daftar;
+}
+async function analisisFoto(url) {
+  const daftar = await alamatFoto(url);
   return {
     judul:
       penyedia(url) +
@@ -164,21 +175,25 @@ async function video(url) {
       jumlah: 1,
       langsung: true,
     };
-  const hasil = await jalankan("yt-dlp", [
-    "--ignore-config",
-    "--socket-timeout",
-    "15",
-    "--retries",
-    "1",
-    "-J",
-    "--flat-playlist",
-    "--",
-    url,
-  ]);
+  const hasil = await denganSesi(url, (sesi) =>
+    jalankan(pengunduh, [
+      ...sesi,
+      "--ignore-config",
+      "--socket-timeout",
+      "15",
+      "--retries",
+      "1",
+      "-J",
+      "--flat-playlist",
+      "--",
+      url,
+    ]),
+  );
   return ringkas(JSON.parse(hasil));
 }
 function jalankan(program, arg, item) {
   return new Promise((selesai, gagal) => {
+    if (item && item.status !== "Mengunduh") return selesai("");
     const proses = spawn(program, arg, {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
@@ -238,7 +253,7 @@ export function tambah({
         : undefined,
     judul: judul || new URL(url).hostname,
     kualitas,
-    batas: Math.max(1, Math.min(20, +batas || 3)),
+    batas: Math.max(1, Math.min(20, Math.trunc(+batas || 3))),
     status: "Menunggu",
     waktu: Date.now(),
   };
@@ -247,6 +262,14 @@ export function tambah({
   daftar.unshift(item);
   antre();
   return item;
+}
+function catatBagian(item) {
+  if (milik.has(item.id) && item.status === "Mengunduh")
+    db.prepare("UPDATE media SET data=? WHERE id=? AND pemilik=?").run(
+      JSON.stringify(item),
+      item.id,
+      process.pid,
+    );
 }
 function antre() {
   for (let item of [...daftar].reverse())
@@ -261,33 +284,52 @@ function antre() {
 }
 async function unduh(item) {
   item.status = "Mengunduh";
+  item.gerak = Date.now();
+  // Pesan slot sebelum menyalin konfigurasi sesi yang berjalan asinkron.
+  aktif.set(item.id, { kill() {} });
   item.pesan = "";
   let lokasi = join(folder, item.id);
-  mkdirSync(lokasi, { recursive: true });
   try {
+    mkdirSync(lokasi, { recursive: true });
     if (
       penyedia(item.url) === "Bandcamp" &&
       /^\/(album|track)\//.test(new URL(item.url).pathname)
     )
-      await unduhAlbum(item, lokasi, aktif);
-    else if (item.foto)
-      await jalankan(
-        galeri,
-        [
-          ...argFoto,
-          "--windows-filenames",
-          ...(penyedia(item.url) === "Pixiv" ? ["--ugoira", "mp4"] : []),
-          "-D",
+      await unduhAlbum(item, lokasi, aktif, catatBagian);
+    else if (item.foto) {
+      const sumber =
+        penyedia(item.url) === "Pixiv" ? [] : await alamatFoto(item.url);
+      if (item.status !== "Mengunduh") return;
+      if (sumber.length < 100 && fotoPublik(sumber)) {
+        await unduhKumpulan(
+          item,
+          sumber.map((url) => ({ url })),
           lokasi,
-          "-f",
-          item.nama.replace(/[{}]/g, "_") +
-            "-{filename:[0:70]}-{num|id|page|index|filename!s:[0:18]}.{extension}",
-          "--",
-          item.url,
-        ],
-        item,
-      );
-    else if (
+          aktif,
+          "foto",
+          catatBagian,
+        );
+      } else
+        await denganSesi(item.url, (sesi) =>
+          jalankan(
+            galeri,
+            [
+              ...sesi,
+              ...argFoto,
+              "--windows-filenames",
+              ...(penyedia(item.url) === "Pixiv" ? ["--ugoira", "mp4"] : []),
+              "-D",
+              lokasi,
+              "-f",
+              item.nama.replace(/[{}]/g, "_") +
+                "-{filename:[0:70]}-{num|id|page|index|filename!s:[0:18]}.{extension}",
+              "--",
+              item.url,
+            ],
+            item,
+          ),
+        );
+    } else if (
       langsung(item.url) ||
       item.sumber ||
       (item.kualitas === "auto" &&
@@ -297,29 +339,32 @@ async function unduh(item) {
     )
       await salin(item, lokasi, aktif);
     else
-      await jalankan(
-        "yt-dlp",
-        [
-          "--ignore-config",
-          "--continue",
-          "--newline",
-          "--restrict-filenames",
-          "--windows-filenames",
-          "--socket-timeout",
-          "20",
-          "-N",
-          "3",
-          "--progress-template",
-          "%(progress._percent_str)s • %(progress._total_bytes_estimate_str)s • %(progress._speed_str)s",
-          "-P",
-          lokasi,
-          "-o",
-          item.nama + "-%(autonumber)03d.%(ext)s",
-          ...format(item.kualitas),
-          "--",
-          item.url,
-        ],
-        item,
+      await denganSesi(item.url, (sesi) =>
+        jalankan(
+          pengunduh,
+          [
+            ...sesi,
+            "--ignore-config",
+            "--continue",
+            "--newline",
+            "--restrict-filenames",
+            "--windows-filenames",
+            "--socket-timeout",
+            "20",
+            "-N",
+            "3",
+            "--progress-template",
+            "%(progress._percent_str)s • %(progress._total_bytes_estimate_str)s • %(progress._speed_str)s",
+            "-P",
+            lokasi,
+            "-o",
+            item.nama + "-%(autonumber)03d.%(ext)s",
+            ...format(item.kualitas),
+            "--",
+            item.url,
+          ],
+          item,
+        ),
       );
     if (item.status === "Mengunduh") {
       if (!berkas(item).length) throw Error("Berkas tidak ditemukan");
@@ -341,6 +386,7 @@ export function berkas(item) {
           (n) =>
             !n.endsWith(".part") &&
             !n.endsWith(".ytdl") &&
+            !/\.(temp|f[0-9]+)\.[^.]+$/i.test(n) &&
             statSync(join(lokasi, n)).isFile(),
         )
         .map((n) => ({

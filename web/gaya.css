@@ -97,7 +97,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 232px;
-  border-right: 1px solid var(--garis);
+  border-inline-end: 1px solid var(--garis);
   background: var(--kertas);
   padding: 30px 20px;
   display: flex;
@@ -137,7 +137,7 @@ aside small {
   padding: 15px;
 }
 main {
-  margin-left: 232px;
+  margin-inline-start: 232px;
   padding: 0 5vw 90px;
 }
 section,
@@ -261,7 +261,7 @@ form > i,
   align-items: flex-start;
   flex-direction: column;
   gap: 15px;
-  text-align: left;
+  text-align: start;
 }
 .kotak i,
 .ubin {
@@ -396,7 +396,7 @@ dialog img {
     padding: 24px 10px;
   }
   main {
-    margin-left: 182px;
+    margin-inline-start: 182px;
     padding-inline: 3vw;
   }
   article {
@@ -652,4 +652,45 @@ pre {
   border: 1px solid currentColor;
   border-radius: 12px;
   text-align: center;
+}
+
+[dir="rtl"] .lukisan {
+  transform: scaleX(-1);
+  inset-inline-end: 0;
+  right: auto;
+}
+[dir="rtl"] [data-i="arrow-right"],
+[dir="rtl"] [data-i="chevron-right"] {
+  transform: scaleX(-1);
+}
+[dir="rtl"] textarea,
+[dir="rtl"] #pola {
+  direction: ltr;
+  text-align: right;
+}
+[dir="rtl"] .isi {
+  unicode-bidi: plaintext;
+}
+[dir="rtl"] aside {
+  right: 0;
+}
+html:not([lang="id"]) article h1 {
+  overflow-wrap: anywhere;
+  max-width: 66%;
+}
+html:not([lang="id"]) nav button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html:not([lang="id"]) .kotak {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  html:not([lang="id"]) nav button {
+    font-size: clamp(10px, 2.6vw, 12px);
+    padding-inline: 1px;
+  }
+  html:not([lang="id"]) .judul {
+    flex-wrap: wrap;
+  }
 }

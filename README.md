@@ -2,9 +2,9 @@
 
 <h1 align="center">Bento</h1>
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
-<p align="center"><img alt="Versi 0.2.0 pratinjau" src="https://img.shields.io/badge/versi-0.2.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
+<p align="center"><img alt="Versi 0.3.0 pratinjau" src="https://img.shields.io/badge/versi-0.3.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
-**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Pada emulator API 36, Beranda tampil tetapi dua percobaan berpindah ke Alat dan Bagikan memicu penghentian aplikasi. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. APK Lengkap 0.3.0 melewati tiga putaran perpindahan layar tanpa ANR pada emulator API 36 setelah perbaikan. Perangkat ARM dan APK Ringan terbaru belum diuji saat berjalan. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
 
 ![Beranda web](docs/web/beranda.png)
 
@@ -17,11 +17,13 @@
 Pasang Node.js 22.13 atau yang lebih baru, [yt-dlp](https://github.com/yt-dlp/yt-dlp) dan [FFmpeg](https://ffmpeg.org/). Pastikan perintah `yt-dlp --version`, `ffmpeg -version` dan `ffprobe -version` bisa berjalan di terminal. Dari folder proyek, jalankan
 
 ```sh
+python -m venv .venv
+python -m pip --python .venv install -r requirements.txt
 npm ci
 npm start
 ```
 
-Untuk mengunduh seri foto di web dan CLI, pasang [gallery-dl](https://github.com/mikf/gallery-dl) dengan `pipx install gallery-dl`. Jika perlu, isi `BENTO_GALERI` dengan lokasi program. Bento mengabaikan konfigurasi bawaan. Untuk sumber yang memerlukan akun, `BENTO_GALERI_KONFIG` bisa menunjuk ke berkas konfigurasi lokal tepercaya milik Anda. Jangan menyimpan token dalam repositori.
+Gunakan Python 3.11 dan pip 22.3+ untuk membuat lingkungan terpisah berisi yt-dlp dan [gallery-dl](https://github.com/mikf/gallery-dl). Bento mendahulukan program dalam `.venv` di akar proyek. Jika perlu, isi `BENTO_YTDLP` dan `BENTO_GALERI` dengan lokasi program masing-masing. Bento mengabaikan konfigurasi bawaan. Untuk sumber yang memerlukan akun, `BENTO_GALERI_KONFIG` bisa menunjuk ke berkas konfigurasi lokal tepercaya milik Anda. Jangan menyimpan token dalam repositori.
 
 Buka [Bento lokal](http://127.0.0.1:4173). Biarkan terminal terbuka selama mengunduh. Tekan Ctrl+C setelah selesai. Jika port sudah dipakai, tetapkan variabel lingkungan `PORT` ke port kosong.
 
@@ -53,6 +55,7 @@ Opsi `-p` menyusun foto JPG, PNG atau WebP yang selesai diunduh menjadi satu PDF
 | Perintah interaktif | Fungsi |
 | --- | --- |
 | /history | Nomor, status dan judul |
+| /resume 2 | Lanjutkan entri kedua yang dijeda, gagal atau dibatalkan |
 | /play 2 | Buka berkas pertama entri kedua |
 | /delete 2 | Lepas entri kedua dari riwayat |
 | /stats | Jumlah entri dan hasil selesai |
@@ -61,6 +64,7 @@ Opsi `-p` menyusun foto JPG, PNG atau WebP yang selesai diunduh menjadi satu PDF
 | /config pola {title}-{num} | Ubah pola nama unduhan berikutnya |
 | /config kualitas 720 | Pilih batas tinggi, `auto` atau `mp3` |
 | /update | Baca catatan dan tautan rilis stabil di GitHub |
+| /update --pasang | Pasang versi CLI lebih baru secara global bila paket resmi dan SHA-256 tersedia |
 | /clear | Bersihkan terminal |
 | /keluar | Tutup sesi |
 
@@ -86,7 +90,11 @@ Simpan hasil dengan mengeklik nama berkas setelah proses selesai. Pada web, konv
 
 ## Riwayat dan privasi
 
-Aktifkan **Kunci tampilan** di Pengaturan untuk melindungi Galeri, Riwayat atau keduanya dengan PIN 6–12 angka. Biometrik bersifat opsional pada Android. Kunci ini hanya berlaku di antarmuka Bento dan tidak mengenkripsi berkas. Pengaturan juga menyediakan navigasi kaca. Di Riwayat, tandai beberapa entri untuk dihapus atau gunakan pembersihan berkas hilang di web.
+Aktifkan **Kunci tampilan** di Pengaturan untuk melindungi Galeri, Riwayat atau keduanya dengan PIN 6–12 angka. Biometrik bersifat opsional pada Android. Kunci ini hanya berlaku di antarmuka Bento dan tidak mengenkripsi berkas. Pengaturan juga menyediakan navigasi kaca. Di Riwayat, tandai beberapa entri untuk dihapus atau gunakan pembersihan berkas hilang. Di Android pemeriksaan dibatasi pada MediaStore agar riwayat kartu SD yang sedang dilepas tidak ikut dihapus.
+
+## Bahasa
+
+Pilih bahasa dari Pengaturan. Halaman akan dimuat ulang dan pilihan disimpan pada perangkat. Navigasi, judul alat dan status tersedia dalam bahasa Indonesia, Inggris, Spanyol, Rusia, Tagalog, Hindi, Mandarin sederhana, Korea, Jepang, Arab dan Kurdi Sorani. Dua bahasa terakhir memakai tata letak kanan ke kiri. Dialog sistem, beberapa pesan dan petunjuk alat belum diterjemahkan sepenuhnya.
 
 ## Pengaturan dan pemecahan masalah
 

@@ -1,6 +1,6 @@
 import { open, stat, rename, rm } from "node:fs/promises";
 import { createReadStream, createWriteStream } from "node:fs";
-import { join } from "node:path";
+import { join, basename } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createHash } from "node:crypto";
 import { ukuran } from "./web/inti.mjs";
@@ -82,6 +82,7 @@ export async function transfer(item, folder, aktif) {
     if (!diterima || (total && diterima !== total))
       throw Error("Berkas tidak lengkap.");
     await rename(tujuan + ".part", tujuan);
+    return basename(tujuan);
   }
   try {
     const cek = await ambil("HEAD").catch(() => null);
@@ -173,6 +174,7 @@ export async function transfer(item, folder, aktif) {
       throw Error("Ukuran berkas tidak cocok.");
     await rename(tujuan + ".part", tujuan);
     await Promise.all(potongan.map((x) => rm(x.lokasi, { force: true })));
+    return basename(tujuan);
   } finally {
     kendali.abort();
   }

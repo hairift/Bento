@@ -1,28 +1,30 @@
-# Perbandingan Bento 0.2.0 dan Mori 4.10.0
+# Perbandingan Bento 0.3.0 dan Mori 4.10.0
 
-Dari 66 kemampuan pada [matriks fitur](features.csv), 22 tersedia, 43 sebagian dan satu belum tersedia. Skor replica-diff adalah **65,9 dari 100**. Setiap baris parsial bernilai setengah. Skor ini mengukur cakupan implementasi, bukan persentase keberhasilan pengujian.
+Dari 66 kemampuan pada [matriks fitur](features.csv), 25 tersedia, 40 sebagian dan satu belum tersedia. Skor replica-diff naik dari 65,9 menjadi **68,2 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
-| Area | Skor | Batas utama |
+| Area | Skor | Hasil dan batas uji |
 | --- | ---: | --- |
-| Platform | 50,0 | [11 analisis media, dua katalog, lima terhambat](../docs/layanan.md). Belum ada verifikasi menyeluruh per platform. |
-| Aplikasi | 56,2 | Android debug dan web lokal. Belum ada iOS maupun sebelas bahasa dan RTL. |
-| Unduhan | 73,5 | Album, kartu SD fisik dan pemulihan di latar belakang perlu pengujian lebih lanjut. |
+| Platform | 50,0 | [Sembilan contoh audio atau video, dua JPG, dua katalog dan lima terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
+| Aplikasi | 56,2 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
 | Koleksi | 75,0 | Belum ada verifikasi biometrik dan karusel dari layanan eksternal. |
-| CLI | 75,0 | Pembaruan masih manual. Paralelisme berdasarkan tautan. |
 | Alat | 77,3 | Pemeriksaan nama manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
+| Unduhan | 79,4 | Antrean album dan pemulihan CLI diuji. Kartu SD fisik, pemulihan Android dan unduhan saat layar mati perlu diuji. |
+| CLI | 83,3 | Tiga foto serentak menjadi PDF tiga halaman. Pembaruan diperiksa memakai simulasi pemasangan. Rilis publik belum tersedia. |
 
-## Bukti dan batas uji
+## Android
 
-- 22 tes Node lulus. Cakupan meliputi antrean, pola nama, katalog, konfigurasi CLI dan transfer berkas dengan respons normal, terputus atau tanpa dukungan rentang byte.
-- Chromium menguji alur unduh video sintetis, favorit, pemutar, tujuh pengolah lokal, profil, direktori nama, tema dan PIN. PDF berisi gambar dan teks menyusut dari 357.317 byte menjadi sekitar 139 kB. Pembaca PDF masih menemukan teks aslinya.
-- Android API 36 menampilkan maskot saat WebView dimuat. Sebelum pemuatan asinkron, Android melaporkan aplikasi tidak merespons saat menunggu fokus. Sesudah perubahan, kedua varian mencapai Beranda. Pada emulator yang sibuk, pembukaan pertama Lengkap membutuhkan sekitar satu menit dan pembukaan dingin berikutnya sekitar 19 detik.
-- Dari lembar Bagikan, APK Lengkap menyimpan MP4 sintetis 60.006 byte melalui MediaStore dan memutarnya. SHA-256 sumber dan hasil sama, `f7ec7feaa83603cf3ef0f186788aeaf3ac5b81a320653b7088ac991c2f57bdbe`.
-- Uji Android dilakukan pada rangkaian build debug 0.2.0. Verifikasi tanda tangan v2 lulus untuk kedua APK. Pengujian perangkat fisik ARM, peningkatan versi dengan kunci distribusi, perizinan komponen biner dan pengujian iOS belum selesai.
+Versi sebelumnya mengalami dua kejadian aplikasi tidak merespons (ANR) saat berpindah layar. Versi 0.3.0 mengurangi pembaruan saat diam, memindahkan pekerjaan antrean dari utas antarmuka dan menyesuaikan cara menggambar layar pada emulator.
 
-Lihat [galeri](../docs/galeri.md) dan [cara mengulang pengujian](../CONTRIBUTING.md). Untuk menghitung ulang skor gunakan `python parity.py replica/features.csv --markdown` dari skill replica-diff. Paket ini belum memenuhi persyaratan rilis penuh.
+- Pemasangan bersih APK Lengkap di emulator Android API 36 x86_64 dengan RAM 2 GB dan layar 1080 x 2340 berhasil. Android mencatat 3.829 ms untuk membuka aktivitas dari keadaan dingin. Kesiapan isi WebView diperiksa melalui tangkapan layar terpisah.
+- Uji Beranda, Alat, Bagikan dan kembali ke Beranda melewati tiga putaran tanpa ANR atau layar hitam pada titik pemeriksaan. Seluruh 13 pemeriksaan mencatat proses yang sama dengan PID 3130.
+- Pada 0.2.0, SHA-256 video sintetis yang dibagikan sama dengan sumber. Pada 0.3.0 lembar Bagikan terbuka, tetapi transfer lewat lembar itu belum terverifikasi ulang.
+- Tanda tangan debug v2 serta integritas arsip Lengkap dan Ringan lulus pemeriksaan. APK Ringan 0.3.0 dan perangkat fisik ARM belum diuji saat berjalan.
 
-## Pengujian ulang APK terakhir
+## Web dan CLI
 
-Pada API 36 dengan resolusi 1080 x 2340, Bento mencapai Beranda tanpa layar hitam. Saat membuka Alat dan Bagikan, dua proses dihentikan karena peristiwa perubahan fokus dan sentuhan tidak ditangani dalam lima detik. Salah satu kejadian berlangsung saat instalasi paket di komputer berjalan, dan satu lagi terjadi setelah pengujian paket. Emulator juga mencatat gangguan pada aplikasi lain. Belum ada bukti yang memastikan penyebabnya.
+- Seluruh 33 tes Node lulus. Antrean menahan tugas ke-21, memulihkan berkas yang hilang dalam album 24 berkas dan melanjutkan transfer CLI setelah proses dihentikan.
+- Pemasangan lokal dari arsip npm ke direktori kosong berhasil. Perintah `/stats` membaca riwayat dan opsi `-p` membuat PDF dari gambar sintetis melalui HTTP lokal.
+- Chromium menguji video sintetis, favorit, pemutar, tujuh pengolah lokal, tema dan PIN. PDF menyusut dari 357.317 menjadi 139.006 byte dengan teks masih terbaca. Sebelas bahasa diuji pada lebar 360 dan 1280 piksel, termasuk tata letak kanan ke kiri.
+- Distribusi masih memerlukan peninjauan lisensi komponen biner serta penandatanganan produksi.
 
-Pada 720 x 1560, perpindahan Alat ke Bagikan mempertahankan proses yang sama. Berkas MP4 yang diunduh ulang menghasilkan SHA-256 yang sama. Hasil ini belum menutup masalah pada resolusi awal. Skrip Android kemudian diperketat untuk memeriksa identitas proses, catatan ANR dan fokus dialog. Pemeriksaan tambahan ini belum diulang di emulator.
+Lihat [galeri](../docs/galeri.md) dan [cara mengulang pengujian](../CONTRIBUTING.md). Untuk menghitung ulang skor gunakan `python parity.py replica/features.csv --markdown` dari skill replica-diff.

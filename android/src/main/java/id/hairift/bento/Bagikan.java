@@ -53,10 +53,23 @@ public class Bagikan extends Activity {
             try{
                 JSONObject data=new JSONObject().put("url",url).put("judul",judul).put("nama",aman)
                     .put("kualitas",new String[]{"auto","720","mp3"}[ringan?0:format.getSelectedItemPosition()]).put("batas",3);
-                Unduhan.ubah(this,"tambah",data);
                 simpan.setEnabled(false);
-                Toast.makeText(this,"Masuk antrean Bento",Toast.LENGTH_SHORT).show();
-                finish();
+                new Thread(()->{
+                    try{
+                        Unduhan.ubah(getApplicationContext(),"tambah",data);
+                        runOnUiThread(()->{
+                            if(isDestroyed())return;
+                            Toast.makeText(this,"Masuk antrean Bento",Toast.LENGTH_SHORT).show();
+                            finish();
+                        });
+                    }catch(Exception e){
+                        runOnUiThread(()->{
+                            if(isDestroyed())return;
+                            simpan.setEnabled(true);
+                            nama.setError("Tidak dapat memulai unduhan.");
+                        });
+                    }
+                },"Bento-bagikan").start();
             }catch(Exception e){nama.setError("Tidak dapat memasukkan tautan ke antrean.");}
         });
         kotak.addView(simpan);

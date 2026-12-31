@@ -70,6 +70,10 @@ async function perintah(teks) {
   if (nama === "/clear") return console.clear();
   if (nama === "/config") return console.log(folder, konfigurasi(teks));
   if (nama === "/update") {
+    if (n === "--pasang") {
+      const { perbarui } = await import("./pembaruan.mjs");
+      return console.log(await perbarui());
+    }
     const info = await rilis();
     return console.log(
       info
@@ -96,10 +100,18 @@ async function perintah(teks) {
       { detached: true, stdio: "ignore" },
     ).unref();
   }
+  if (nama === "/resume") {
+    if (!item || !["Dijeda", "Gagal", "Dibatalkan"].includes(item.status))
+      throw Error(
+        "Pilih nomor unduhan yang dijeda, gagal atau dibatalkan dari /history.",
+      );
+    aksi(item.id, "lanjut");
+    return pantau([daftar.find((x) => x.id === item.id)], false);
+  }
   let alamat = tautan(teks);
   if (!alamat.length)
     return console.log(
-      "bento URL … [-a | -p | --tinggi 720] · /history /play N /delete N /config /update /stats /clear /keluar",
+      "bento URL … [-a | -p | --tinggi 720] · /history /play N /resume N /delete N /config /update /stats /clear /keluar",
     );
   let antrean = [];
   for (let url of alamat) {
@@ -131,6 +143,9 @@ async function perintah(teks) {
       process.exitCode = 1;
     }
   }
+  await pantau(antrean, teks.split(/\s+/).includes("-p"));
+}
+async function pantau(antrean, pdf) {
   while (antrean.some((i) => ["Menunggu", "Mengunduh"].includes(i.status))) {
     process.stdout.write(
       "\r" +
@@ -138,7 +153,7 @@ async function perintah(teks) {
     );
     await new Promise((ok) => setTimeout(ok, 500));
   }
-  if (teks.split(/\s+/).includes("-p") && antrean.length) {
+  if (pdf && antrean.length && antrean.every((x) => x.status === "Selesai")) {
     try {
       console.log(await gabung(antrean));
     } catch (e) {

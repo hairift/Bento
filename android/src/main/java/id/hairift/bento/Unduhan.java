@@ -18,6 +18,8 @@ public class Unduhan extends Service {
     private static final Set<String> aktif=new HashSet<>();
     private static JSONArray data;
     private PowerManager.WakeLock daya;
+    private final ExecutorService pengatur=Executors.newSingleThreadExecutor();
+    private volatile int permintaan;
     private final ExecutorService pekerja=Executors.newFixedThreadPool(20);
 
     static String url(JSONObject item)throws Exception{
@@ -39,6 +41,16 @@ public class Unduhan extends Service {
     static synchronized String daftar(Context c)throws JSONException{
         muat(c);
         return data.toString();
+    }
+    static synchronized void tambahHasil(Context c,String id,String nama,Uri tujuan,long ukuran)throws Exception{
+        muat(c);
+        for(int i=0;i<data.length();i++){
+            JSONObject item=data.getJSONObject(i);
+            if(!id.equals(item.getString("id")))continue;
+            item.getJSONArray("berkas").put(new JSONObject().put("nama",nama).put("alamat",tujuan.toString()).put("ukuran",ukuran));
+            catat(c);
+            return;
+        }
     }
     static synchronized Uri uri(Context c,String id,String nama)throws Exception{
         muat(c);
@@ -137,6 +149,7 @@ public class Unduhan extends Service {
     }
     @Override public void onDestroy(){
         if(daya.isHeld())daya.release();
+        pengatur.shutdown();
         pekerja.shutdown();
         super.onDestroy();
     }
@@ -150,13 +163,18 @@ public class Unduhan extends Service {
     }
     @Override public int onStartCommand(Intent maksud,int tanda,int nomor){
         startForeground(1,pemberitahuan("Menyiapkan unduhan",0,null));
-        try{
-            if(maksud.hasExtra("batal"))ubah(this,"aksi",new JSONObject().put("id",maksud.getStringExtra("batal")).put("perintah","batal"));
-            antre();
-        }catch(Exception e){stopSelf();}
+        permintaan=nomor;
+        pengatur.execute(()->{
+            try{
+                if(maksud!=null&&maksud.hasExtra("batal")){
+                    ubah(this,"aksi",new JSONObject().put("id",maksud.getStringExtra("batal")).put("perintah","batal"));
+                }
+                antre(nomor);
+            }catch(Exception e){stopSelf(nomor);}
+        });
         return START_NOT_STICKY;
     }
-    private void antre()throws Exception{
+    private void antre(int nomor)throws Exception{
         synchronized(Unduhan.class){
             muat(this);
             for(int i=data.length()-1;i>=0;i--){
@@ -167,7 +185,7 @@ public class Unduhan extends Service {
                 pekerja.execute(()->unduh(x));
             }
             catat(this);
-            if(aktif.isEmpty())stopSelf();
+            if(aktif.isEmpty())stopSelf(nomor);
         }
     }
     private void unduh(JSONObject x){
@@ -177,11 +195,16 @@ public class Unduhan extends Service {
             File dir=new File(getFilesDir(),id);
             dir.mkdirs();
             String nama=x.getString("nama").replace('/','_').replace('%','_');
+            long[] terakhir={0};
             Mesin.unduh(this,x,dir,nama,(persen,baris)->{
                 synchronized(Unduhan.class){
                     try{x.put("persen",persen.intValue()).put("pesan",baris).put("gerak",System.currentTimeMillis());}catch(JSONException ignored){}
                 }
-                getSystemService(NotificationManager.class).notify(1,pemberitahuan(baris,persen.intValue(),id));
+                long waktu=SystemClock.elapsedRealtime();
+                if(waktu-terakhir[0]>=750){
+                    terakhir[0]=waktu;
+                    getSystemService(NotificationManager.class).notify(1,pemberitahuan(baris,persen.intValue(),id));
+                }
                 return "Mengunduh".equals(x.optString("status"));
             });
             if(!x.optString("status").equals("Mengunduh"))return;
@@ -204,7 +227,8 @@ public class Unduhan extends Service {
         }finally{
             synchronized(Unduhan.class){
                 aktif.remove(id);
-                try{antre();}catch(Exception e){stopSelf();}
+                int nomor=permintaan;
+                try{antre(nomor);}catch(Exception e){stopSelf(nomor);}
             }
         }
     }

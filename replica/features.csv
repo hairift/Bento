@@ -1,23 +1,23 @@
 area,feature,priority,original,clone,notes
-Platform,TikTok,must,yes,partial,Video 1024p terbaca. Foto belum diuji
-Platform,Instagram,must,yes,partial,Kiriman 640p terbaca
-Platform,YouTube,must,yes,partial,Analisis sampai 2160p. Uji unduhan 144p mendapat HTTP 403
-Platform,Twitter atau X,must,yes,partial,Contoh kedua terbaca hingga 720p
+Platform,TikTok,must,yes,partial,MP4 dengan audio 27 detik diuji. Foto belum diuji
+Platform,Instagram,must,yes,partial,MP4 8 detik tanpa aliran audio
+Platform,YouTube,must,yes,partial,WebM 634 detik dengan AV1 dan Opus memakai yt-dlp 2026.12.12
+Platform,Twitter atau X,must,yes,partial,MP4 324 detik dengan H.264 dan AAC
 Platform,Spotify,must,yes,partial,Katalog satu lagu saja
 Platform,Apple Music,must,yes,partial,Katalog 21 lagu saja
-Platform,SoundCloud,must,yes,partial,Metadata satu lagu terbaca
-Platform,Pinterest,must,yes,partial,Satu pin terbaca
-Platform,Facebook,must,yes,partial,Contoh kedua terbaca hingga 1080p
-Platform,Threads,must,yes,partial,URL dari halaman publik terbaca. Bisa berupa pratinjau
-Platform,Bandcamp,must,yes,partial,Satu MP3 publik terbaca. Album belum diuji
+Platform,SoundCloud,must,yes,partial,M4A 143 detik teruji
+Platform,Pinterest,must,yes,partial,MP4 57 detik teruji
+Platform,Facebook,must,yes,partial,MP4 44 detik teruji
+Platform,Threads,must,yes,partial,JPG 21102 byte terunduh. Bisa berupa pratinjau
+Platform,Bandcamp,must,yes,partial,MP3 publik 260 detik teruji. Album belum diuji
 Platform,Pixiv,must,yes,partial,gallery-dl meminta autentikasi. Opsi Ugoira MP4 belum diuji
-Platform,Bilibili,must,yes,partial,Analisis hingga 1080p
+Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
 Platform,Douyin,must,yes,partial,Sumber meminta sesi baru
 Platform,RedNote,must,yes,partial,Tidak ada format video pada contoh
-Platform,Weibo,must,yes,partial,Analisis hingga 1080p
+Platform,Weibo,must,yes,partial,JPG 770260 byte terunduh. Video belum terverifikasi
 Platform,Reddit,must,yes,partial,Contoh memerlukan akun
 Platform,TeraBox,must,yes,partial,Pembaca media publik tidak menemukan URL pada contoh
-Unduhan,Tautan dan kode penyimpanan awan,must,yes,partial,Pemisahan kode dan tautan untuk sembilan layanan. Belum diuji pada perangkat
+Unduhan,Tautan dan kode penyimpanan awan,must,yes,yes,Pemisahan kode dan tautan untuk sembilan layanan. Belum diuji pada perangkat
 Unduhan,Papan klip otomatis dan manual,must,yes,yes,Manual dan otomatis opsional saat Beranda aktif
 Unduhan,Analisis dan ganti judul,must,yes,yes,Uji web dan analisis Android
 Unduhan,Pilihan kualitas dan estimasi ukuran,must,yes,yes,Estimasi video dan audio bila ukuran diketahui
@@ -26,20 +26,20 @@ Unduhan,Kemajuan byte kecepatan dan deteksi macet,must,yes,partial,Byte dan laju
 Unduhan,Indeks MediaStore,must,yes,yes,Penulisan melalui MediaStore Downloads
 Unduhan,Folder kustom dan kartu SD,must,yes,partial,Pemilih direktori Android tersedia. Kartu fisik belum diuji
 Unduhan,Playlist dan album penuh,must,yes,partial,Mengikuti ekstraktor. Dua sumber musik belum ditangani
-Unduhan,Pekerja paralel sampai 20,must,yes,partial,Antartautan. Album bergantung pada mesin
+Unduhan,Pekerja paralel sampai 20,must,yes,yes,Uji album web dan CLI dengan 24 berkas dan batas bersama 20 slot
 Unduhan,Tiga koneksi untuk berkas besar,must,yes,partial,Rentang byte pada web dan CLI teruji. Android memakai fragmen
-Unduhan,Jeda lanjut batal dan pemulihan,must,yes,partial,Status tersimpan. Pemulihan album belum diuji
+Unduhan,Jeda lanjut batal dan pemulihan,must,yes,partial,Pemulihan CLI dan bagian album yang hilang teruji. Pemulihan Android belum diuji
 Unduhan,Gelembung kemajuan,must,yes,yes,Cincin dan angka kemajuan rata-rata
-Unduhan,Bagikan Android,must,yes,yes,Lembar cepat dengan judul dan kualitas. SHA-256 hasil dan sumber sama
+Unduhan,Bagikan Android,must,yes,yes,Lembar cepat dengan judul dan kualitas. SHA-256 sama pada versi 0.2.0. Lembar terbuka di 0.3.0
 Unduhan,Notifikasi dan batal,must,yes,partial,Layanan tersedia. Belum diuji saat layar mati
 Unduhan,Banyak URL dan ulangi yang gagal,must,yes,yes,Analisis per URL dan tombol coba lagi
 Unduhan,Latar belakang dan wake lock,must,yes,partial,Android menggunakan layanan depan dan batas satu jam
 Koleksi,Galeri dan filter,must,yes,yes,Video musik foto dan PDF dari riwayat
 Koleksi,Pemutar dan ketuk ganda,must,yes,yes,Pemutar bawaan web dan Android. Video lokal diputar dan gestur tersedia
-Koleksi,Ekspor karusel langsung ke PDF,must,yes,partial,Gabung foto dari galeri web. Bergantung pada hasil penyedia
+Koleksi,Ekspor karusel langsung ke PDF,must,yes,partial,Galeri web dan Android bisa membuat PDF. Karusel pihak ketiga belum diuji
 Koleksi,PIN dan biometrik per bagian,must,yes,partial,PIN web diuji. Biometrik Android belum diuji
 Koleksi,Riwayat favorit dan statistik,must,yes,yes,Favorit dan jumlah status
-Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Penanda dan pilihan jamak. Pembersihan hanya web
+Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Pembersihan web dan pemeriksaan MediaStore Android. Penyimpanan eksternal dikecualikan
 Alat,Kompres video,must,yes,partial,Resolusi bitrate preset dan opsi tanpa suara. Akselerasi khusus belum diuji
 Alat,Ekstrak audio,must,yes,yes,MP3 diuji di web dan opsi WAV tersedia
 Alat,Konversi dan skala gambar,must,yes,yes,Format lebar dan mutu tersedia
@@ -51,17 +51,17 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Direktori manual 22 situs. Belum ada pemeriksaan serentak
 Alat,Pencarian adegan anime,must,yes,partial,API trace.moe belum diuji daring
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik tergantung sumber dan avatar belum tersedia
-Aplikasi,Android,must,yes,partial,Beranda tampil. Dua ANR saat interaksi pada 1080 x 2340. Uji 720 x 1560 berhasil
+Aplikasi,Android,must,yes,partial,API 36 pada 1080 x 2340 berhasil membuka APK Lengkap dan melewati tiga putaran tanpa ANR. ARM belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,partial,Delapan aksen. Sebagian warna ilustrasi tetap
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
 Aplikasi,Diagnostik seluruh layanan,must,yes,partial,Uji web menampilkan 18 hasil berbeda. Status HTTP buram
-Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Bahasa Indonesia saja
+Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Sebelas pilihan bahasa pada navigasi dan alat utama. Sebagian pesan tetap berbahasa Indonesia
 Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,GitHub Releases dan tautan APK. Belum tersedia rilis untuk uji pembaruan
 Aplikasi,Tanpa akun iklan dan pelacakan aplikasi,must,yes,yes,Layanan lokal tanpa akun
 CLI,Unduh URL dan MP3,must,yes,yes,Unduhan URL diuji. MP3 memakai FFmpeg
 CLI,Album ke PDF dengan -p,must,yes,partial,CLI berhasil menggabungkan dua tautan PNG. Karusel eksternal belum diuji
 CLI,Interaktif dan navigasi panah,must,yes,yes,Riwayat readline dan pemilihan perintah via panah
 CLI,History play delete config stats clear,must,yes,yes,Konfigurasi kualitas batas dan pola nama tersimpan di SQLite
-CLI,Cek dan pasang pembaruan,must,yes,partial,Pemeriksaan rilis GitHub tanpa pemasangan otomatis
-CLI,Paralel foto dan kemajuan,must,yes,partial,Paralel per tautan
+CLI,Cek dan pasang pembaruan,must,yes,partial,Pemeriksaan rilis dan pemasangan CLI dengan verifikasi digest. Belum ada rilis publik untuk uji nyata
+CLI,Paralel foto dan kemajuan,must,yes,yes,Tiga foto sekaligus dan PDF tiga halaman teruji melalui CLI

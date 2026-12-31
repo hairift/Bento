@@ -1,6 +1,4 @@
-import { namaBerkas } from "./web/inti.mjs";
-import { salin } from "./langsung.mjs";
-
+import { unduhKumpulan } from "./kumpulan.mjs";
 export function daftarLagu(html) {
   const data = html.match(/\bdata-tralbum=(["'])(.*?)\1/s)?.[2];
   if (!data) throw Error("Halaman tidak memuat daftar lagu.");
@@ -33,30 +31,13 @@ export async function bandcamp(url, signal) {
   if (!r.ok) throw Error("Bandcamp menjawab HTTP " + r.status);
   return daftarLagu(await r.text());
 }
-export async function unduhAlbum(item, lokasi, aktif) {
+export async function unduhAlbum(item, lokasi, aktif, catat) {
   const kendali = new AbortController();
   aktif.set(item.id, { kill: () => kendali.abort() });
   const { lagu } = await bandcamp(
     item.url,
     AbortSignal.any([kendali.signal, AbortSignal.timeout(20000)]),
   );
-  for (const [i, entri] of lagu.entries()) {
-    kendali.signal.throwIfAborted();
-    if (item.status !== "Mengunduh") return;
-    const bagian = Object.create(item, {
-      nama: {
-        value:
-          lagu.length === 1
-            ? item.nama
-            : namaBerkas("{num}-{title}", entri.judul, item.url, "mp3", i + 1),
-      },
-      sumber: { value: entri.url },
-      persen: { set: (n) => (item.persen = (100 * i + n) / lagu.length) },
-      pesan: {
-        set: (s) => (item.pesan = i + 1 + "/" + lagu.length + " · " + s),
-      },
-      gerak: { set: (w) => (item.gerak = w) },
-    });
-    await salin(bagian, lokasi, aktif);
-  }
+  if (item.status === "Mengunduh")
+    await unduhKumpulan(item, lagu, lokasi, aktif, "mp3", catat);
 }
