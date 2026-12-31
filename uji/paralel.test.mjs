@@ -49,6 +49,16 @@ test("CLI -p mengunduh tiga foto serentak, melaporkan kemajuan dan membuat tiga 
     assert.equal(pdf.length, 1);
     const dokumen = await PDFDocument.load(await readFile(join(akar, pdf[0])));
     assert.equal(dokumen.getPageCount(), 3);
+    const perintah = (...nomor) =>
+      promisify(execFile)(process.execPath, ["cli.mjs", "/pdf", ...nomor], {
+        env: { ...process.env, BENTO_DIR: folder },
+        windowsHide: true,
+      });
+    const { stdout: lokasi } = await perintah("2", "1");
+    const pilihan = await PDFDocument.load(await readFile(lokasi.trim()));
+    assert.equal(pilihan.getPageCount(), 2);
+    await assert.rejects(perintah("4"), /sudah selesai/);
+    await assert.rejects(perintah("0"), /nomor album/);
   } finally {
     server.close();
     await rm(folder, { recursive: true, force: true, maxRetries: 4 });

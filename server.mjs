@@ -1,4 +1,4 @@
-import { bacaProfil } from "./web/profil.mjs";
+import { rincianProfil } from "./web/profil.mjs";
 import { gabung } from "./album.mjs";
 import { createServer } from "node:http";
 import {
@@ -81,17 +81,15 @@ createServer(async (req, res) => {
       let data = JSON.parse(isi);
       let hasil =
         p === "/profil"
-          ? {
-              teks: await bacaProfil(data.nama, async (url) => {
-                const r = await fetch(url, {
-                  signal: AbortSignal.timeout(12000),
-                });
-                if (!r.ok) throw Error("Profil belum tersedia.");
-                return url.includes("/oembed?")
-                  ? r.json()
-                  : { html: await r.text() };
-              }),
-            }
+          ? await rincianProfil(data.nama, async (url) => {
+              const r = await fetch(url, {
+                signal: AbortSignal.timeout(12000),
+              });
+              if (!r.ok) throw Error("Profil belum tersedia.");
+              return url.includes("/oembed?")
+                ? r.json()
+                : { html: await r.text() };
+            })
           : p === "/album"
             ? await gabung(
                 baca().filter(

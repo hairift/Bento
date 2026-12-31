@@ -43,7 +43,11 @@ export async function transfer(item, folder, aktif) {
   const ambil = (method, headers = {}) =>
     fetch(url, {
       method,
-      headers: { "Accept-Encoding": "identity", ...headers },
+      headers: {
+        "Accept-Encoding": "identity",
+        ...(item.asal ? { Referer: item.asal } : {}),
+        ...headers,
+      },
       signal: AbortSignal.any([kendali.signal, AbortSignal.timeout(300000)]),
     });
   function catat(n, total) {

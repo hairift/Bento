@@ -1,3 +1,5 @@
+import { sematan, bacaSematan, albumPixiv, halamanPixiv } from "./posting.mjs";
+import { palet, warnai } from "./palet.mjs";
 import { pasangBahasa, artikan } from "./bahasa.mjs";
 const terjemahkan = pasangBahasa();
 import {
@@ -128,7 +130,7 @@ function tema() {
   document.body.classList.toggle("malam", !!pilihan.malam);
   document.body.classList.toggle("kaca", !!pilihan.kaca);
   $("#tema").innerHTML = ikon(pilihan.malam ? "sun" : "moon");
-  document.body.style.setProperty("--aksen", pilihan.warna || "");
+  warnai(document.body, pilihan.warna, pilihan.malam);
   localStorage.pilihan = JSON.stringify(pilihan);
   gambar();
 }
@@ -249,11 +251,42 @@ $("#masuk").onsubmit = async (e) => {
         let data;
         if (ponsel && katalog(url)) {
           data = informasi(url, await api("baca", { url: katalog(url) }));
+        } else if (ponsel && !ringan && penyedia(url) === "Pixiv") {
+          const alamat = halamanPixiv(url);
+          const [info, daftar] = await Promise.all(
+            [alamat, alamat + "/pages"].map((url) => api("baca", { url })),
+          );
+          data = albumPixiv(url, info, daftar);
+        } else if (ponsel && !ringan && sematan(url)) {
+          try {
+            data = bacaSematan(
+              url,
+              (await api("baca", { url: sematan(url) })).html,
+            );
+          } catch {
+            data = ringkas(await api("analisis", { url, foto }));
+          }
         } else if (ponsel && ["Threads", "TeraBox"].includes(penyedia(url))) {
           data = sumberPublik((await api("baca", { url })).html, url);
         } else {
-          data = await api("analisis", { url, foto });
-          if (ponsel) data = ringkas(data);
+          try {
+            data = await api("analisis", { url, foto });
+            if (ponsel) data = ringkas(data);
+          } catch (galat) {
+            if (
+              !ponsel ||
+              foto ||
+              !["Reddit", "Pixiv", "Douyin", "RedNote", "Weibo"].includes(
+                penyedia(url),
+              )
+            )
+              throw galat;
+            try {
+              data = sumberPublik((await api("baca", { url })).html, url);
+            } catch {
+              throw galat;
+            }
+          }
         }
         if (data.katalog) {
           el.innerHTML =
@@ -327,6 +360,7 @@ $("#masuk").onsubmit = async (e) => {
             await api("tambah", {
               url: data.sumber && ponsel ? data.sumber : url,
               sumber: data.sumber,
+              halaman: data.halaman,
               foto: data.foto,
               judul,
               kualitas,
@@ -547,27 +581,14 @@ function pindah(n, terbuka = false) {
       aman(pilihan.pola || "{title}") +
       '"><small>{title} · {platform} · {date} · {time} · {quality} · {num}</small></label><label>Unduhan bersamaan<input id="batas" type="number" min="1" max="20" value="' +
       (pilihan.batas || 3) +
-      '"></label><label>Warna aksen<select id="warna">' +
-      ["Cabai", "Mint", "Zaitun", "Mawar", "Laut", "Lavendel", "Madu", "Batu"]
+      '"></label><label>Palet warna<select id="warna">' +
+      palet
         .map(
-          (w, i) =>
-            '<option value="' +
-            [
-              "",
-              "#258375",
-              "#81893b",
-              "#cb4872",
-              "#237abe",
-              "#9464c6",
-              "#b57625",
-              "#687586",
-            ][i] +
-            '">' +
-            w +
-            "</option>",
+          ([nama, kode]) =>
+            '<option value="' + kode + '">' + nama + "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.3.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.4.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(

@@ -236,12 +236,13 @@ form > i,
   color: var(--abu);
 }
 .utama {
-  background: #d74124;
+  background: var(--tombol, #b7361d);
   color: white;
   padding: 14px 20px;
 }
 .utama:hover {
-  background: #b5301b;
+  background: var(--tombol, #b7361d);
+  filter: brightness(0.88);
   color: white;
 }
 .judul {
@@ -545,7 +546,7 @@ nav .baru:after {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d74124;
+  background: var(--tombol, #b7361d);
   position: absolute;
   top: 8px;
   right: 14px;
@@ -553,7 +554,7 @@ nav .baru:after {
 .centang {
   width: 20px;
   height: 20px;
-  accent-color: #d74124;
+  accent-color: var(--tombol, #b7361d);
 }
 @media (max-width: 780px) {
   textarea {
@@ -634,7 +635,7 @@ pre {
   width: 21px;
   height: 21px;
   border-radius: 50%;
-  background: conic-gradient(#f96a44 var(--kemajuan), #9996 0);
+  background: conic-gradient(var(--aksen) var(--kemajuan), #9996 0);
   mask: radial-gradient(transparent 46%, black 49%);
 }
 

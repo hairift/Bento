@@ -54,3 +54,23 @@ python -m http.server 8345 --bind 127.0.0.1 --directory .100x/contoh
 - Jalankan `python uji/perpindahan.py` ketika Beranda pada emulator API 36 (1080 x 2340) sudah terbuka. Skrip melakukan tiga putaran Alat, Bagikan, kembali, dan Beranda. Selama pengujian, PID harus tetap sama, fokus jendela sesuai, gambar tidak kosong, dan tidak boleh ada ANR dari PID tersebut. Periksa gambar di `.100x/perpindahan` untuk memastikan isi halaman.
 - Untuk uji instalasi, pakai emulator sementara tanpa akun atau data pribadi. Skrip `uji/android.py` mengaktifkan mode tetap menyala saat terhubung ke pengisi daya. Matikan emulator sementara setelah pengujian.
 - Buat paket terminal dengan `npm pack` lalu periksa isinya sebelum distribusi. Untuk pemasangan melalui `/update --pasang`, rilis GitHub harus memiliki tag versi, paket `hairift-bento-VERSI.tgz` dan digest SHA-256 yang disediakan GitHub. Perintah ini hanya memperbarui CLI global, tidak mengubah direktori sumber web.
+
+## Pengujian tambahan 0.4.0
+
+Jalankan dari direktori proyek. Gunakan JDK 17. Uji JVM memakai data sintetis dan server HTTP lokal. Uji palet memerlukan Chromium Playwright dan web Bento di port 4174.
+
+    javac -encoding UTF-8 -d .100x/ujijava android/src/main/java/id/hairift/bento/Kemajuan.java android/src/main/java/id/hairift/bento/Rentang.java uji/UjiRentang.java
+    java -cp .100x/ujijava id.hairift.bento.UjiRentang
+    python uji/palet.py
+
+Uji emulator memakai kedua APK debug yang sudah dirakit. Siapkan emulator sementara tanpa data pengguna, atur ANDROID_SERIAL sesuai hasil adb devices, lalu jalankan perintah berikut.
+
+    python uji/stabilitas.py
+
+Untuk satu varian saja tambahkan argumen ringan atau lengkap. Uji mengamati proses serta log ANR, mengambil tangkapan layar, memeriksa perbedaan isi Beranda dan Alat, lalu menguji kembali ke aplikasi dari layar utama Android. Periksa hasil di .100x/stabilitas dan matikan emulator sementara setelah selesai. Hasil uji JVM tidak menggantikan pengujian transfer pada jaringan perangkat fisik.
+
+Untuk menguji dua contoh gambar publik dari antarmuka web, jalankan server di port 4174 dengan BENTO_DIR baru. Gunakan Python dengan Playwright, Pillow dan PyMuPDF, lalu jalankan perintah berikut.
+
+    python uji/posting.py
+
+Uji ini memerlukan jaringan. Berkas hasil tidak dimasukkan ke repositori. Gunakan materi yang boleh diproses dan hindari membagikan ulang isi contoh tanpa izin.

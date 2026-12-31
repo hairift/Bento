@@ -2,9 +2,9 @@
 
 <h1 align="center">Bento</h1>
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
-<p align="center"><img alt="Versi 0.3.0 pratinjau" src="https://img.shields.io/badge/versi-0.3.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
+<p align="center"><img alt="Versi 0.4.0 pratinjau" src="https://img.shields.io/badge/versi-0.4.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
-**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. APK Lengkap 0.3.0 melewati tiga putaran perpindahan layar tanpa ANR pada emulator API 36 setelah perbaikan. Perangkat ARM dan APK Ringan terbaru belum diuji saat berjalan. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Pada emulator API 36, kedua varian 0.4.0 lulus tiga putaran navigasi dalam uji terakhir. Sesi sebelumnya mengalami ANR saat pembukaan dan satu layar hitam saat System UI bermasalah. Perangkat ARM belum diuji. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
 
 ![Beranda web](docs/web/beranda.png)
 
@@ -58,6 +58,8 @@ Opsi `-p` menyusun foto JPG, PNG atau WebP yang selesai diunduh menjadi satu PDF
 | /resume 2 | Lanjutkan entri kedua yang dijeda, gagal atau dibatalkan |
 | /play 2 | Buka berkas pertama entri kedua |
 | /delete 2 | Lepas entri kedua dari riwayat |
+| /resume 2 -p | Lanjutkan unduhan dan buat PDF dari foto yang selesai |
+| /pdf 2 1 | Gabungkan foto dari entri kedua lalu pertama tanpa mengunduh ulang |
 | /stats | Jumlah entri dan hasil selesai |
 | /config | Tampilkan lokasi dan pengaturan tersimpan |
 | /config batas 4 | Jalankan hingga empat tugas sekaligus |

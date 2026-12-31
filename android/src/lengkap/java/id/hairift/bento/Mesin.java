@@ -22,6 +22,33 @@ final class Mesin {
         return hasil.toString();
     }
     static void unduh(Context c,JSONObject x,File dir,String nama,Kemajuan kemajuan)throws Exception{
+        String jalur=android.net.Uri.parse(Unduhan.url(x)).getPath();
+        org.json.JSONArray halaman=x.optJSONArray("halaman");
+        if(halaman!=null){
+            java.util.regex.Matcher karya=java.util.regex.Pattern.compile("/artworks/([0-9]+)/?$").matcher(jalur);
+            if(!karya.find() || halaman.length()==0)throw new java.io.IOException("Karya tidak valid");
+            int jumlah=halaman.length();
+            for(int i=0;i<jumlah;i++){
+                String alamat=halaman.getString(i);
+                if(!alamat.matches("https://i[.]pximg[.]net/img-original/[0-9a-z/]+/"+karya.group(1)+"_p"+i+"[.](png|jpg|jpeg|webp)"))
+                    throw new java.io.IOException("Alamat foto tidak sesuai");
+                final int nomor=i;
+                String judul=String.format(java.util.Locale.ROOT,"%03d-%s",i+1,nama);
+                File tujuan=new File(dir,judul+alamat.substring(alamat.lastIndexOf('.')));
+                if(tujuan.length()>0)continue;
+                if(!"Mengunduh".equals(x.optString("status")))return;
+                Rentang.ambil(x.getString("id"),alamat,dir,(p,teks)->
+                    kemajuan.lapor((nomor*100f+p)/jumlah,(nomor+1)+"/"+jumlah+" "+teks));
+                if(!new File(dir,"unduhan.part").renameTo(tujuan))throw new java.io.IOException("Foto gagal disimpan");
+            }
+            return;
+        }
+        if("auto".equals(x.optString("kualitas")) && jalur!=null && !jalur.endsWith(".m3u8") && (x.has("sumber") ||
+                jalur.matches("(?i).+[.](mp4|webm|mov|wav|flac|ogg|mp3|m4a|png|jpe?g|webp|pdf)"))){
+            Unduhan.langsung(x,dir,nama,kemajuan);
+            return;
+        }
+        siap(c);
         String id=x.getString("id");
         YoutubeDLRequest minta=new YoutubeDLRequest(Unduhan.url(x));
         minta.addOption("-o",new File(dir,nama+"-%(autonumber)03d.%(ext)s").getPath()).addOption("-N","3").addOption("--continue");

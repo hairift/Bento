@@ -82,6 +82,7 @@ export async function unduhKumpulan(
         id: indeks,
         nama,
         sumber: data.url,
+        asal: data.asal,
         set gerak(w) {
           item.gerak = w;
         },

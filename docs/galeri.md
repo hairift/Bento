@@ -1,9 +1,12 @@
 # Galeri tampilan Bento
 
-Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda, Alat, layar pembuka dan lembar Bagikan berasal dari APK Lengkap 0.3.0. Tangkapan Android lainnya berasal dari versi sebelumnya. Tampilan web utama memakai 0.3.0.
+Cuplikan Android 0.4.0 berukuran 300 x 650 piksel setelah diperkecil dari layar emulator. Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda, Alat, layar pembuka dan lembar Bagikan berasal dari APK Lengkap 0.3.0. Tangkapan Android lainnya berasal dari versi sebelumnya. Tampilan web utama memakai 0.3.0.
 
 | Tampilan | Web lokal | APK Android |
 | --- | --- | --- |
+| Beranda 0.4.0 | - | [Lengkap](android/lengkap-awal-04.png) dan [Ringan](android/ringan-awal-04.png) |
+| Alat 0.4.0 | - | [Lengkap](android/lengkap-alat1-04.png) dan [Ringan](android/ringan-alat1-04.png) |
+| Palet Laut 0.4.0 | [Terang](web/laut.png) dan [gelap](web/laut-malam.png) | - |
 | Bahasa Arab (RTL) | [Web](web/bahasa-ar.png) | - |
 | Bahasa Jepang | [Web](web/bahasa-ja.png) | - |
 | Bahasa Inggris | [Web](web/bahasa-en.png) | - |

@@ -59,7 +59,10 @@ public class Utama extends Activity {
         pembuka.addView(kabar);
         ulang = new Button(this);
         ulang.setText("Muat ulang");
-        ulang.setOnClickListener(v -> mulai(true));
+        ulang.setOnClickListener(v -> {
+            if(dimulai)mulai(true);
+            else {menunggu();rencanakan();}
+        });
         pembuka.addView(ulang);
         bingkai.addView(pembuka);
         menunggu();
@@ -76,15 +79,38 @@ public class Utama extends Activity {
         tertunda=false;
         mulai(false);
     }
-    @Override public void onWindowFocusChanged(boolean fokus){
-        super.onWindowFocusChanged(fokus);
-        if(!fokus||bingkai==null)return;
-        if(tertunda && aktif){bingkai.post(this::lanjutkan);return;}
+    // Mulai Chromium setelah antrean UI lancar dan fokus tidak berpindah.
+    private final Runnable periksaFokus=this::periksaKesiapan;
+    private long target, mulaiMenunggu;
+    private int lancar;
+    private void rencanakan(){
+        bingkai.removeCallbacks(periksaFokus);
+        if(!aktif||!hasWindowFocus()||isFinishing()||isDestroyed())return;
+        if(tertunda){bingkai.post(this::lanjutkan);return;}
         if(dimulai)return;
+        mulaiMenunggu=SystemClock.uptimeMillis();
+        lancar=0;
+        jadwal();
+    }
+    private void jadwal(){
+        target=SystemClock.uptimeMillis()+250;
+        bingkai.postDelayed(periksaFokus,250);
+    }
+    private void periksaKesiapan(){
+        if(dimulai||!aktif||!hasWindowFocus()||isDestroyed()||isFinishing())return;
+        long kini=SystemClock.uptimeMillis();
+        lancar=kini-target>150?0:lancar+1;
+        boolean virtual=Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.equals("goldfish");
+        if(lancar<(virtual?8:2)){
+            if(kini-mulaiMenunggu>15000){
+                gagal("Sistem sedang sibuk. Muat ulang saat perangkat siap.");
+                return;
+            }
+            jadwal();
+            return;
+        }
         dimulai=true;
-        // Jawab peristiwa fokus dahulu supaya pemuatan Chromium tidak menahan masukan.
-        bingkai.post(()->{
-            if(isDestroyed()||isFinishing())return;
+        try{
             WebViewCompat.startUpWebView(getApplicationContext(),
                 new WebViewStartUpConfig.Builder(pekerja).build(),
                 new WebViewOutcomeReceiver<WebViewStartUpResult,WebViewStartupException>(){
@@ -92,10 +118,17 @@ public class Utama extends Activity {
                         bingkai.post(Utama.this::lanjutkan);
                     }
                     @Override public void onError(WebViewStartupException galat){
-                        bingkai.post(()->gagal("WebView belum siap. Periksa pembaruan Android System WebView."));
+                        bingkai.post(()->{dimulai=false;gagal("WebView belum siap. Periksa pembaruan Android System WebView.");});
                     }
                 });
-        });
+        }catch(RuntimeException e){
+            dimulai=false;
+            gagal("WebView belum siap. Coba lagi.");
+        }
+    }
+    @Override public void onWindowFocusChanged(boolean fokus){
+        super.onWindowFocusChanged(fokus);
+        if(bingkai!=null)rencanakan();
     }
     private FrameLayout bingkai;
     private LinearLayout pembuka;
@@ -234,6 +267,7 @@ public class Utama extends Activity {
     }
     @Override protected void onPause(){
         aktif=false;
+        bingkai.removeCallbacks(periksaFokus);
         if(layar!=null)layar.onPause();
         super.onPause();
     }
@@ -241,7 +275,7 @@ public class Utama extends Activity {
         super.onResume();
         aktif=true;
         if(layar!=null)layar.onResume();
-        if(tertunda && hasWindowFocus())bingkai.post(this::lanjutkan);
+        rencanakan();
     }
     @Override protected void onDestroy(){
         ++generasi;
@@ -316,9 +350,9 @@ public class Utama extends Activity {
     private String bacaPublik(JSONObject data)throws Exception{
         java.net.URL tujuan=new java.net.URL(data.getString("url"));
         String host=tujuan.getHost().toLowerCase(Locale.ROOT);
-        boolean katalog=host.equals("www.tiktok.com")&&tujuan.getPath().equals("/oembed")||host.equals("open.spotify.com")&&tujuan.getPath().equals("/oembed")||
+        boolean katalog=host.equals("www.pixiv.net")&&tujuan.getPath().matches("/ajax/illust/[0-9]+(/pages)?")||host.equals("www.tiktok.com")&&tujuan.getPath().equals("/oembed")||host.equals("open.spotify.com")&&tujuan.getPath().equals("/oembed")||
             host.equals("itunes.apple.com")&&tujuan.getPath().equals("/lookup");
-        boolean halaman=host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
+        boolean halaman=host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(reddit[.]com|redd[.]it|pixiv[.]net|douyin[.]com|iesdouyin[.]com|xiaohongshu[.]com|xhslink[.](com|cn)|rednote[.]com|weibo[.](com|cn)|threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
         if(!tujuan.getProtocol().equals("https")||tujuan.getUserInfo()!=null||
             tujuan.getPort()!=-1||(!katalog&&!halaman))throw new IOException("Alamat tidak didukung.");
         java.net.HttpURLConnection sambungan=(java.net.HttpURLConnection)tujuan.openConnection();

@@ -1,5 +1,5 @@
 import { padatkan } from "./pdf.mjs";
-import { alamatProfil, bacaProfil } from "./profil.mjs";
+import { alamatProfil, rincianProfil } from "./profil.mjs";
 import { buka, api } from "./app.mjs";
 export const alat = [
   ["Kompres video", "video", "720 480 1080"],
@@ -75,9 +75,20 @@ export function bukaAlat(i) {
           pesan.textContent = "Membaca profil publik...";
           form.querySelector("button").disabled = true;
           pesan.style.whiteSpace = "pre-line";
-          pesan.textContent = window.Android
-            ? await bacaProfil(nama, (url) => api("baca", { url }))
-            : (await api("profil", { nama })).teks;
+          const profil = window.Android
+            ? await rincianProfil(nama, (url) => api("baca", { url }))
+            : await api("profil", { nama });
+          pesan.textContent = profil.teks;
+          if (profil.avatar) {
+            const foto = document.createElement("img");
+            foto.width = foto.height = 80;
+            foto.style.borderRadius = "50%";
+            foto.alt = "Foto profil " + nama;
+            foto.referrerPolicy = "no-referrer";
+            foto.onerror = () => foto.remove();
+            foto.src = profil.avatar;
+            daftar.append(foto);
+          }
         } else
           pesan.textContent = "Periksa ketersediaan langsung di situs tujuan.";
         for (const [situs, url] of tautan.slice(0, i === 8 ? 1 : undefined)) {

@@ -1,6 +1,6 @@
 # Hasil uji 18 layanan
 
-Dalam uji 0.3.0, sembilan contoh menghasilkan audio atau video yang dapat dibaca FFprobe, dua menghasilkan gambar yang belum diverifikasi, dua hanya menyediakan katalog dan lima lainnya belum berhasil. Tes ini mencoba menyimpan berkas dari tiap layanan melalui mesin web dan CLI. FFprobe membaca kodek dan durasi hasil. Setiap baris merujuk pada contoh tertentu. Keberhasilan satu contoh tidak mencakup semua album, kualitas atau akun. Tes Android dilakukan terpisah menggunakan video sintetis.
+Bukti gabungan dari 0.3.0 dan 0.4.0 mencakup sembilan contoh audio atau video, dua contoh gambar sumber, dua JPG yang mungkin berupa pratinjau, dua katalog dan tiga layanan yang masih terhambat. Pengujian 0.4.0 mengulang transfer Pixiv dan Reddit melalui mesin web dan CLI serta antarmuka Chromium. Hasil audio dan video berasal dari pengujian 0.3.0. Setiap baris berlaku untuk contoh yang diuji. Tabel ini tidak menunjukkan hasil transfer Android.
 
 | Layanan | Hasil uji | Bukti atau batas |
 | --- | --- | --- |
@@ -15,13 +15,13 @@ Dalam uji 0.3.0, sembilan contoh menghasilkan audio atau video yang dapat dibaca
 | Facebook | MP4 | VP9 dan AAC, 44,48 detik, 1.481.331 byte dari contoh CNN |
 | Threads | JPG | 21.102 byte. Belum dipastikan apakah foto asli atau pratinjau. |
 | Bandcamp | MP3 | 260,88 detik, 4.307.099 byte dari sumber MP3 publik |
-| Pixiv | Terhambat | gallery-dl meminta autentikasi. Opsi Ugoira ke MP4 belum teruji. |
+| Pixiv | PNG dan PDF | [Karya 91401059](https://www.pixiv.net/artworks/91401059) menghasilkan enam PNG dari daftar halaman asli, terbaca oleh Pillow dan FFprobe. CLI menghasilkan PDF enam halaman. Animasi Ugoira belum diuji. |
 | Bilibili | MP4 | H.264 dan AAC, 554,12 detik, 38.026.166 byte. Terbaca setelah pengujian ulang dengan batas waktu lima menit. |
-| Douyin | Terhambat | Sumber meminta sesi aktif. |
-| RedNote | Terhambat | Tidak ada format media pada contoh. |
+| Douyin | Terhambat | [Contoh kedua](https://www.douyin.com/video/7611489793444171048) tidak memuat alamat media publik yang dapat dibaca. Mesin video meminta sesi baru. |
+| RedNote | Terhambat | [Contoh kedua](https://www.xiaohongshu.com/explore/6858ccaa0000000013013c94) mengarah ke halaman RedNote tanpa daftar gambar dalam HTML. |
 | Weibo | JPG | 770.260 byte. Belum membuktikan pengunduhan video. |
-| Reddit | Terhambat | Sumber meminta autentikasi. |
-| TeraBox | Terhambat | Halaman berbagi tidak memuat URL berkas publik. |
+| Reddit | JPG | [Posting Apollo 11](https://www.reddit.com/r/spaceporn/comments/15shqjg/) menghasilkan gambar sumber 5.500 x 5.500 piksel, 2.699.234 byte. Pemilihan HLS diuji dengan data buatan. |
+| TeraBox | Terhambat | [Contoh berbagi](https://terabox.com/s/1afaHP7g_Yd1Dn0qLNM8AhQ) meminta verifikasi. [API resmi](https://www.terabox.com/integrations/docs/chinese) memerlukan kredensial aplikasi. |
 
 Diagnostik di halaman Pengaturan menampilkan 18 nama unik. Sebanyak 17 situs merespons pada sesi uji Chromium. Peramban dapat menyembunyikan status HTTP lintas situs. Karena itu, diagnostik hanya memeriksa jaringan.
 
@@ -38,5 +38,7 @@ node uji/layanan.mjs Twitter Facebook
 ```
 
 Untuk menguji transfer nyata, gunakan satu contoh yang diizinkan per situs. Tetapkan `BENTO_DIR` ke direktori uji baru, kemudian jalankan `node uji/unduh.mjs YouTube Bilibili` atau `node uji/unduh.mjs` untuk semua. Variabel `BENTO_UJI_NAMASITUS` mengganti contoh masing-masing layanan. Skrip mengunduh berkas ke subfolder Bento, memeriksanya dengan FFprobe dan menulis `laporan.json` ke direktori uji. Laporan menandai gambar untuk diperiksa karena sistem bisa menerima sampul atau foto pratinjau. Kode keluar nonnol menandakan ada hasil yang belum terverifikasi. Tes ini memerlukan ruang disk dan kuota jaringan.
+
+Untuk mengulangi pengujian dua contoh publik 0.4.0, pilih folder kosong melalui variabel lingkungan `BENTO_DIR` dan jalankan `node uji/unduh.mjs Pixiv Reddit`. Periksa dimensi dan jumlah halaman dalam laporan. Berkas uji tidak disertakan dalam distribusi.
 
 Untuk menyatakan unduhan berhasil, periksa berkas hasil, durasi atau jumlah halaman, format, dan jumlah item terhadap sumber yang diizinkan. Untuk berkas langsung yang tidak dikonversi, bandingkan juga SHA-256. Gunakan contoh milik sendiri saat menguji sumber yang membutuhkan akun.

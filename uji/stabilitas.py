@@ -1,0 +1,89 @@
+"""Pemeriksaan dua varian pada emulator uji API 36, 1080 x 2340."""
+from pathlib import Path
+import subprocess
+import os
+import time
+import io
+import sys
+from PIL import Image, ImageChops, ImageStat
+
+serial = os.environ["ANDROID_SERIAL"]
+if not serial.startswith("emulator-"):
+    raise RuntimeError("Pilih emulator uji terpisah")
+
+def adb(*args, batas=90):
+    return subprocess.check_output(["adb", "-s", serial, *args], timeout=batas)
+
+def cek():
+    if pid != adb("shell", "pidof", paket).strip().decode():
+        raise RuntimeError("Proses berubah")
+    log = adb("logcat", "-b", "events", "-d", "-s", "am_anr:I", "am_crash:I").decode(errors="replace")
+    if f",{pid},{paket}," in log:
+        raise RuntimeError("Android melaporkan ANR atau proses berhenti")
+
+def tangkap(nama, sebelumnya=None):
+    for _ in range(12):
+        gambar = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p")))
+        if gambar.size != (1080,2340):
+            raise RuntimeError("Ukuran layar tidak sesuai")
+        gambar.thumbnail((300,650))
+        gambar.save(folder / (nama+".png"))
+        isi = gambar.crop((12,70,288,550)).convert("L")
+        berubah = sebelumnya is None or ImageStat.Stat(ImageChops.difference(isi,sebelumnya)).mean[0]>3
+        if berubah and len(isi.getcolors(256))>60 and isi.getextrema()[1]>150:
+            cek()
+            fokus = adb("shell","dumpsys","window").decode(errors="replace")
+            if any("mCurrentFocus=" in s and paket+"/" in s for s in fokus.splitlines()):
+                print(nama,pid,flush=True)
+                return isi
+        time.sleep(1)
+    raise RuntimeError("Layar tidak berubah, kosong, atau kehilangan fokus pada "+nama)
+
+def buka():
+    return adb("shell","am","start","-W","-n",paket+"/id.hairift.bento.Utama").decode()
+
+for _ in range(120):
+    try:
+        if adb("shell","getprop","sys.boot_completed").strip()==b"1":
+            break
+    except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+        pass
+    time.sleep(3)
+else:
+    raise RuntimeError("Android belum siap")
+
+for varian in sys.argv[1:] or ["ringan","lengkap"]:
+    if varian not in ["lengkap","ringan"]:
+        raise ValueError(varian)
+    paket = "id.hairift.bento" + (".ringan" if varian=="ringan" else "")
+    folder = Path(".100x/stabilitas") / varian
+    folder.mkdir(parents=True, exist_ok=True)
+    apk = f"android/build/outputs/apk/{varian}/debug/Bento-{varian}-debug.apk"
+    print(varian,adb("install","-r","-g",apk,batas=500).decode(),flush=True)
+    adb("shell","input","keyevent","KEYCODE_WAKEUP")
+    adb("shell","wm","dismiss-keyguard")
+    adb("shell","svc","power","stayon","true")
+    adb("shell","am","force-stop",paket)
+    print(buka(),flush=True)
+    pid = adb("shell","pidof",paket).strip().decode()
+    for _ in range(50):
+        cek()
+        if b"Beranda siap" in adb("logcat","-d","--pid="+pid,"-s","Bento:I"):
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError("Beranda belum tampil")
+    time.sleep(2)
+    layar = tangkap("awal")
+    for nomor in range(1,4):
+        for halaman,x in [("alat",760),("beranda",110)]:
+            adb("shell","input","tap",str(x),"2180")
+            time.sleep(2)
+            layar=tangkap(halaman+str(nomor),layar)
+        adb("shell","input","keyevent","KEYCODE_HOME")
+        time.sleep(2)
+        buka()
+        time.sleep(2)
+        layar=tangkap("kembali"+str(nomor))
+    cek()
+    print(varian,"lulus",flush=True)

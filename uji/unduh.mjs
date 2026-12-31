@@ -22,7 +22,15 @@ async function periksa() {
       if (!url) throw Error("Belum ada contoh");
       const info = await analisis(url);
       if (info.katalog) throw Error("Katalog saja");
-      if (info.jumlah > 1) throw Error("Butuh contoh satu media");
+      if (
+        info.jumlah > 1 &&
+        !(
+          nama === "Pixiv" &&
+          info.halaman?.length === info.jumlah &&
+          info.jumlah <= 10
+        )
+      )
+        throw Error("Gunakan contoh tunggal atau album Pixiv kecil.");
       tahap = "transfer";
       const item = tambah({
         url,
@@ -43,6 +51,8 @@ async function periksa() {
       tahap = "pemeriksaan";
       const hasil = berkas(item);
       if (!hasil.length) throw Error("Berkas tidak ada");
+      if (hasil.length !== info.jumlah)
+        throw Error("Jumlah berkas berbeda dari sumber");
       const daftar = hasil.map((f) => {
         const lokasi = join(folder, item.id, f.nama);
         const data = JSON.parse(
@@ -54,7 +64,7 @@ async function periksa() {
               "-protocol_whitelist",
               "file,pipe",
               "-show_entries",
-              "stream=codec_name,codec_type:format=duration",
+              "stream=codec_name,codec_type,width,height:format=duration",
               "-of",
               "json",
               lokasi,
@@ -75,14 +85,26 @@ async function periksa() {
           ukuran: f.ukuran,
           kodek: data.streams.map((x) => x.codec_name),
           durasi: data.format.duration,
+          lebar: data.streams[0].width,
+          tinggi: data.streams[0].height,
         };
       });
       const gambar = hasil.some((f) => /\.(png|webp|jpe?g)$/i.test(f.nama));
+      const asli =
+        gambar &&
+        ((nama === "Pixiv" && info.halaman?.length === hasil.length) ||
+          (nama === "Reddit" &&
+            info.sumber?.startsWith("https://i.redd.it/"))) &&
+        daftar.every((x) => x.lebar > 0 && x.tinggi > 0);
       laporan[nama] = {
-        status: gambar ? "gambar perlu diperiksa" : "terbaca",
+        status: asli
+          ? "gambar sumber"
+          : gambar
+            ? "gambar perlu diperiksa"
+            : "terbaca",
         daftar,
       };
-      if (gambar) process.exitCode = 1;
+      if (gambar && !asli) process.exitCode = 1;
     } catch (e) {
       laporan[nama] = {
         status: tahap,

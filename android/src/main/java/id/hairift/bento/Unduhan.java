@@ -95,7 +95,10 @@ public class Unduhan extends Service {
                     case "jeda":case "batal":
                         if(!x.getString("status").matches("Menunggu|Mengunduh"))break;
                         x.put("status",item.getString("perintah").equals("jeda")?"Dijeda":"Dibatalkan");
-                        Mesin.batal(id);
+                        if(aktif.contains(id)){
+                            Rentang.batal(id);
+                            Mesin.batal(id);
+                        }
                         break;
                 }
                 break;
@@ -103,6 +106,13 @@ public class Unduhan extends Service {
         }
         catat(c);
         if(mulai)c.startForegroundService(new Intent(c,Unduhan.class));
+    }
+    static void langsung(JSONObject x,File dir,String nama,Kemajuan kemajuan)throws Exception{
+        String jenis=Rentang.ambil(x.getString("id"),url(x),dir,kemajuan);
+        String ekstensi=MimeTypeMap.getSingleton().getExtensionFromMimeType(jenis);
+        if(ekstensi==null)ekstensi="bin";
+        File hasil=new File(dir,nama+"-001."+ekstensi);
+        if(!new File(dir,"unduhan.part").renameTo(hasil))throw new IOException("Gagal menyimpan");
     }
     static Uri terbit(Context c,File asal,String nama)throws Exception{
         String ekstensi=nama.substring(nama.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
@@ -146,6 +156,27 @@ public class Unduhan extends Service {
             new NotificationChannel(KANAL,"Unduhan",NotificationManager.IMPORTANCE_LOW));
         daya=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Bento:Unduhan");
         daya.acquire(3600000);
+    }
+    // Android 15 memberi waktu singkat untuk menghentikan layanan dataSync.
+    @Override public void onTimeout(int nomor,int jenis){
+        pengatur.execute(()->{
+            try{
+                synchronized(Unduhan.class){
+                    muat(this);
+                    for(int i=0;i<data.length();i++){
+                        JSONObject x=data.getJSONObject(i);
+                        if(x.optString("status").matches("Menunggu|Mengunduh"))
+                            x.put("status","Dijeda").put("pesan","Batas waktu Android tercapai");
+                    }
+                    catat(this);
+                    for(String id:aktif){
+                        Rentang.batal(id);
+                        Mesin.batal(id);
+                    }
+                }
+            }catch(Exception e){android.util.Log.w("Bento","Gagal menjeda antrean",e);}
+        });
+        stopSelf();
     }
     @Override public void onDestroy(){
         if(daya.isHeld())daya.release();
@@ -191,12 +222,11 @@ public class Unduhan extends Service {
     private void unduh(JSONObject x){
         String id=x.optString("id");
         try{
-            Mesin.siap(this);
             File dir=new File(getFilesDir(),id);
             dir.mkdirs();
             String nama=x.getString("nama").replace('/','_').replace('%','_');
             long[] terakhir={0};
-            Mesin.unduh(this,x,dir,nama,(persen,baris)->{
+            Kemajuan kemajuan=(persen,baris)->{
                 synchronized(Unduhan.class){
                     try{x.put("persen",persen.intValue()).put("pesan",baris).put("gerak",System.currentTimeMillis());}catch(JSONException ignored){}
                 }
@@ -206,9 +236,13 @@ public class Unduhan extends Service {
                     getSystemService(NotificationManager.class).notify(1,pemberitahuan(baris,persen.intValue(),id));
                 }
                 return "Mengunduh".equals(x.optString("status"));
-            });
+            };
+            if(!kemajuan.lapor(0f,"Menyiapkan unduhan"))return;
+            Mesin.unduh(this,x,dir,nama,kemajuan);
             if(!x.optString("status").equals("Mengunduh"))return;
-            for(File f:Objects.requireNonNull(dir.listFiles())){
+            File[] hasil=Objects.requireNonNull(dir.listFiles());
+            Arrays.sort(hasil,Comparator.comparing(File::getName));
+            for(File f:hasil){
                 if(!f.isFile()||f.getName().endsWith(".part")||f.getName().endsWith(".ytdl"))continue;
                 Uri alamat=terbit(this,f,f.getName());
                 synchronized(Unduhan.class){

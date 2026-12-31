@@ -1,3 +1,4 @@
+import { berkasPublik, mediaTerstruktur } from "./media-publik.mjs";
 export const layanan = {
   TikTok: "tiktok.com",
   Instagram: "instagram.com instagr.am",
@@ -13,7 +14,7 @@ export const layanan = {
   Pixiv: "pixiv.net",
   Bilibili: "bilibili.com bilibili.tv b23.tv",
   Douyin: "douyin.com iesdouyin.com",
-  RedNote: "xiaohongshu.com xhslink.com",
+  RedNote: "xiaohongshu.com xhslink.com xhslink.cn rednote.com",
   Weibo: "weibo.com weibo.cn",
   Reddit: "reddit.com redd.it",
   TeraBox: "terabox.com teraboxapp.com 1024tera.com teraboxlink.com",
@@ -108,21 +109,17 @@ export function sumberPublik(html, url) {
   const judul =
     nilai["og:title"] || html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
   let media =
-    nilai["og:video:secure_url"] || nilai["og:video:url"] || nilai["og:video"];
+    mediaTerstruktur(html, penyedia(url)) ||
+    nilai["og:video:secure_url"] ||
+    nilai["og:video:url"] ||
+    nilai["og:video"];
   if (!media && penyedia(url) === "Threads" && nilai["og:type"] === "article")
     media = nilai["og:image"];
   if (!media || !media.startsWith("https://"))
     throw Error(
       "Halaman tidak menawarkan URL media publik. Gunakan tautan berkas langsung.",
     );
-  const tujuan = new URL(media);
-  if (
-    tujuan.username ||
-    tujuan.password ||
-    !/(^|\.)(cdninstagram\.com|fbcdn\.net|terabox\.com|teraboxcdn\.com|teraboxapp\.com|fbsbx\.com)$/.test(
-      tujuan.hostname,
-    )
-  )
+  if (!berkasPublik(penyedia(url), media))
     throw Error("Sumber media belum dikenali.");
   return {
     judul: judul || penyedia(url),

@@ -36,7 +36,26 @@ export function alamatTikTok(nama) {
     throw Error("Nama TikTok tidak valid.");
   return alamatProfil(nama)[0][1];
 }
+function avatar(alamat) {
+  try {
+    const u = new URL(alamat);
+    if (
+      u.protocol === "https:" &&
+      !u.port &&
+      !u.username &&
+      !u.password &&
+      /[.](tiktokcdn[.]com|tiktokcdn-us[.]com|tiktokcdn-eu[.]com|tiktokv[.]com)$/.test(
+        u.hostname,
+      )
+    )
+      return u.href;
+  } catch {}
+  return null;
+}
 export async function bacaProfil(nama, baca) {
+  return (await rincianProfil(nama, baca)).teks;
+}
+export async function rincianProfil(nama, baca) {
   const url = alamatTikTok(nama);
   try {
     const { html } = await baca(url);
@@ -45,10 +64,10 @@ export async function bacaProfil(nama, baca) {
         /<script[^>]+id=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>(.*?)<\/script>/s,
       )?.[1],
     );
-    const { user, stats } =
+    const { user, stats = {} } =
       data.__DEFAULT_SCOPE__["webapp.user-detail"].userInfo;
     if (user.uniqueId.toLowerCase() === url.split("@")[1].toLowerCase()) {
-      return [
+      const teks = [
         user.nickname,
         user.signature,
         ...[
@@ -62,11 +81,20 @@ export async function bacaProfil(nama, baca) {
       ]
         .filter(Boolean)
         .join("\n");
+      return {
+        teks,
+        avatar: avatar(
+          user.avatarLarger || user.avatarMedium || user.avatarThumb,
+        ),
+      };
     }
   } catch {}
   const info = await baca(
     "https://www.tiktok.com/oembed?url=" + encodeURIComponent(url),
   );
   if (!info.author_name) throw Error("Profil publik belum tersedia.");
-  return info.author_name + "\nStatistik tidak tersedia dari sumber publik.";
+  return {
+    teks: info.author_name + "\nStatistik tidak tersedia dari sumber publik.",
+    avatar: avatar(info.thumbnail_url),
+  };
 }

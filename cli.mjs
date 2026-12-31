@@ -100,18 +100,30 @@ async function perintah(teks) {
       { detached: true, stdio: "ignore" },
     ).unref();
   }
+  if (nama === "/pdf") {
+    const nomor = teks.trim().split(/\s+/).slice(1);
+    if (!nomor.length || nomor.some((x) => !/^([1-9][0-9]*)$/.test(x)))
+      throw Error("Pilih nomor album dari /history, misalnya /pdf 2 1.");
+    const koleksi = nomor.map((x) => daftar[Number(x) - 1]);
+    if (koleksi.some((x) => x?.status !== "Selesai"))
+      throw Error("Pilih hanya unduhan yang sudah selesai.");
+    return console.log(await gabung(koleksi));
+  }
   if (nama === "/resume") {
     if (!item || !["Dijeda", "Gagal", "Dibatalkan"].includes(item.status))
       throw Error(
         "Pilih nomor unduhan yang dijeda, gagal atau dibatalkan dari /history.",
       );
     aksi(item.id, "lanjut");
-    return pantau([daftar.find((x) => x.id === item.id)], false);
+    return pantau(
+      [daftar.find((x) => x.id === item.id)],
+      teks.trim().split(/\s+/).includes("-p"),
+    );
   }
   let alamat = tautan(teks);
   if (!alamat.length)
     return console.log(
-      "bento URL … [-a | -p | --tinggi 720] · /history /play N /resume N /delete N /config /update /stats /clear /keluar",
+      "bento URL … [-a | -p | --tinggi 720] · /history /play N /resume N [-p] /pdf N … /delete N /config /update /stats /clear /keluar",
     );
   let antrean = [];
   for (let url of alamat) {

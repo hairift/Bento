@@ -1,3 +1,10 @@
+import {
+  sematan,
+  bacaSematan,
+  albumPixiv,
+  halamanPixiv,
+} from "./web/posting.mjs";
+import { berkasPublik } from "./web/media-publik.mjs";
 import { fotoPublik, unduhKumpulan } from "./kumpulan.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { langsung, salin } from "./langsung.mjs";
@@ -92,7 +99,48 @@ function cek(url) {
   if (tautan(url)[0] !== url)
     throw Error("Masukkan tautan HTTP atau HTTPS yang valid.");
 }
+async function bacaPixiv(url) {
+  const alamat = halamanPixiv(url);
+  const [info, halaman] = await Promise.all(
+    [alamat, alamat + "/pages"].map(async (u) => (await bacaSumber(u)).json()),
+  );
+  return albumPixiv(url, info, halaman);
+}
 export async function analisis(url, foto = false) {
+  cek(url);
+  const situs = penyedia(url);
+  if (situs === "Pixiv") {
+    try {
+      return await bacaPixiv(url);
+    } catch {}
+  }
+  if (sematan(url)) {
+    try {
+      const media = bacaSematan(
+        url,
+        await (await bacaSumber(sematan(url))).text(),
+      );
+      if (!foto || media.langsung) return media;
+    } catch {}
+  }
+  try {
+    return await ekstrak(url, foto);
+  } catch (galat) {
+    if (!["Pixiv", "Reddit", "RedNote", "Douyin", "Weibo"].includes(situs))
+      throw galat;
+    try {
+      const r = await bacaSumber(url);
+      if (penyedia(r.url) !== situs) throw galat;
+      const info = sumberPublik(await r.text(), url);
+      if (foto && !/\.(png|webp|jpe?g|gif)(\?|$)/i.test(info.sumber))
+        throw galat;
+      return info;
+    } catch {
+      throw galat;
+    }
+  }
+}
+async function ekstrak(url, foto) {
   cek(url);
   const situs = penyedia(url),
     info = katalog(url);
@@ -111,6 +159,8 @@ export async function analisis(url, foto = false) {
     const r = await bacaSumber(url);
     if (/^(video|image|audio)\//.test(r.headers.get("content-type") || "")) {
       await r.body.cancel();
+      if (!berkasPublik(situs, r.url))
+        throw Error("Alamat berkas belum didukung.");
       return {
         judul: situs,
         opsi: {},
@@ -248,7 +298,7 @@ export function tambah({
     sumber:
       typeof sumber === "string" &&
       /^https:\/\//.test(sumber) &&
-      ["Threads", "TeraBox"].includes(penyedia(url))
+      berkasPublik(penyedia(url), sumber)
         ? sumber
         : undefined,
     judul: judul || new URL(url).hostname,
@@ -297,13 +347,25 @@ async function unduh(item) {
     )
       await unduhAlbum(item, lokasi, aktif, catatBagian);
     else if (item.foto) {
-      const sumber =
-        penyedia(item.url) === "Pixiv" ? [] : await alamatFoto(item.url);
+      const pixiv = penyedia(item.url) === "Pixiv";
+      const sumber = pixiv
+        ? await bacaPixiv(item.url)
+            .then((x) => x.halaman)
+            .catch(() => [])
+        : await alamatFoto(item.url);
       if (item.status !== "Mengunduh") return;
-      if (sumber.length < 100 && fotoPublik(sumber)) {
+      if (
+        (pixiv && sumber.length) ||
+        (sumber.length < 100 && fotoPublik(sumber))
+      ) {
         await unduhKumpulan(
           item,
-          sumber.map((url) => ({ url })),
+          sumber.map((url) => ({
+            url,
+            asal: pixiv
+              ? halamanPixiv(item.url).replace("/ajax/illust/", "/artworks/")
+              : undefined,
+          })),
           lokasi,
           aktif,
           "foto",
@@ -331,7 +393,7 @@ async function unduh(item) {
         );
     } else if (
       langsung(item.url) ||
-      item.sumber ||
+      (item.sumber && !new URL(item.sumber).pathname.endsWith(".m3u8")) ||
       (item.kualitas === "auto" &&
         /\.(mp4|webm|mp3|m4a|mov|wav|flac|ogg)$/i.test(
           new URL(item.url).pathname,
@@ -361,7 +423,7 @@ async function unduh(item) {
             item.nama + "-%(autonumber)03d.%(ext)s",
             ...format(item.kualitas),
             "--",
-            item.url,
+            item.sumber || item.url,
           ],
           item,
         ),

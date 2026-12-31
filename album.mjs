@@ -8,8 +8,12 @@ import { berkas, folder } from "./mesin.mjs";
 export async function gabung(antrean) {
   const pdf = await PDFDocument.create();
   for (let item of antrean) {
-    for (let gambar of berkas(item)) {
-      if (!/\.(jpe?g|png|webp)$/i.test(gambar.nama)) continue;
+    const fotoAlbum = berkas(item)
+      .filter((x) => /\.(jpe?g|png|webp)$/i.test(x.nama))
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id", { numeric: true }));
+    if (!fotoAlbum.length)
+      throw Error("Tidak ada foto yang dapat digabung pada " + item.judul);
+    for (let gambar of fotoAlbum) {
       let lokasi = join(folder, item.id, gambar.nama);
       let foto;
       if (/\.webp$/i.test(lokasi)) {

@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 0.4.0 - Pratinjau lokal
+
+- Membaca album gambar Pixiv publik dan gambar dari sematan Reddit. Pemilih aliran HLS Reddit mencocokkan ID video dengan posting.
+- Menambah dukungan alamat RedNote dan pembacaan metadata berkas yang diterbitkan sumber. Ketersediaan berkas tetap bergantung pada layanan.
+- Menambahkan tiga koneksi untuk berkas langsung mulai 10 MiB pada kedua varian Android bila server mendukung rentang byte dan memberikan ETag kuat. Versi yang berubah tidak digabung.
+- Menunda pemuatan WebView hingga fokus stabil dan menjeda antrean bila Android menghentikan layanan karena batas waktu.
+- Menambahkan delapan palet terang dan gelap, avatar profil TikTok bila tersedia, pembuatan PDF dari riwayat dan pengurutan numerik foto.
+
 ## 0.3.0 - Pratinjau lokal
 
 - Mengurangi pekerjaan saat berpindah layar Android, memindahkan operasi antrean ke utas pekerja dan menghentikan pemeriksaan berkala saat antrean kosong di Android.
