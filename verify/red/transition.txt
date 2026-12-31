@@ -1,0 +1,72 @@
+# made by 100x verify mutate
+# command: node --test uji/inti.test.mjs
+# defect: web/inti.mjs:38 arithmetic: / becomes *
+# exit: 1
+# digest: 134c6bd0eb53f568
+FAIL  transition. a planted defect made the check fail at web/inti.mjs:38: arithmetic: / becomes * (exit 1)
+TAP version 13
+# Subtest: Kondisi awal belum memuat media
+ok 1 - Kondisi awal belum memuat media
+  ---
+  duration_ms: 3.2868
+  type: 'test'
+  ...
+# Subtest: Tautan ganda hanya masuk sekali
+ok 2 - Tautan ganda hanya masuk sekali
+  ---
+  duration_ms: 2.1799
+  type: 'test'
+  ...
+# Subtest: Masukan tanpa HTTP dan kredensial ditolak
+ok 3 - Masukan tanpa HTTP dan kredensial ditolak
+  ---
+  duration_ms: 0.6453
+  type: 'test'
+  ...
+# Subtest: Nama memuat nomor dan kualitas
+ok 4 - Nama memuat nomor dan kualitas
+  ---
+  duration_ms: 41.235
+  type: 'test'
+  ...
+# Subtest: Nama tidak bisa menulis keluar direktori
+ok 5 - Nama tidak bisa menulis keluar direktori
+  ---
+  duration_ms: 14.2619
+  type: 'test'
+  ...
+# Subtest: Opsi tetap tersedia saat ukuran kosong
+not ok 6 - Opsi tetap tersedia saat ukuran kosong
+  ---
+  duration_ms: 3.2445
+  type: 'test'
+  location: 'C:\\Users\\riana\\AppData\\Local\\Temp\\verify-mutate-6EneYh\\copy-0\\uji\\inti.test.mjs:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '0.0 GB' !== '1.0 KB'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1.0 KB'
+  actual: '0.0 GB'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<project>/uji/inti.test.mjs:37:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 290.7501

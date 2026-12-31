@@ -1,0 +1,666 @@
+import { tautan, namaBerkas, ukuran, ringkas } from "./inti.mjs";
+import { atur, tahan } from "./kunci.mjs";
+import { alat, bukaAlat } from "./alat.mjs";
+const $ = (s) => document.querySelector(s),
+  ponsel = window.Android,
+  dialog = $("dialog"),
+  kolom = $("textarea");
+const aman = (s) =>
+  String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
+const ikon = (n) => '<i data-i="' + n + '"></i>';
+function gambar() {
+  document
+    .querySelectorAll("[data-i]")
+    .forEach((i) =>
+      i.style.setProperty("--ikon", "url(vendor/" + i.dataset.i + ".svg)"),
+    );
+}
+function tombol(n, t, a) {
+  return (
+    '<button aria-label="' +
+    t +
+    '" title="' +
+    t +
+    '" ' +
+    a +
+    ">" +
+    ikon(n) +
+    "</button>"
+  );
+}
+const mengambang = document.createElement("button");
+mengambang.id = "mengambang";
+mengambang.dataset.ke = "1";
+mengambang.hidden = true;
+document.body.append(mengambang);
+let waktu;
+export function pesan(teks) {
+  let el = $("output");
+  el.hidden = false;
+  el.textContent = teks;
+  clearTimeout(waktu);
+  waktu = setTimeout(() => (el.hidden = true), 4800);
+}
+export function buka(judul, html) {
+  dialog.innerHTML =
+    '<div class="judul"><h2>' +
+    aman(judul) +
+    "</h2>" +
+    tombol("x", "Tutup", 'id="tutup"') +
+    "</div>" +
+    html;
+  $("#tutup").onclick = () => dialog.close();
+  dialog.showModal();
+  gambar();
+}
+dialog.onclose = () => dialog.replaceChildren();
+const tunggu = new Map();
+window.jawab = (id, data, galat) => {
+  let [ok, gagal] = tunggu.get(id);
+  tunggu.delete(id);
+  galat ? gagal(Error(galat)) : ok(data);
+};
+async function api(jalur, data = {}) {
+  if (ponsel)
+    return new Promise((ok, gagal) => {
+      let id = crypto.randomUUID();
+      tunggu.set(id, [ok, gagal]);
+      ponsel.kirim(id, jalur, JSON.stringify(data));
+    });
+  let r = await fetch("/" + jalur, {
+    method: "POST",
+    headers: { "X-Bento": "1" },
+    body: JSON.stringify(data),
+  });
+  if (!r.ok) throw Error(await r.text());
+  return r.json();
+}
+let halaman = 0,
+  daftar = [],
+  filter = "Semua",
+  cari = "",
+  versi = "",
+  pilihan = JSON.parse(localStorage.pilihan || "{}");
+const ringan = ponsel?.ringan() || false;
+if (ringan)
+  document.querySelector("article p").textContent =
+    "Gunakan tautan langsung ke berkas media.";
+const menu = ["Beranda", "Unduhan", "Galeri", "Alat", "Riwayat"],
+  ikonMenu = [
+    "house",
+    "arrow-down-to-line",
+    "images",
+    "wand-sparkles",
+    "history",
+  ];
+$("nav").innerHTML = menu
+  .map(
+    (x, i) =>
+      '<button data-ke="' + i + '">' + ikon(ikonMenu[i]) + x + "</button>",
+  )
+  .join("");
+$("#setel").innerHTML = ikon("settings");
+$("#setel").onclick = () => pindah(5);
+function tema() {
+  document.body.classList.toggle("malam", !!pilihan.malam);
+  document.body.classList.toggle("kaca", !!pilihan.kaca);
+  $("#tema").innerHTML = ikon(pilihan.malam ? "sun" : "moon");
+  document.body.style.setProperty("--aksen", pilihan.warna || "");
+  localStorage.pilihan = JSON.stringify(pilihan);
+  gambar();
+}
+tema();
+$("#tema").onclick = async (e) => {
+  pilihan.malam = !pilihan.malam;
+  if (
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return tema();
+  let { x, y, width } = e.currentTarget.getBoundingClientRect();
+  x += width / 2;
+  y += width / 2;
+  const transisi = document.startViewTransition(tema);
+  await transisi.ready;
+  const r = Math.hypot(innerWidth, innerHeight) * 1.45;
+  let bintik = Array.from({ length: 85 }, () => [
+    Math.random() * 6.28,
+    0.8 + Math.random() * 0.44,
+    Math.random() * 0.04,
+  ]);
+  let titik = Array.from({ length: 160 }, (_, i) => [
+    (i * Math.PI) / 80,
+    0.85 + 0.07 * Math.sin(i * 0.4) + Math.random() * 0.13,
+    0.14,
+  ]);
+  let bingkai = Array.from({ length: 32 }, (_, i) => {
+    let d = (i / 31) * r;
+    return {
+      maskImage: [...titik, ...bintik, [0, 0, 0.8]]
+        .map(
+          ([a, l, s]) =>
+            "radial-gradient(circle " +
+            (s * d).toFixed(1) +
+            "px at " +
+            (x + Math.cos(a) * l * d).toFixed(1) +
+            "px " +
+            (y + Math.sin(a) * l * d).toFixed(1) +
+            "px, black 96%,transparent 100%)",
+        )
+        .join(","),
+    };
+  });
+  document.documentElement.animate(bingkai, {
+    duration: 1100,
+    easing: "ease-in-out",
+    pseudoElement: "::view-transition-new(root)",
+  });
+};
+function kartu(n) {
+  if (ringan && [0, 1, 4].includes(n)) return "";
+  return (
+    '<button class="kotak" data-alat="' +
+    n +
+    '">' +
+    ikon(alat[n][1]) +
+    alat[n][0] +
+    "</button>"
+  );
+}
+$("#cepat").innerHTML = (ringan ? [2, 3, 5, 6] : [0, 1, 2, 3])
+  .map(kartu)
+  .join("");
+$("#tempel").onclick = async () => {
+  try {
+    kolom.value = ponsel
+      ? ponsel.tempel()
+      : await navigator.clipboard.readText();
+    kolom.focus();
+  } catch {
+    pesan("Izinkan akses papan klip atau tempel secara manual.");
+  }
+};
+kolom.oninput = () =>
+  (kolom.rows = Math.min(4, kolom.value.split("\n").length));
+kolom.onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    $("#masuk").requestSubmit();
+  }
+};
+window.bagikan = (s) => {
+  pindah(0);
+  kolom.value = s;
+  kolom.focus();
+};
+$("#masuk").onsubmit = async (e) => {
+  e.preventDefault();
+  let semua = tautan(kolom.value);
+  if (!semua.length)
+    return pesan("Gunakan tautan yang dimulai dengan http atau https.");
+  $("#hasil").replaceChildren();
+  for (let url of semua) {
+    let el = document.createElement("div");
+    el.className = "baris";
+    $("#hasil").append(el);
+    async function periksa() {
+      el.textContent = "Memeriksa " + new URL(url).hostname + "…";
+      try {
+        let data = await api("analisis", { url });
+        if (ponsel) data = ringkas(data);
+        el.innerHTML =
+          (data.gambar?.startsWith("https://")
+            ? '<img referrerpolicy="no-referrer" src="' +
+              aman(data.gambar) +
+              '" alt="">'
+            : "") +
+          '<div class="isi"><input aria-label="Judul" value="' +
+          aman(data.judul) +
+          '"><small>' +
+          aman(new URL(url).hostname) +
+          " · " +
+          data.jumlah +
+          ' media</small></div><select aria-label="Kualitas"><option value="auto">Terbaik</option>' +
+          Object.entries(data.opsi)
+            .reverse()
+            .map(
+              ([k, v]) =>
+                '<option value="' +
+                Number(k) +
+                '">' +
+                Number(k) +
+                "p " +
+                ukuran(v) +
+                "</option>",
+            )
+            .join("") +
+          '<option value="mp3">MP3</option></select><button class="utama">Unduh</button>' +
+          tombol("x", "Buang", "");
+        if (ringan || data.langsung) el.querySelector("select").remove();
+        el.lastChild.onclick = () => el.remove();
+        el.querySelector(".utama").onclick = async (ev) => {
+          let tombol = ev.currentTarget;
+          tombol.disabled = true;
+          let kualitas = el.querySelector("select")?.value || "auto",
+            judul = el.querySelector("input").value,
+            pola = pilihan.pola || "{title}",
+            kunci = "urut-" + new URL(url).hostname,
+            nomor = Number(localStorage[kunci] || 0) + 1;
+          try {
+            await api("tambah", {
+              url,
+              judul,
+              kualitas,
+              pola,
+              nama: namaBerkas(pola, judul, url, kualitas, nomor),
+              batas: pilihan.batas || 3,
+            });
+            localStorage[kunci] = nomor;
+            el.remove();
+            if (!$("#hasil").children.length) {
+              kolom.value = "";
+              pindah(1);
+            } else pesan("Masuk antrean unduhan");
+          } catch (e) {
+            pesan(e.message);
+            tombol.disabled = false;
+          }
+        };
+      } catch (e) {
+        el.innerHTML =
+          '<div class="isi">' +
+          aman(new URL(url).hostname) +
+          "<small>" +
+          aman(e.message.slice(-220)) +
+          "</small></div><button>Coba lagi</button>";
+        el.lastChild.onclick = periksa;
+      }
+      gambar();
+    }
+    await periksa();
+  }
+};
+function tipe(n) {
+  return /\.(mp3|ogg|m4a|wav|flac)$/i.test(n)
+    ? "Musik"
+    : /\.(webp|jpg|jpeg|png|gif)$/i.test(n)
+      ? "Foto"
+      : /\.pdf$/i.test(n)
+        ? "PDF"
+        : "Video";
+}
+function daftarHtml() {
+  let hasil = daftar.filter(
+    (x) =>
+      (!localStorage.kunci ||
+        halaman === 2 ||
+        halaman === 4 ||
+        x.status !== "Selesai") &&
+      (halaman !== 2 || x.berkas?.length) &&
+      x.judul.toLowerCase().includes(cari.toLowerCase()) &&
+      (filter === "Semua" ||
+        (filter === "Favorit"
+          ? x.favorit
+          : x.status === filter ||
+            x.berkas?.some((b) => tipe(b.nama) === filter))),
+  );
+  if (!halaman) hasil = hasil.slice(0, 4);
+  if (!hasil.length)
+    return (
+      '<div class="kosong">' +
+      ikon(halaman === 2 ? "images" : "arrow-down-to-line") +
+      "<h3>" +
+      (filter !== "Semua" || cari
+        ? "Tidak ada yang cocok"
+        : "Belum ada " + (halaman === 2 ? "media" : "unduhan")) +
+      "</h3><p>" +
+      (filter !== "Semua" || cari
+        ? "Coba ubah filter atau kata kunci."
+        : "Unduhan dari Beranda akan muncul di sini.") +
+      "</p></div>"
+    );
+  return hasil
+    .map((x) => {
+      let selesai = x.status === "Selesai",
+        aktif = ["Mengunduh", "Menunggu"].includes(x.status);
+      let aksi = (n, t, k) => tombol(n, t, 'data-aksi="' + k + '"');
+      return (
+        '<div class="baris" data-id="' +
+        x.id +
+        '">' +
+        (halaman === 4 && !aktif
+          ? '<input type="checkbox" aria-label="Pilih entri" class="centang" value="' +
+            x.id +
+            '">'
+          : "") +
+        ikon(
+          selesai ? "check" : aktif ? "arrow-down-to-line" : "circle-alert",
+        ) +
+        '<div class="isi"><b>' +
+        aman(x.judul) +
+        "</b><small>" +
+        aman(new URL(x.url).hostname) +
+        " · " +
+        x.status +
+        " " +
+        ukuran(x.berkas?.reduce((a, b) => a + b.ukuran, 0)) +
+        " · " +
+        new Date(x.waktu).toLocaleDateString("id-ID") +
+        "</small>" +
+        (aktif
+          ? '<progress max="100" value="' + (x.persen || 0) + '"></progress>'
+          : "") +
+        "<small>" +
+        aman(x.pesan) +
+        "</small></div>" +
+        (selesai
+          ? aksi("folder-open", "Buka", "buka") +
+            tombol(
+              "heart",
+              "Favorit",
+              'data-aksi="favorit" class="' + (x.favorit ? "pilih" : "") + '"',
+            )
+          : aktif
+            ? aksi("pause", "Jeda", "jeda") + aksi("x", "Batalkan", "batal")
+            : aksi("refresh-cw", "Lanjutkan", "lanjut")) +
+        (!aktif ? aksi("trash-2", "Hapus riwayat", "hapus") : "") +
+        "</div>"
+      );
+    })
+    .join("");
+}
+async function segar() {
+  try {
+    daftar = await api("daftar");
+    const berjalan = daftar.filter((x) =>
+      ["Menunggu", "Mengunduh"].includes(x.status),
+    );
+    const tombol = $("#mengambang");
+    tombol.hidden = !berjalan.length || halaman === 1;
+    tombol.textContent =
+      berjalan.length +
+      " unduhan � " +
+      Math.floor(
+        berjalan.reduce((jumlah, x) => jumlah + Math.max(0, x.persen || 0), 0) /
+          Math.max(1, berjalan.length),
+      ) +
+      "%";
+    const terbaru = daftar.filter(
+      (x) =>
+        x.status === "Selesai" && x.waktu > Number(localStorage.dibaca || 0),
+    );
+    $('nav [data-ke="4"]').classList.toggle(
+      "baru",
+      terbaru.length > 0 && halaman !== 4,
+    );
+    if (!$("#daftar")) return;
+    let html = daftarHtml();
+    if (html !== versi) {
+      const centang = new Set(
+        [...document.querySelectorAll(".centang:checked")].map((x) => x.value),
+      );
+      $("#daftar").innerHTML = html;
+      document
+        .querySelectorAll(".centang")
+        .forEach((x) => (x.checked = centang.has(x.value)));
+      versi = html;
+      gambar();
+    }
+    if ($("#stat"))
+      $("#stat").textContent =
+        daftar.filter((x) => x.status === "Selesai").length +
+        " selesai · " +
+        daftar.filter((x) => x.status === "Gagal").length +
+        " gagal";
+  } catch (e) {
+    pesan(e.message);
+  }
+}
+function pindah(n, terbuka = false) {
+  if (!terbuka && tahan(n, () => pindah(n, true))) return;
+  halaman = n;
+  if (n === 4) localStorage.dibaca = Date.now();
+  $("#mengambang").hidden = true;
+  filter = "Semua";
+  cari = "";
+  versi = "";
+  $("#beranda").hidden = n !== 0;
+  $("#lokasi").textContent = menu[n] || "Pengaturan";
+  document
+    .querySelectorAll("nav button")
+    .forEach((b, i) => b.classList.toggle("aktif", i === n));
+  let judul = [
+    "Unduhan terbaru",
+    "Semua unduhan",
+    "Koleksi saya",
+    "Alat media",
+    "Riwayat unduhan",
+    "Pengaturan",
+  ][n];
+  $("#halaman").innerHTML =
+    '<div class="judul"><h2>' +
+    judul +
+    "</h2>" +
+    (!n
+      ? '<button data-ke="1">Lihat semua ' + ikon("chevron-right") + "</button>"
+      : "") +
+    "</div>";
+  let badan = $("#halaman");
+  if (n === 3)
+    badan.innerHTML +=
+      '<div class="grid">' + alat.map((_, i) => kartu(i)).join("") + "</div>";
+  else if (n === 5) {
+    badan.innerHTML +=
+      '<label>Pola nama berkas<input id="pola" value="' +
+      aman(pilihan.pola || "{title}") +
+      '"><small>{title} · {platform} · {date} · {time} · {quality} · {num}</small></label><label>Unduhan bersamaan<input id="batas" type="number" min="1" max="20" value="' +
+      (pilihan.batas || 3) +
+      '"></label><label>Warna aksen<select id="warna">' +
+      ["Cabai", "Mint", "Zaitun", "Mawar", "Laut", "Lavendel", "Madu", "Batu"]
+        .map(
+          (w, i) =>
+            '<option value="' +
+            [
+              "",
+              "#258375",
+              "#81893b",
+              "#cb4872",
+              "#237abe",
+              "#9464c6",
+              "#b57625",
+              "#687586",
+            ][i] +
+            '">' +
+            w +
+            "</option>",
+        )
+        .join("") +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.1.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      ikon("arrow-up-right") +
+      "</a>";
+    badan.insertAdjacentHTML(
+      "beforeend",
+      `<button id="kunci">Kunci tampilan</button>`,
+    );
+    badan.insertAdjacentHTML(
+      "beforeend",
+      `<label><input type="checkbox" id="kaca"> Navigasi kaca</label>`,
+    );
+    $("#kaca").checked = !!pilihan.kaca;
+    $("#kaca").onchange = () => {
+      pilihan.kaca = $("#kaca").checked;
+      tema();
+    };
+    $("#kunci").onclick = atur;
+    $("#warna").value = pilihan.warna || "";
+    $("#simpan").onclick = () => {
+      Object.assign(pilihan, {
+        pola: $("#pola").value,
+        batas: Math.max(1, Math.min(20, +$("#batas").value || 3)),
+        warna: $("#warna").value,
+      });
+      tema();
+      pesan("Pengaturan tersimpan");
+    };
+  } else {
+    if (n)
+      badan.innerHTML +=
+        '<input type="search" placeholder="Cari judul…" aria-label="Cari"><div class="filter">' +
+        (n === 1
+          ? ["Semua", "Mengunduh", "Dijeda", "Gagal", "Selesai"]
+          : ["Semua", "Video", "Musik", "Foto", "PDF", "Favorit"]
+        )
+          .map(
+            (f) =>
+              '<button data-filter="' +
+              f +
+              '" class="' +
+              (f === filter ? "pilih" : "") +
+              '">' +
+              f +
+              "</button>",
+          )
+          .join("") +
+        "</div>" +
+        (n === 4 ? '<p id="stat"></p>' : "");
+    if (n === 4)
+      badan.innerHTML +=
+        '<div class="filter"><button id="pilih">Pilih semua</button><button id="hapus">Hapus pilihan</button><button id="bersih">Bersihkan yang hilang</button></div>';
+    badan.innerHTML += '<div id="daftar"></div>';
+    if (n === 4) {
+      $("#pilih").onclick = () => {
+        let pilih = !!document.querySelector(".centang:not(:checked)");
+        document
+          .querySelectorAll(".centang")
+          .forEach((x) => (x.checked = pilih));
+      };
+      const lepas = async (ids) => {
+        if (!ids.length) return pesan("Tidak ada entri untuk dihapus.");
+        if (
+          !confirm(
+            "Hapus " +
+              ids.length +
+              " entri riwayat? Berkas asli tetap tersimpan.",
+          )
+        )
+          return;
+        for (let id of ids) await api("aksi", { id, perintah: "hapus" });
+        segar();
+      };
+      $("#hapus").onclick = () =>
+        lepas(
+          [...document.querySelectorAll(".centang:checked")].map(
+            (x) => x.value,
+          ),
+        );
+      $("#bersih").onclick = () =>
+        lepas(
+          daftar
+            .filter((x) => x.status === "Selesai" && !x.berkas?.length)
+            .map((x) => x.id),
+        );
+      if (ponsel) $("#bersih").hidden = true;
+    }
+    if (n)
+      $("[type=search]").oninput = (e) => {
+        cari = e.target.value;
+        segar();
+      };
+    segar();
+  }
+  gambar();
+  scrollTo(0, 0);
+}
+document.addEventListener("click", async (e) => {
+  let b = e.target.closest("button");
+  if (!b) return;
+  let { ke, alat: indeks, filter: f, aksi } = b.dataset;
+  if (ke) pindah(+ke);
+  if (indeks) bukaAlat(+indeks);
+  if (f) {
+    filter = f;
+    document
+      .querySelectorAll("[data-filter]")
+      .forEach((el) => el.classList.toggle("pilih", el === b));
+    segar();
+  }
+  if (aksi) {
+    let id = b.closest("[data-id]").dataset.id,
+      item = daftar.find((x) => x.id === id);
+    if (aksi === "buka") {
+      buka(
+        item.judul,
+        '<div id="putar"></div>' +
+          (item.berkas
+            .map(
+              (x, i) =>
+                '<button data-file="' + i + '">' + aman(x.nama) + "</button>",
+            )
+            .join("") || "Berkas sudah dipindahkan."),
+      );
+      dialog.querySelectorAll("[data-file]").forEach(
+        (el) =>
+          (el.onclick = () => {
+            let x = item.berkas[el.dataset.file],
+              jenis = tipe(x.nama);
+            if (ponsel) return ponsel.buka(id, x.nama);
+            let tag = { Video: "video", Musik: "audio", Foto: "img" }[jenis];
+            $("#putar").innerHTML =
+              (tag
+                ? "<" +
+                  tag +
+                  ' controls src="' +
+                  aman(x.alamat) +
+                  '"></' +
+                  tag +
+                  ">"
+                : "") +
+              '<a download href="' +
+              aman(x.alamat) +
+              '">Simpan salinan</a>';
+            let media = $("video,audio");
+            if (media)
+              media.ondblclick = (e) =>
+                (media.currentTime +=
+                  e.offsetX > media.clientWidth / 2 ? 10 : -10);
+          }),
+      );
+      if (!ponsel && item.berkas.some((x) => tipe(x.nama) === "Foto")) {
+        let gabung = document.createElement("button");
+        gabung.textContent = "Gabung foto menjadi PDF";
+        gabung.onclick = async () => {
+          gabung.disabled = true;
+          try {
+            await api("album", { id });
+            dialog.close();
+            await segar();
+            pesan("PDF tersimpan bersama foto.");
+          } catch (e) {
+            gabung.textContent = e.message;
+            gabung.disabled = false;
+          }
+        };
+        dialog.append(gabung);
+      }
+      if (!ponsel) dialog.querySelector("button[data-file]")?.click();
+      return;
+    }
+    if (
+      aksi === "hapus" &&
+      !confirm("Hapus dari riwayat? Berkas asli tetap tersimpan.")
+    )
+      return;
+    try {
+      await api("aksi", { id, perintah: aksi });
+      segar();
+    } catch (e) {
+      pesan(e.message);
+    }
+  }
+});
+pindah(0);
+setInterval(segar, 1500);
+if (ponsel && ponsel.bagikan()) window.bagikan(ponsel.bagikan());

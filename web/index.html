@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bento • Pengunduh media</title>
+    <link rel="icon" href="bento.svg" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="stylesheet" href="gaya.css" />
+  </head>
+  <body>
+    <aside>
+      <strong><img src="bento.svg" alt="" />Bento</strong>
+      <nav></nav>
+      <small>Versi 0.1.0</small>
+    </aside>
+    <main>
+      <header>
+        <strong><img src="bento.svg" alt="" />Bento</strong><b id="lokasi"></b>
+        <div>
+          <button id="tema" aria-label="Ganti tema"></button
+          ><button id="setel" aria-label="Pengaturan"></button>
+        </div>
+      </header>
+      <section id="beranda">
+        <article>
+          <div class="lukisan">
+            <svg viewBox="0 0 500 230" preserveAspectRatio="xMaxYMax meet">
+              <circle cx="308" cy="116" r="104" fill="#ffab81" />
+              <g fill="#fff7e7">
+                <path
+                  d="M110 67h114q-2-13-23-12-11-33-37-7-21-8-25 10-24-2-29 9M377 106h119q-6-13-26-12-10-28-38-9-22-8-26 10-25-1-29 11"
+                />
+              </g>
+              <path
+                fill="#ed9973"
+                d="M20 230L168 127l64 54 60-43 86 46 79-66 70 60v52"
+              />
+              <path
+                fill="#fff4d9"
+                d="M122 159l46-32 40 34-27-9-7 9-13-13-14 12-4-7"
+              />
+              <path fill="#8c9c71" d="M0 230Q90 145 236 185T500 143V230" />
+              <path fill="#466b57" d="M123 230Q193 173 307 196T500 164V230" />
+              <g
+                stroke="#61382b"
+                fill="none"
+                stroke-width="3"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M65 101q7-4 13 3 7-11 15-10m2 18q6-4 11 2 4-7 10-7M426 40l6 12 12 2-12 6-4 12-5-12-12-3 12-5Z"
+                />
+              </g></svg
+            ><img alt="Maskot Bento" src="bento.svg" />
+          </div>
+          <h1>Mau simpan apa?</h1>
+          <p>Tempel tautan video, foto, atau musik.</p>
+          <form id="masuk">
+            <i data-i="link-2"></i
+            ><textarea
+              rows="1"
+              aria-label="Tautan media"
+              placeholder="Tempel tautan di sini…"
+              required
+            ></textarea
+            ><button type="button" id="tempel" aria-label="Tempel">
+              <i data-i="clipboard"></i></button
+            ><button class="utama">
+              Analisis <i data-i="arrow-right"></i>
+            </button>
+          </form>
+        </article>
+        <div id="hasil"></div>
+        <div class="judul">
+          <h2>Alat cepat</h2>
+          <button data-ke="3">Semua alat <i data-i="chevron-right"></i></button>
+        </div>
+        <div class="grid" id="cepat"></div>
+      </section>
+      <section id="halaman"></section>
+    </main>
+    <dialog></dialog>
+    <output hidden></output>
+    <script src="vendor/pdf.js"></script>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

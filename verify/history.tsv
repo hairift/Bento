@@ -1,0 +1,52 @@
+ts	id	event	commit	hash	note	result
+2026-12-31T08:09:09Z	invariant	add	no-commit	523425d1c8f4eb8e	Nama tidak memuat pemisah direktori	unchecked
+2026-12-31T08:09:12Z	state	add	no-commit	523425d1c8f4eb8e	Teks kosong tidak memuat tautan	unchecked
+2026-12-31T08:09:14Z	precondition	add	no-commit	523425d1c8f4eb8e	Tautan berkredensial ditolak	unchecked
+2026-12-31T08:09:15Z	postcondition	add	no-commit	523425d1c8f4eb8e	Nama berisi nomor dan kualitas	unchecked
+2026-12-31T08:09:16Z	liveness	add	no-commit	ea407a9d42386cd4	Unduhan lokal yang merespons selesai dengan isi identik	unchecked
+2026-12-31T08:09:17Z	transition	add	no-commit	523425d1c8f4eb8e	Tautan ganda menjadi satu	unchecked
+2026-12-31T08:09:19Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 0.8 s	holds
+2026-12-31T08:09:19Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds
+2026-12-31T08:09:20Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:09:20Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:09:21Z	liveness	run	no-commit	e2b398e0c1b018ad	exit 1, 22.2 s	broken
+2026-12-31T08:09:43Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.9 s	holds
+2026-12-31T08:10:08Z	invariant	mutate	no-commit	523425d1c8f4eb8e	killed 2, survived 3, invalid 0. 5 planted of 142 possible, seed 1. Report in verify/mutation/invariant.txt	killed 2 of 5
+2026-12-31T08:10:08Z	state	mutate	no-commit	523425d1c8f4eb8e	killed 2, survived 3, invalid 0. 5 planted of 142 possible, seed 1. Report in verify/mutation/state.txt	killed 2 of 5
+2026-12-31T08:10:08Z	precondition	mutate	no-commit	523425d1c8f4eb8e	killed 2, survived 3, invalid 0. 5 planted of 142 possible, seed 1. Report in verify/mutation/precondition.txt	killed 2 of 5
+2026-12-31T08:10:08Z	postcondition	mutate	no-commit	523425d1c8f4eb8e	killed 2, survived 3, invalid 0. 5 planted of 142 possible, seed 1. Report in verify/mutation/postcondition.txt	killed 2 of 5
+2026-12-31T08:10:08Z	transition	mutate	no-commit	523425d1c8f4eb8e	killed 2, survived 3, invalid 0. 5 planted of 142 possible, seed 1. Report in verify/mutation/transition.txt	killed 2 of 5
+2026-12-31T08:11:21Z	liveness	mutate	no-commit	e2b398e0c1b018ad	killed 0, survived 5, invalid 0. 5 planted of 598 possible, seed 1. Report in verify/mutation/liveness.txt	killed 0 of 5
+2026-12-31T08:11:24Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 0.7 s	holds
+2026-12-31T08:11:25Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.7 s	holds
+2026-12-31T08:11:25Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.8 s	holds
+2026-12-31T08:11:26Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.6 s	holds
+2026-12-31T08:11:27Z	liveness	run	no-commit	e2b398e0c1b018ad	exit 0, 17.8 s	holds
+2026-12-31T08:11:45Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.8 s	holds
+2026-12-31T08:14:05Z	liveness	sync	no-commit	e2b398e0c1b018ad	Added database close after Windows cleanup error	holds
+2026-12-31T08:14:17Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 2 s	holds
+2026-12-31T08:14:19Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds
+2026-12-31T08:14:20Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:14:20Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:14:20Z	liveness	run	no-commit	e2b398e0c1b018ad	exit 1, 9.7 s	broken
+2026-12-31T08:14:30Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:16:36Z	liveness	mutate	no-commit	e2b398e0c1b018ad	killed 1 (1 by a timeout), survived 1, invalid 0. 2 planted of 10 possible, seed 1. Report in verify/mutation/liveness.txt	killed 1 of 2
+2026-12-31T08:16:38Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds
+2026-12-31T08:16:38Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:16:39Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds
+2026-12-31T08:16:39Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.6 s	holds
+2026-12-31T08:16:40Z	liveness	run	no-commit	e2b398e0c1b018ad	exit 0, 10.6 s	holds
+2026-12-31T08:16:50Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.8 s	holds
+2026-12-31T08:20:11Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds
+2026-12-31T08:20:11Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:20:12Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:20:12Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:20:12Z	liveness	run	no-commit	1b204cfac493b08d	exit 0, 7.3 s	holds
+2026-12-31T08:20:20Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.3 s	holds
+2026-12-31T08:20:53Z	liveness	sync	no-commit	1b204cfac493b08d	Rute gambar PDF dipisahkan. Uji berkas langsung dan dua foto lulus.	holds
+2026-12-31T08:22:32Z	invariant	run	no-commit	523425d1c8f4eb8e	exit 0, 2 s	holds
+2026-12-31T08:22:34Z	state	run	no-commit	523425d1c8f4eb8e	exit 0, 0.6 s	holds
+2026-12-31T08:22:34Z	precondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:22:35Z	postcondition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.4 s	holds
+2026-12-31T08:22:35Z	liveness	run	no-commit	1b204cfac493b08d	exit 0, 8.4 s	holds
+2026-12-31T08:22:44Z	transition	run	no-commit	523425d1c8f4eb8e	exit 0, 0.5 s	holds

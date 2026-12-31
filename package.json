@@ -1,0 +1,38 @@
+{
+  "name": "@hairift/bento",
+  "version": "0.1.0",
+  "description": "Pengunduh dan pengolah media lokal",
+  "scripts": {
+    "start": "node server.mjs",
+    "postinstall": "node siapkan.mjs",
+    "test": "node --test uji/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hairift/Bento.git"
+  },
+  "keywords": [],
+  "author": "hairift",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/hairift/Bento/issues"
+  },
+  "homepage": "https://github.com/hairift/Bento#readme",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "lucide-static": "^1.98.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "bin": {
+    "bento": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

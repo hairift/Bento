@@ -1,0 +1,46 @@
+mutate --all
+6 of 6 properties measured in 2 runs. Properties with the same command, the same covered code and the same level are one run.
+
+From the weakest check to the strongest.
+score  killed  survived  planted  properties
+   0%       0         5        5  liveness
+  40%       2         3        5  invariant, state and 3 more
+
+run 1 of 2. 5 properties: invariant, state, precondition, postcondition, transition
+$ node --test uji/inti.test.mjs
+mutate invariant
+files web/inti.mjs
+planted 5 of 142 possible edits (sampled, seed 1, at most 5).
+killed    2. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 5 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  web/inti.mjs:31  word: "_" becomes "KB"
+  web/inti.mjs:33  word: "Bento" becomes "-"
+  web/inti.mjs:54  word: "none" becomes "Bento"
+
+run 2 of 2. 1 property: liveness
+$ node --test uji/mesin.test.mjs
+mutate liveness
+files mesin.mjs
+planted 5 of 598 possible edits (sampled, seed 1, at most 5).
+killed    0. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     0 of 5 caught of the defects that ran, 0%.
+
+survivors. Each is a defect the check did not notice.
+  mesin.mjs:69  word: "1" becomes "Mengunduh"
+  mesin.mjs:184  compare: === becomes !==
+  mesin.mjs:223  word: "batal" becomes "yt-dlp"
+  mesin.mjs:226  word: "Dibatalkan" becomes "yt-dlp"
+  mesin.mjs:233  word: "Menunggu" becomes "Mengunduh"
+
+next. Read the survivors, the weakest check first. For each one that is a gap in the check, add a case that fails with that defect in, then run this again. --min <percent> makes a score under it exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.

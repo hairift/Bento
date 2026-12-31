@@ -1,0 +1,12 @@
+.100x/
+node_modules/
+android/.gradle/
+android/build/
+android/local.properties
+web/vendor/
+*.jks
+*.apk
+*.idsig
+*.log
+*.tgz
+__pycache__/

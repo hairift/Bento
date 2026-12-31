@@ -1,0 +1,280 @@
+import { langsung, salin } from "./langsung.mjs";
+import { spawn } from "node:child_process";
+import { homedir } from "node:os";
+import { join, extname } from "node:path";
+import {
+  mkdirSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  renameSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tautan, format, namaBerkas, ringkas } from "./web/inti.mjs";
+export const folder = join(
+  process.env.BENTO_DIR || join(homedir(), "Downloads"),
+  "Bento",
+);
+mkdirSync(folder, { recursive: true });
+import { DatabaseSync } from "node:sqlite";
+const db = new DatabaseSync(join(folder, ".bento.sqlite"));
+db.exec(
+  "PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, data TEXT, pemilik INTEGER); CREATE TABLE IF NOT EXISTS urutan(situs TEXT PRIMARY KEY, nomor INTEGER)",
+);
+const aktif = new Map();
+export const daftar = [];
+const milik = new Set();
+export function baca() {
+  const lama = new Map(daftar.map((i) => [i.id, i]));
+  daftar.length = 0;
+  for (let baris of db
+    .prepare("SELECT * FROM media ORDER BY rowid DESC")
+    .all()) {
+    let item = JSON.parse(baris.data);
+    if (milik.has(item.id) && lama.has(item.id)) item = lama.get(item.id);
+    else if (["Menunggu", "Mengunduh"].includes(item.status)) {
+      try {
+        process.kill(baris.pemilik, 0);
+      } catch {
+        item.status = "Dijeda";
+      }
+    }
+    daftar.push(item);
+  }
+  return daftar;
+}
+baca();
+function simpan() {
+  const tulis = db.prepare(
+    "INSERT INTO media VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,pemilik=excluded.pemilik",
+  );
+  for (let i of daftar)
+    if (milik.has(i.id)) {
+      tulis.run(i.id, JSON.stringify(i), process.pid);
+      if (!["Mengunduh", "Menunggu"].includes(i.status)) milik.delete(i.id);
+    }
+}
+function cek(url) {
+  if (tautan(url)[0] !== url)
+    throw Error("Masukkan tautan HTTP atau HTTPS yang valid.");
+}
+export async function analisis(url) {
+  cek(url);
+  if (langsung(url))
+    return {
+      judul: new URL(url).pathname
+        .split("/")
+        .pop()
+        .replace(/\.[^.]+$/, ""),
+      opsi: {},
+      jumlah: 1,
+      langsung: true,
+    };
+  const hasil = await jalankan("yt-dlp", [
+    "--ignore-config",
+    "--socket-timeout",
+    "15",
+    "--retries",
+    "1",
+    "-J",
+    "--flat-playlist",
+    "--",
+    url,
+  ]);
+  return ringkas(JSON.parse(hasil));
+}
+function jalankan(program, arg, item) {
+  return new Promise((selesai, gagal) => {
+    const proses = spawn(program, arg, {
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    if (item) aktif.set(item.id, proses);
+    let keluaran = "",
+      galat = "";
+    proses.stdout.on("data", (blok) => {
+      keluaran += blok;
+      if (item) {
+        let baris = keluaran
+          .trim()
+          .split(/[\r\n]/)
+          .at(-1);
+        item.pesan = baris.slice(-110);
+        item.persen = Number(baris.match(/([\d.]+)%/)?.[1] || item.persen || 0);
+        keluaran = keluaran.slice(-2048);
+      }
+    });
+    proses.stderr.on("data", (b) => (galat = (galat + b).slice(-800)));
+    proses.on("error", gagal);
+    proses.on("close", (kode) =>
+      kode === 0
+        ? selesai(keluaran)
+        : gagal(
+            Error(galat.trim().split("\n").at(-1) || "Gagal memproses berkas"),
+          ),
+    );
+  });
+}
+export function tambah({
+  url,
+  judul,
+  kualitas = "auto",
+  pola = "{title}",
+  batas = 3,
+}) {
+  cek(url);
+  let nomor = db
+    .prepare(
+      "INSERT INTO urutan VALUES(?,1) ON CONFLICT(situs) DO UPDATE SET nomor=nomor+1 RETURNING nomor",
+    )
+    .get(new URL(url).hostname).nomor;
+  let item = {
+    id: randomUUID(),
+    url,
+    nomor,
+    judul: judul || new URL(url).hostname,
+    kualitas,
+    batas: Math.max(1, Math.min(20, +batas || 3)),
+    status: "Menunggu",
+    waktu: Date.now(),
+  };
+  item.nama = namaBerkas(pola, item.judul, url, kualitas, nomor);
+  milik.add(item.id);
+  daftar.unshift(item);
+  antre();
+  return item;
+}
+function antre() {
+  for (let item of [...daftar].reverse())
+    if (
+      milik.has(item.id) &&
+      item.status === "Menunggu" &&
+      aktif.size < item.batas &&
+      !aktif.has(item.id)
+    )
+      unduh(item);
+  simpan();
+}
+async function unduh(item) {
+  item.status = "Mengunduh";
+  item.pesan = "";
+  let lokasi = join(folder, item.id);
+  mkdirSync(lokasi, { recursive: true });
+  try {
+    if (langsung(item.url)) await salin(item, lokasi, aktif);
+    else
+      await jalankan(
+        "yt-dlp",
+        [
+          "--ignore-config",
+          "--continue",
+          "--newline",
+          "--restrict-filenames",
+          "--windows-filenames",
+          "--socket-timeout",
+          "20",
+          "-N",
+          "3",
+          "--progress-template",
+          "%(progress._percent_str)s • %(progress._total_bytes_estimate_str)s • %(progress._speed_str)s",
+          "-P",
+          lokasi,
+          "-o",
+          item.nama + "-%(autonumber)03d.%(ext)s",
+          ...format(item.kualitas),
+          "--",
+          item.url,
+        ],
+        item,
+      );
+    if (item.status === "Mengunduh") {
+      if (!berkas(item).length) throw Error("Berkas tidak ditemukan");
+      Object.assign(item, { status: "Selesai", persen: 100, pesan: "" });
+    }
+  } catch (e) {
+    if (item.status === "Mengunduh")
+      Object.assign(item, { status: "Gagal", pesan: e.message });
+  } finally {
+    aktif.delete(item.id);
+    antre();
+  }
+}
+export function berkas(item) {
+  let lokasi = join(folder, item.id);
+  return existsSync(lokasi)
+    ? readdirSync(lokasi)
+        .filter(
+          (n) =>
+            !n.endsWith(".part") &&
+            !n.endsWith(".ytdl") &&
+            statSync(join(lokasi, n)).isFile(),
+        )
+        .map((n) => ({
+          nama: n,
+          alamat: "/media/" + item.id + "/" + encodeURIComponent(n),
+          ukuran: statSync(join(lokasi, n)).size,
+        }))
+    : [];
+}
+export function aksi(id, perintah) {
+  baca();
+  let item = daftar.find((x) => x.id === id);
+  if (!item) throw Error("Riwayat tidak ditemukan");
+  if (!milik.has(id) && ["Menunggu", "Mengunduh"].includes(item.status))
+    throw Error("Kelola unduhan aktif di proses asal.");
+  if (perintah === "hapus" && !aktif.has(id)) {
+    db.prepare("DELETE FROM media WHERE id=?").run(id);
+    milik.delete(id);
+    daftar.splice(daftar.indexOf(item), 1);
+    return;
+  }
+  milik.add(id);
+  if (perintah === "favorit") item.favorit = !item.favorit;
+  if (
+    ["jeda", "batal"].includes(perintah) &&
+    ["Menunggu", "Mengunduh", "Dijeda"].includes(item.status)
+  ) {
+    item.status = perintah === "jeda" ? "Dijeda" : "Dibatalkan";
+    aktif.get(id)?.kill();
+  }
+  if (
+    perintah === "lanjut" &&
+    ["Gagal", "Dijeda", "Dibatalkan"].includes(item.status)
+  )
+    item.status = "Menunggu";
+  antre();
+}
+export async function olah(lokasi, jenis, nilai, hening) {
+  let tipe = { mp3: "mp3", wav: "wav", video: "mp4", fps: "mp4" }[jenis];
+  if (!tipe) throw Error("Jenis tidak dikenal");
+  let tujuan = lokasi + "." + tipe;
+  let opsi =
+    jenis === "video"
+      ? [
+          "-vf",
+          "scale=-2:" + Number(nilai),
+          "-crf",
+          "29",
+          ...(hening ? ["-an"] : []),
+        ]
+      : jenis === "fps"
+        ? ["-vf", "fps=" + Number(nilai)]
+        : ["-vn"];
+  await jalankan("ffmpeg", [
+    "-nostdin",
+    "-v",
+    "error",
+    "-protocol_whitelist",
+    "file,pipe",
+    "-i",
+    lokasi,
+    ...opsi,
+    tujuan,
+  ]);
+  return tujuan;
+}
+export function tutup() {
+  db.close();
+}
