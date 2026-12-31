@@ -25,12 +25,12 @@ async function periksa() {
       if (
         info.jumlah > 1 &&
         !(
-          nama === "Pixiv" &&
+          ["Pixiv", "RedNote"].includes(nama) &&
           info.halaman?.length === info.jumlah &&
-          info.jumlah <= 10
+          info.jumlah <= 20
         )
       )
-        throw Error("Gunakan contoh tunggal atau album Pixiv kecil.");
+        throw Error("Gunakan contoh tunggal atau album foto kecil.");
       tahap = "transfer";
       const item = tambah({
         url,
@@ -92,7 +92,8 @@ async function periksa() {
       const gambar = hasil.some((f) => /\.(png|webp|jpe?g)$/i.test(f.nama));
       const asli =
         gambar &&
-        ((nama === "Pixiv" && info.halaman?.length === hasil.length) ||
+        ((["Pixiv", "RedNote"].includes(nama) &&
+          info.halaman?.length === hasil.length) ||
           (nama === "Reddit" &&
             info.sumber?.startsWith("https://i.redd.it/"))) &&
         daftar.every((x) => x.lebar > 0 && x.tinggi > 0);

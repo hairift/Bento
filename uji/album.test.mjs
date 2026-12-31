@@ -34,8 +34,17 @@ test("Dua foto dari server lokal menjadi PDF dua halaman", async () => {
       antrean.map((x) => x.status),
       ["Selesai", "Selesai"],
     );
-    let pdf = await PDFDocument.load(readFileSync(await gabung(antrean)));
-    assert.equal(pdf.getPageCount(), 2);
+    const hasil = await Promise.all([gabung(antrean), gabung(antrean)]);
+    assert.notEqual(hasil[0], hasil[1]);
+    for (const nama of hasil) {
+      const pdf = await PDFDocument.load(readFileSync(nama));
+      assert.equal(pdf.getPageCount(), 2);
+    }
+    const { readdirSync } = await import("node:fs");
+    assert.equal(
+      readdirSync(lokasi, { recursive: true }).some((n) => n.endsWith(".part")),
+      false,
+    );
   } finally {
     server.close();
     tutup();

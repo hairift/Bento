@@ -4,6 +4,7 @@
   "description": "Pengunduh dan pengolah media lokal",
   "files": [
     "*.mjs",
+    "rednote.py",
     "web/*.mjs",
     "web/*.html",
     "web/*.svg",

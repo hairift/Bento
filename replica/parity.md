@@ -4,7 +4,7 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 28 tersedia, 37 sebagian d
 
 | Area | Skor | Hasil dan batas uji |
 | --- | ---: | --- |
-| Platform | 50,0 | [Sembilan contoh audio atau video, dua unduhan gambar sumber, dua JPG belum pasti, dua katalog dan tiga terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
+| Platform | 50,0 | [Sembilan contoh audio atau video, tiga unduhan gambar dari posting, dua JPG belum pasti, dua katalog dan dua terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
 | Aplikasi | 62,5 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
 | Koleksi | 75,0 | Belum ada verifikasi biometrik dan karusel dari layanan eksternal. |
 | Alat | 77,3 | Pemeriksaan nama manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
@@ -14,6 +14,7 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 28 tersedia, 37 sebagian d
 ## Perubahan yang sudah diuji pada 0.4.0
 
 - Dua kali pengujian tautan posting Pixiv dan Reddit menghasilkan enam halaman gambar asli Pixiv dan satu gambar sumber Reddit. Uji CLI dan Chromium menghasilkan PDF enam halaman. Chromium juga memeriksa isi ketujuh gambar melalui alamat lokal Bento. Uji tambahan memastikan perintah /pdf dapat menggabungkan entri riwayat yang dipilih tanpa meminta berkas kembali.
+- Galeri RedNote dari posting publik menghasilkan 13 gambar WebP dan PDF 13 halaman. Uji antarmuka web dan uji CLI sama-sama menghasilkan 13 halaman. Pembaca ini memerlukan Chromium dan Playwright pada komputer.
 - Chromium menguji delapan palet dalam dua tema dengan memuat ulang pilihan. Lihat [galeri](../docs/galeri.md).
 - Uji JVM untuk mesin Rentang pada Android menggunakan server lokal dan data sintetis sepanjang 10 MiB ditambah tujuh byte. Skenario normal, server yang mengabaikan rentang, tanpa ETag, transfer putus, perubahan versi dan pembatalan lulus. Uji ini tidak mencakup penulisan ke kartu SD maupun MediaStore.
 - Uji awal Ringan mencatat ANR setelah 5.001 ms menunggu perubahan fokus dalam proses awal Chromium. Perbaikan menunda inisialisasi sampai antrean antarmuka dan fokus stabil.
@@ -42,8 +43,8 @@ Versi sebelumnya mengalami dua kejadian aplikasi tidak merespons (ANR) saat berp
 
 ## Web dan CLI
 
-- Seluruh 43 tes Node lulus. Antrean menahan tugas ke-21, memulihkan berkas yang hilang dalam album 24 berkas dan melanjutkan transfer CLI setelah proses dihentikan.
-- Pemasangan lokal dari arsip npm 0.4.0 ke direktori kosong berhasil. Perintah `/stats` membaca satu entri selesai dan `/pdf 1` membuat ulang PDF enam halaman dari riwayat Pixiv.
+- Seluruh 45 tes Node lulus. Antrean menahan tugas ke-21, memulihkan berkas yang hilang dalam album 24 berkas dan melanjutkan transfer CLI setelah proses dihentikan.
+- Pemasangan lokal dari arsip npm 0.4.0 ke direktori kosong berhasil. Perintah `/stats` membaca satu entri selesai dan `/pdf 1` membuat ulang PDF enam halaman dari riwayat Pixiv. Setelah perubahan simpan PDF, instalasi baru dari paket akhir menghasilkan 13 halaman dari riwayat RedNote.
 - Pada 0.3.0, Chromium menguji video sintetis, favorit, pemutar, tujuh pengolah lokal, tema dan PIN. PDF menyusut dari 357.317 menjadi 139.006 byte dengan teks masih terbaca. Sebelas bahasa diuji pada lebar 360 dan 1280 piksel, termasuk tata letak kanan ke kiri.
 - Distribusi masih memerlukan peninjauan lisensi komponen biner serta penandatanganan produksi.
 

@@ -12,7 +12,7 @@ export const contoh = {
   Pixiv: "https://www.pixiv.net/artworks/91401059",
   Bilibili: "https://www.bilibili.com/video/BV13x41117TL",
   Douyin: "https://www.douyin.com/video/6961737553342991651",
-  RedNote: "https://www.xiaohongshu.com/explore/6411cf99000000001300b6d9",
+  RedNote: "https://www.rednote.com/discovery/item/6a7193ca0000000033030395",
   Weibo: "https://weibo.com/7827771738/N4xlMvjhI",
   Reddit: "https://www.reddit.com/r/spaceporn/comments/15shqjg/",
   Threads:

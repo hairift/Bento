@@ -1,3 +1,4 @@
+import { galeriRedNote } from "./rednote.mjs";
 import {
   sematan,
   bacaSematan,
@@ -28,7 +29,10 @@ function programLokal(nama) {
 }
 const galeri = process.env.BENTO_GALERI || programLokal("gallery-dl");
 const pengunduh = process.env.BENTO_YTDLP || programLokal("yt-dlp");
+const rednote = (url) =>
+  galeriRedNote(url, process.env.BENTO_PYTHON || programLokal("python"));
 const fotoBaru = new Set([
+  "RedNote",
   "TikTok",
   "Twitter",
   "Instagram",
@@ -109,6 +113,16 @@ async function bacaPixiv(url) {
 export async function analisis(url, foto = false) {
   cek(url);
   const situs = penyedia(url);
+  const halamanRedNote =
+    situs === "RedNote" &&
+    (foto || /^(www\.)?rednote\.com$/.test(new URL(url).hostname));
+  if (halamanRedNote) {
+    try {
+      return await rednote(url);
+    } catch (e) {
+      if (foto) throw e;
+    }
+  }
   if (situs === "Pixiv") {
     try {
       return await bacaPixiv(url);
@@ -126,6 +140,11 @@ export async function analisis(url, foto = false) {
   try {
     return await ekstrak(url, foto);
   } catch (galat) {
+    if (situs === "RedNote" && !halamanRedNote) {
+      try {
+        return await rednote(url);
+      } catch {}
+    }
     if (!["Pixiv", "Reddit", "RedNote", "Douyin", "Weibo"].includes(situs))
       throw galat;
     try {
@@ -346,7 +365,18 @@ async function unduh(item) {
       /^\/(album|track)\//.test(new URL(item.url).pathname)
     )
       await unduhAlbum(item, lokasi, aktif, catatBagian);
-    else if (item.foto) {
+    else if (item.foto && penyedia(item.url) === "RedNote") {
+      const { halaman } = await rednote(item.url);
+      if (item.status !== "Mengunduh") return;
+      await unduhKumpulan(
+        item,
+        halaman.map((url) => ({ url })),
+        lokasi,
+        aktif,
+        "foto",
+        catatBagian,
+      );
+    } else if (item.foto) {
       const pixiv = penyedia(item.url) === "Pixiv";
       const sumber = pixiv
         ? await bacaPixiv(item.url)

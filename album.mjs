@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -47,7 +48,18 @@ export async function gabung(antrean) {
   }
   if (!pdf.getPageCount())
     throw Error("Tidak ada foto JPG, PNG, atau WebP yang dapat digabung.");
-  let lokasi = join(folder, antrean[0].id, "Album-" + Date.now() + ".pdf");
-  await writeFile(lokasi, await pdf.save(), { flag: "wx" });
-  return lokasi;
+  const lokasi = join(
+    folder,
+    antrean[0].id,
+    "Album-" + Date.now() + "-" + randomUUID().slice(0, 8) + ".pdf",
+  );
+  const sementara = lokasi + ".part";
+  try {
+    await writeFile(sementara, await pdf.save(), { flag: "wx" });
+    await rename(sementara, lokasi);
+    return lokasi;
+  } catch (galat) {
+    if (galat.code !== "EEXIST") await rm(sementara, { force: true });
+    throw galat;
+  }
 }

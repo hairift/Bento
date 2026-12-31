@@ -25,6 +25,8 @@ npm start
 
 Gunakan Python 3.11 dan pip 22.3+ untuk membuat lingkungan terpisah berisi yt-dlp dan [gallery-dl](https://github.com/mikf/gallery-dl). Bento mendahulukan program dalam `.venv` di akar proyek. Jika perlu, isi `BENTO_YTDLP` dan `BENTO_GALERI` dengan lokasi program masing-masing. Bento mengabaikan konfigurasi bawaan. Untuk sumber yang memerlukan akun, `BENTO_GALERI_KONFIG` bisa menunjuk ke berkas konfigurasi lokal tepercaya milik Anda. Jangan menyimpan token dalam repositori.
 
+Untuk membaca album RedNote di web lokal atau CLI, jalankan `.venv\Scripts\python.exe -m playwright install chromium` di Windows atau `.venv/bin/python -m playwright install chromium` di Linux dan macOS. Jika CLI dipasang dari paket npm, arahkan `BENTO_PYTHON` ke Python yang memiliki Playwright. Gunakan tautan lengkap posting publik seperti `https://www.rednote.com/discovery/item/6a7193ca0000000033030395`. Opsi `-p` membuat PDF. Pembaca ini tidak tersedia di APK.
+
 Buka [Bento lokal](http://127.0.0.1:4173). Biarkan terminal terbuka selama mengunduh. Tekan Ctrl+C setelah selesai. Jika port sudah dipakai, tetapkan variabel lingkungan `PORT` ke port kosong.
 
 1. Tempel satu tautan atau beberapa tautan, masing-masing pada baris baru dengan Shift+Enter. Klik **Analisis**.

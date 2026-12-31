@@ -2,7 +2,7 @@
 
 Tanpa akun dan tanpa analitik bawaan. Saat menganalisis dan mengunduh, perangkat menghubungi sumber dan jaringan penyedia media. Pratinjau jarak jauh dapat memuat gambar dari host lain. Pencarian anime mengirim gambar pilihan ke [trace.moe](https://trace.moe). Periksa izin dan isi gambar lebih dulu.
 
-Saat pengguna membuka tautan posting, Bento dapat meminta data dari sematan Reddit atau halaman publik Pixiv. Permintaan gambar asli ke server Pixiv menyertakan alamat halaman karya sebagai referensi. Riwayat lokal dapat memuat tautan media sementara. Hindari membagikan basis data riwayat. Avatar profil TikTok dimuat dari jaringan penyedia saat tersedia.
+Untuk galeri RedNote, Bento membuka Chromium lokal dengan profil sementara tanpa menggunakan akun peramban pribadi. Proses menyimpan hingga 12 daftar alamat gambar sementara di memori dan memakai ulang daftar selama paling lama dua menit. Saat pengguna membuka tautan posting, Bento dapat meminta data dari sematan Reddit atau halaman publik Pixiv. Permintaan gambar asli ke server Pixiv menyertakan alamat halaman karya sebagai referensi. Riwayat lokal dapat memuat tautan media sementara. Hindari membagikan basis data riwayat. Avatar profil TikTok dimuat dari jaringan penyedia saat tersedia.
 
 Papan klip dibaca saat pengguna menekan Tempel atau mengaktifkan tempel otomatis dan membuka Beranda. Lembar bagikan Android menampilkan judul sebelum mengunduh. Diagnostik menghubungi 18 situs saat diminta. Pemeriksaan rilis menghubungi GitHub. Pencarian profil mengirim nama ke TikTok. Direktori nama pengguna menyusun tautan secara lokal dan hanya membuka situs yang dipilih.
 

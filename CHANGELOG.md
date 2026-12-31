@@ -2,6 +2,9 @@
 
 ## 0.4.0 - Pratinjau lokal
 
+- Menyimpan PDF ke berkas sementara agar Galeri hanya melihat hasil lengkap.
+- Menambahkan pembaca galeri RedNote di web lokal dan CLI dengan Chromium. Pembaca mengurutkan gambar berdasarkan posisi di karusel dan membuang salinan di kedua ujungnya.
+
 - Membaca album gambar Pixiv publik dan gambar dari sematan Reddit. Pemilih aliran HLS Reddit mencocokkan ID video dengan posting.
 - Menambah dukungan alamat RedNote dan pembacaan metadata berkas yang diterbitkan sumber. Ketersediaan berkas tetap bergantung pada layanan.
 - Menambahkan tiga koneksi untuk berkas langsung mulai 10 MiB pada kedua varian Android bila server mendukung rentang byte dan memberikan ETag kuat. Versi yang berubah tidak digabung.

@@ -69,7 +69,7 @@ Uji emulator memakai kedua APK debug yang sudah dirakit. Siapkan emulator sement
 
 Untuk satu varian saja tambahkan argumen ringan atau lengkap. Uji mengamati proses serta log ANR, mengambil tangkapan layar, memeriksa perbedaan isi Beranda dan Alat, lalu menguji kembali ke aplikasi dari layar utama Android. Periksa hasil di .100x/stabilitas dan matikan emulator sementara setelah selesai. Hasil uji JVM tidak menggantikan pengujian transfer pada jaringan perangkat fisik.
 
-Untuk menguji dua contoh gambar publik dari antarmuka web, jalankan server di port 4174 dengan BENTO_DIR baru. Gunakan Python dengan Playwright, Pillow dan PyMuPDF, lalu jalankan perintah berikut.
+Untuk menguji tiga contoh gambar publik dari antarmuka web, jalankan server di port 4174 dengan BENTO_DIR baru. Gunakan Python dengan Playwright, Chromium, Pillow dan PyMuPDF, lalu jalankan perintah berikut.
 
     python uji/posting.py
 

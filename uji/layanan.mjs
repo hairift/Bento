@@ -7,12 +7,11 @@ const antre = Object.entries(contoh).filter(
 const laporan = {};
 async function periksa() {
   while (antre.length) {
-    let [nama, url] = antre.shift();
+    const [nama, contohUrl] = antre.shift();
+    const url = process.env["BENTO_UJI_" + nama.toUpperCase()] || contohUrl;
     try {
       if (!url) throw Error("Belum ada URL uji");
-      const hasil = await analisis(
-        process.env["BENTO_UJI_" + nama.toUpperCase()] || url,
-      );
+      const hasil = await analisis(url);
       laporan[nama] = {
         status: hasil.katalog ? "katalog" : "analisis",
         jumlah: hasil.jumlah,
