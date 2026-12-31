@@ -60,8 +60,15 @@ public class Utama extends Activity {
         ulang = new Button(this);
         ulang.setText("Muat ulang");
         ulang.setOnClickListener(v -> {
-            if(dimulai)mulai(true);
-            else {menunggu();rencanakan();}
+            // Kembalikan peristiwa sentuh sebelum meminta Chromium memuat halaman.
+            ulang.setEnabled(false);
+            bingkai.post(()->{
+                if(isDestroyed()||isFinishing())return;
+                menunggu();
+                if(!dimulai)rencanakan();
+                else if(layar==null)mulai(true);
+                else muatHalaman();
+            });
         });
         pembuka.addView(ulang);
         bingkai.addView(pembuka);
@@ -128,8 +135,26 @@ public class Utama extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean fokus){
         super.onWindowFocusChanged(fokus);
-        if(bingkai!=null)rencanakan();
+        if(bingkai!=null){
+            rencanakan();
+            if(fokus)gambarUlang();
+        }
     }
+    // Saat jendela muncul lagi, minta bingkai baru tanpa memuat ulang halaman.
+    private void gambarUlang(){
+        WebView asal=layar;
+        if(asal==null||!aktif||!siap||!hasWindowFocus())return;
+        bingkai.requestLayout();
+        bingkai.postInvalidateOnAnimation();
+        asal.postInvalidateOnAnimation();
+        asal.postDelayed(()->{
+            if(asal==layar && siap && aktif && hasWindowFocus()){
+                asal.invalidate();
+                getWindow().getDecorView().postInvalidateOnAnimation();
+            }
+        },350);
+    }
+    private boolean macet;
     private FrameLayout bingkai;
     private LinearLayout pembuka;
     private TextView kabar;
@@ -146,36 +171,61 @@ public class Utama extends Activity {
     private void gagal(String alasan){
         siap=false;
         kabar.setText(alasan);
+        ulang.setEnabled(true);
         ulang.setVisibility(View.VISIBLE);
         pembuka.setVisibility(View.VISIBLE);
     }
     private void lepaskan(){
         if(layar==null)return;
+        ++permintaanHalaman;
         WebView lama=layar;
         layar=null;
         bingkai.removeView(lama);
         lama.destroy();
     }
+    private int permintaanHalaman;
+    private void muatHalaman(){
+        WebView asal=layar;
+        if(asal==null)return;
+        macet=false;
+        int nomor=++permintaanHalaman;
+        asal.loadUrl(ASAL+"index.html?sesi="+nomor);
+        bingkai.postDelayed(()->{
+            if(isDestroyed()||asal!=layar||nomor!=permintaanHalaman||siap||
+               ulang.getVisibility()==View.VISIBLE)return;
+            // Perangkat sibuk dapat menyelesaikan pemuatan setelah batas ini.
+            // Biarkan halaman lama berjalan sampai pengguna memilih muat ulang.
+            gagal("Bento masih dimuat. Tunggu atau coba muat ulang.");
+        },30000);
+    }
     private void mulai(boolean pemulihan){
-        if(isDestroyed()||isFinishing())return;
+        if(isDestroyed()||isFinishing()||layar!=null)return;
         menunggu();
-        lepaskan();
         int sesi=++generasi;
         try{
             buatLayar(sesi,pemulihan);
         }catch(RuntimeException e){
+            lepaskan();
             gagal("WebView gagal dimulai. Periksa Android System WebView.");
-            return;
         }
-        bingkai.postDelayed(()->{
-            if(isDestroyed()||sesi!=generasi||siap||ulang.getVisibility()==View.VISIBLE)return;
-            if(!aktif){lepaskan();tertunda=true;return;}
-            if(!pemulihan)mulai(true);
-            else gagal("Halaman belum siap. Perbarui WebView atau coba lagi.");
-        },pemulihan?30000:20000);
     }
     private void buatLayar(int sesi,boolean pemulihan){
+        macet=false;
         layar = new WebView(this);
+        layar.setWebViewRenderProcessClient(new WebViewRenderProcessClient(){
+            @Override public void onRenderProcessUnresponsive(WebView v, WebViewRenderProcess proses){
+                if(v!=layar || macet || !siap)return;
+                macet=true;
+                gagal("Tampilan belum merespons. Tunggu atau muat ulang halaman.");
+            }
+            @Override public void onRenderProcessResponsive(WebView v, WebViewRenderProcess proses){
+                if(v!=layar||!macet)return;
+                macet=false;
+                siap=true;
+                pembuka.setVisibility(View.GONE);
+                gambarUlang();
+            }
+        });
         layar.setBackgroundColor(0xfffcfbf8);
         if(pemulihan && bingkai.isHardwareAccelerated())layar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bingkai.addView(layar,0,new FrameLayout.LayoutParams(-1,-1));
@@ -188,7 +238,8 @@ public class Utama extends Activity {
             @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail info){
                 if(v!=layar)return true;
                 lepaskan();
-                if(!pemulihan)mulai(true);
+                if(!aktif||!hasWindowFocus()){tertunda=true;menunggu();}
+                else if(!pemulihan)bingkai.post(()->{if(sesi==generasi)mulai(true);});
                 else gagal("Tampilan terhenti. Muat ulang untuk melanjutkan.");
                 return true;
             }
@@ -229,23 +280,24 @@ public class Utama extends Activity {
         });
         layar.addJavascriptInterface(this,"Android");
 
-        layar.loadUrl(ASAL+"index.html?sesi="+sesi);
+        muatHalaman();
     }
     @JavascriptInterface public void tampil(int sesi){
         runOnUiThread(()->{
-            if(sesi!=generasi||layar==null)return;
+            if(sesi!=permintaanHalaman||layar==null)return;
             if(!bingkai.isHardwareAccelerated()){
                 // Tunggu gambar pertama sebelum melepas layar pembuka.
                 WebView asal=layar;
                 asal.getViewTreeObserver().addOnDrawListener(new ViewTreeObserver.OnDrawListener(){
                     boolean selesai;
                     @Override public void onDraw(){
-                        if(selesai||sesi!=generasi||asal!=layar||asal.getContentHeight()==0)return;
+                        if(selesai||sesi!=permintaanHalaman||asal!=layar||asal.getContentHeight()==0)return;
                         selesai=true;
                         asal.post(()->{
                             if(asal.getViewTreeObserver().isAlive())asal.getViewTreeObserver().removeOnDrawListener(this);
-                            if(sesi!=generasi||asal!=layar)return;
+                            if(sesi!=permintaanHalaman||asal!=layar)return;
                             siap=true;
+                            gambarUlang();
                             pembuka.setVisibility(View.GONE);
                             android.util.Log.i("Bento","Beranda siap");
                         });
@@ -257,7 +309,7 @@ public class Utama extends Activity {
             }
             layar.postVisualStateCallback(sesi,new WebView.VisualStateCallback(){
                 @Override public void onComplete(long id){
-                    if(id!=generasi||layar==null)return;
+                    if(id!=permintaanHalaman||layar==null)return;
                     siap=true;
                     pembuka.setVisibility(View.GONE);
                     android.util.Log.i("Bento","Beranda siap");
@@ -274,7 +326,7 @@ public class Utama extends Activity {
     @Override protected void onResume(){
         super.onResume();
         aktif=true;
-        if(layar!=null)layar.onResume();
+        if(layar!=null){layar.onResume();gambarUlang();}
         rencanakan();
     }
     @Override protected void onDestroy(){
@@ -379,13 +431,31 @@ public class Utama extends Activity {
     private void pesan(String isi){
         runOnUiThread(()->Toast.makeText(this,isi,Toast.LENGTH_LONG).show());
     }
+    private String diagnostik(String nama)throws Exception{
+        String url;
+        try(BufferedReader data=new BufferedReader(new InputStreamReader(getAssets().open("vendor/layanan.json"),"UTF-8"))){
+            url=new JSONObject(data.readLine()).getString(nama);
+        }
+        long awal=SystemClock.elapsedRealtime();
+        java.net.HttpURLConnection k=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+        try{
+            k.setInstanceFollowRedirects(false);
+            k.setRequestMethod("HEAD");
+            k.setUseCaches(false);
+            k.setConnectTimeout(5000);
+            k.setReadTimeout(5000);
+            int kode=k.getResponseCode();
+            return new JSONObject().put("kode",kode).put("waktu",SystemClock.elapsedRealtime()-awal).toString();
+        }finally{k.disconnect();}
+    }
     @JavascriptInterface public void kirim(String id,String jalur,String masukan){
         WebView asal=layar;
         pekerja.execute(()->{
             String isi="null",galat="null";
             try{
                 JSONObject data=new JSONObject(masukan);
-                if(jalur.equals("hilang"))isi=Koleksi.hilang(this);
+                if(jalur.equals("diagnostik"))isi=diagnostik(data.getString("nama"));
+                else if(jalur.equals("hilang"))isi=Koleksi.hilang(this);
                 else if(jalur.equals("album"))Koleksi.gabung(this,data.getString("id"));
                 else if(jalur.equals("baca"))isi=bacaPublik(data);
                 else if(jalur.equals("analisis")){

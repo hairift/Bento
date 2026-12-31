@@ -91,6 +91,7 @@ i {
   width: 21px;
   height: 21px;
   background: currentColor;
+  -webkit-mask: var(--ikon) center/contain no-repeat;
   mask: var(--ikon) center/contain no-repeat;
 }
 aside {
@@ -270,6 +271,7 @@ form > i,
   height: 44px;
   padding: 11px;
   border-radius: 14px;
+  -webkit-mask: none;
   mask: none;
   background: #ffebdb;
   color: #bf5022;
@@ -290,6 +292,7 @@ form > i,
   content: "";
   display: block;
   background: currentColor;
+  -webkit-mask: var(--ikon) center/contain no-repeat;
   mask: var(--ikon) center/contain no-repeat;
   width: 100%;
   height: 100%;
@@ -636,6 +639,7 @@ pre {
   height: 21px;
   border-radius: 50%;
   background: conic-gradient(var(--aksen) var(--kemajuan), #9996 0);
+  -webkit-mask: radial-gradient(transparent 46%, black 49%);
   mask: radial-gradient(transparent 46%, black 49%);
 }
 
@@ -694,4 +698,20 @@ html:not([lang="id"]) .kotak {
   html:not([lang="id"]) .judul {
     flex-wrap: wrap;
   }
+}
+#keluar .kandidat {
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.kandidat + .kandidat {
+  border-block-start: 1px solid var(--garis);
+}
+.kandidat p {
+  font-size: 13px;
+}
+#laporan {
+  white-space: pre-wrap;
+  font: 500 13px/1.8 Jakarta, sans-serif;
+  font-variant-numeric: tabular-nums;
 }

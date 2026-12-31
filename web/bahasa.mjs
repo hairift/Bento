@@ -28,7 +28,7 @@ const baris = {
 };
 export function kamus(kode) {
   const kunci = baris.id.split("|").concat(pesanBahasa("id"));
-  const teks = (Object.hasOwn(baris, kode) ? baris[kode] : baris.id)
+  const teks = (Object.prototype.hasOwnProperty.call(baris, kode) ? baris[kode] : baris.id)
     .split("|")
     .concat(pesanBahasa(kode));
   return new Map(kunci.map((k, i) => [k, teks[i]]));
@@ -42,7 +42,7 @@ export function artikan(kunci) {
 }
 export function pasangBahasa() {
   const nilai = localStorage.getItem("bahasa");
-  const kode = Object.hasOwn(bahasa, nilai) ? nilai : "id";
+  const kode = Object.prototype.hasOwnProperty.call(bahasa, nilai) ? nilai : "id";
   document.documentElement.lang = kode;
   document.documentElement.dir = arah(kode);
   const kata = kamus(kode);

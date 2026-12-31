@@ -1,3 +1,4 @@
+import { batasWaktu } from "./kompatibilitas.mjs";
 import { berkasPublik, mediaTerstruktur } from "./media-publik.mjs";
 export const layanan = {
   TikTok: "tiktok.com",
@@ -129,29 +130,10 @@ export function sumberPublik(html, url) {
     langsung: true,
   };
 }
-export async function periksaLayanan(nama) {
-  const url = "https://" + layanan[nama].split(" ")[0] + "/";
-  const awal = performance.now();
-  try {
-    await fetch(url, {
-      method: "HEAD",
-      mode: "no-cors",
-      credentials: "omit",
-      cache: "no-store",
-      referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(10000),
-    });
-    return (
-      nama + " · ada respons · " + Math.round(performance.now() - awal) + " ms"
-    );
-  } catch {
-    return nama + " · tidak terjangkau";
-  }
-}
 export async function rilis() {
   const r = await fetch(
     "https://api.github.com/repos/hairift/Bento/releases/latest",
-    { credentials: "omit", signal: AbortSignal.timeout(10000) },
+    { credentials: "omit", signal: batasWaktu(10000) },
   );
   if (r.status === 404) return null;
   if (!r.ok) throw Error("GitHub tidak dapat dihubungi (" + r.status + ")");

@@ -1,3 +1,4 @@
+import { cariAdegan } from "./adegan.mjs";
 import { padatkan } from "./pdf.mjs";
 import { alamatProfil, rincianProfil } from "./profil.mjs";
 import { buka, api } from "./app.mjs";
@@ -198,22 +199,19 @@ export function bukaAlat(i) {
         keluar.textContent = "";
         simpan(await hasil.blob(), "Bento." + (i === 1 ? nilai : "mp4"));
       } else if (i === 7) {
-        let r = await fetch("https://api.trace.moe/search?anilistInfo", {
-          method: "POST",
-          body: file,
-          headers: { "Content-Type": file.type },
-        });
-        let data = (await r.json()).result?.[0];
-        keluar.textContent = data
-          ? data.anilist.title.romaji +
-            " · Episode " +
-            data.episode +
-            " · " +
-            Math.floor(data.from) +
-            " detik · " +
-            Math.round(data.similarity * 100) +
-            "%"
-          : "Tidak ditemukan";
+        const daftar = await cariAdegan(file);
+        keluar.replaceChildren();
+        if (!daftar.length) keluar.textContent = "Tidak ditemukan";
+        for (const hasil of daftar) {
+          const baris = document.createElement("section"),
+            judul = document.createElement("strong"),
+            rincian = document.createElement("p");
+          baris.className = "kandidat";
+          judul.textContent = hasil.judul;
+          rincian.textContent = hasil.detail;
+          baris.append(judul, rincian);
+          keluar.append(baris);
+        }
       } else {
         if (!window.PDFLib) await import("./vendor/pdf.js");
         if (i === 6) {

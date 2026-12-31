@@ -1,3 +1,4 @@
+import { ukur } from "./web/diagnostik.mjs";
 import { rincianProfil } from "./web/profil.mjs";
 import { gabung } from "./album.mjs";
 import { createServer } from "node:http";
@@ -80,32 +81,34 @@ createServer(async (req, res) => {
       }
       let data = JSON.parse(isi);
       let hasil =
-        p === "/profil"
-          ? await rincianProfil(data.nama, async (url) => {
-              const r = await fetch(url, {
-                signal: AbortSignal.timeout(12000),
-              });
-              if (!r.ok) throw Error("Profil belum tersedia.");
-              return url.includes("/oembed?")
-                ? r.json()
-                : { html: await r.text() };
-            })
-          : p === "/album"
-            ? await gabung(
-                baca().filter(
-                  (x) => x.id === data.id && x.status === "Selesai",
-                ),
-              ).then(() => true)
-            : p === "/daftar"
-              ? baca().map((i) => ({
-                  ...i,
-                  berkas: i.status === "Selesai" ? berkas(i) : [],
-                }))
-              : p === "/analisis"
-                ? await analisis(data.url, data.foto)
-                : p === "/tambah"
-                  ? tambah(data)
-                  : aksi(data.id, data.perintah);
+        p === "/diagnostik"
+          ? await ukur(data.nama)
+          : p === "/profil"
+            ? await rincianProfil(data.nama, async (url) => {
+                const r = await fetch(url, {
+                  signal: AbortSignal.timeout(12000),
+                });
+                if (!r.ok) throw Error("Profil belum tersedia.");
+                return url.includes("/oembed?")
+                  ? r.json()
+                  : { html: await r.text() };
+              })
+            : p === "/album"
+              ? await gabung(
+                  baca().filter(
+                    (x) => x.id === data.id && x.status === "Selesai",
+                  ),
+                ).then(() => true)
+              : p === "/daftar"
+                ? baca().map((i) => ({
+                    ...i,
+                    berkas: i.status === "Selesai" ? berkas(i) : [],
+                  }))
+                : p === "/analisis"
+                  ? await analisis(data.url, data.foto)
+                  : p === "/tambah"
+                    ? tambah(data)
+                    : aksi(data.id, data.perintah);
       res.setHeader("Content-Type", "application/json");
       return res.end(JSON.stringify(hasil || {}));
     }

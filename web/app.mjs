@@ -1,15 +1,15 @@
+import { idAcak } from "./kompatibilitas.mjs";
+import { diagnostik } from "./diagnostik.mjs";
 import { sematan, bacaSematan, albumPixiv, halamanPixiv } from "./posting.mjs";
 import { palet, warnai } from "./palet.mjs";
 import { pasangBahasa, artikan } from "./bahasa.mjs";
 const terjemahkan = pasangBahasa();
 import {
-  layanan,
   penyedia,
   penyimpanan,
   katalog,
   informasi,
   sumberPublik,
-  periksaLayanan,
   rilis,
 } from "./penyedia.mjs";
 import { tautan, namaBerkas, ukuran, ringkas } from "./inti.mjs";
@@ -81,7 +81,7 @@ window.jawab = (id, data, galat) => {
 export async function api(jalur, data = {}) {
   if (ponsel)
     return new Promise((ok, gagal) => {
-      let id = crypto.randomUUID();
+      let id = idAcak();
       tunggu.set(id, [ok, gagal]);
       ponsel.kirim(id, jalur, JSON.stringify(data));
     });
@@ -588,7 +588,7 @@ function pindah(n, terbuka = false) {
             '<option value="' + kode + '">' + nama + "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.4.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.5.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(
@@ -617,20 +617,25 @@ function pindah(n, terbuka = false) {
     $("#diagnostik").onclick = () => {
       buka(
         "Diagnostik",
-        '<p>Periksa respons situs publik. Koneksi berhasil belum menjamin media bisa diunduh.</p><button id="uji" class="utama">Mulai pemeriksaan</button><pre id="laporan"></pre><button id="salinLaporan">Salin laporan</button>',
+        '<p>Periksa status HTTP 18 situs tanpa akun. Koneksi berhasil belum menjamin media bisa diunduh.</p><button id="uji" class="utama">Mulai pemeriksaan</button><pre id="laporan"></pre><button id="salinLaporan">Salin laporan</button>',
       );
       const laporan = $("#laporan");
       $("#salinLaporan").onclick = () => salinTeks(laporan.textContent);
       $("#uji").onclick = async (e) => {
         e.target.disabled = true;
-        const nama = Object.keys(layanan);
-        async function lanjut() {
-          while (nama.length && laporan.isConnected) {
-            const baris = await periksaLayanan(nama.shift());
-            laporan.append(baris + "\n");
-          }
+        const tombol = e.currentTarget;
+        laporan.textContent = "Memeriksa situs...";
+        const terbuka = () => laporan.isConnected && dialog.open;
+        try {
+          await diagnostik(
+            api,
+            (teks) => (laporan.textContent = teks),
+            terbuka,
+          );
+        } finally {
+          tombol.disabled = false;
+          tombol.textContent = "Ulangi pemeriksaan";
         }
-        await Promise.all([lanjut(), lanjut(), lanjut()]);
       };
     };
     $("#perbarui").onclick = async () => {
@@ -671,7 +676,7 @@ function pindah(n, terbuka = false) {
       const tujuan = () => {
         if ($("#tujuan"))
           $("#tujuan").textContent =
-            decodeURIComponent(ponsel.folder().split("/").at(-1)) ||
+            decodeURIComponent(ponsel.folder().split("/").pop()) ||
             "Unduhan/Bento";
       };
       tujuan();

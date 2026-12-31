@@ -1,9 +1,14 @@
 # Galeri tampilan Bento
 
+Cuplikan Android 0.5.0 direkam di emulator Android 12 (API 31) dengan WebView 91. Ukuran layar 1080 × 2340 diperkecil menjadi 300 × 650 piksel.
+
 Cuplikan Android 0.4.0 berukuran 300 x 650 piksel setelah diperkecil dari layar emulator. Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda, Alat, layar pembuka dan lembar Bagikan berasal dari APK Lengkap 0.3.0. Tangkapan Android lainnya berasal dari versi sebelumnya. Tampilan web utama memakai 0.3.0.
 
 | Tampilan | Web lokal | APK Android |
 | --- | --- | --- |
+| Beranda 0.5.0 | - | [Lengkap](android/lengkap-awal-05.png) dan [Ringan](android/ringan-awal-05.png) |
+| Unduhan WAV 0.5.0 | - | [Analisis](android/ringan-analisis-05.png), [transfer](android/ringan-mengunduh-05.png) [pemulihan](android/ringan-pemulihan-05.png), [selesai](android/ringan-selesai-05.png) dan [pembatalan](android/ringan-batal-05.png) |
+| Alat 0.5.0 | - | [Lengkap](android/lengkap-alat1-05.png) dan [Ringan](android/ringan-alat1-05.png) |
 | Beranda 0.4.0 | - | [Lengkap](android/lengkap-awal-04.png) dan [Ringan](android/ringan-awal-04.png) |
 | Alat 0.4.0 | - | [Lengkap](android/lengkap-alat1-04.png) dan [Ringan](android/ringan-alat1-04.png) |
 | Palet Laut 0.4.0 | [Terang](web/laut.png) dan [gelap](web/laut-malam.png) | - |

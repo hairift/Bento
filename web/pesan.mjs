@@ -13,5 +13,5 @@ const teks = {
   es: "Aún no hay descargas|Aún no hay archivos|Aquí aparecerán las descargas de Inicio.|Sin coincidencias|Cambia el filtro o las palabras de búsqueda.|En espera|Cancelado|Abrir|Cancelar|Pausar|Reanudar|Quitar del historial|Ajustes guardados|Guardar copia|Título|Calidad|Mejor|Buscar fotos",
 };
 export function pesanBahasa(kode) {
-  return teks[Object.hasOwn(teks, kode) ? kode : "id"].split("|");
+  return teks[Object.prototype.hasOwnProperty.call(teks, kode) ? kode : "id"].split("|");
 }

@@ -1,4 +1,4 @@
-"""Pemeriksaan dua varian pada emulator uji API 36, 1080 x 2340."""
+"""Pemeriksaan dua varian pada emulator uji API 31 atau 36, 1080 x 2340."""
 from pathlib import Path
 import subprocess
 import os
@@ -36,6 +36,9 @@ def tangkap(nama, sebelumnya=None):
             if any("mCurrentFocus=" in s and paket+"/" in s for s in fokus.splitlines()):
                 print(nama,pid,flush=True)
                 return isi
+        if not isi.getextrema()[1]:
+            gambar.save(folder/(nama+"-hitam.png"))
+            raise RuntimeError("Bingkai hitam pada "+nama)
         time.sleep(1)
     raise RuntimeError("Layar tidak berubah, kosong, atau kehilangan fokus pada "+nama)
 
@@ -75,7 +78,7 @@ for varian in sys.argv[1:] or ["ringan","lengkap"]:
         raise RuntimeError("Beranda belum tampil")
     time.sleep(2)
     layar = tangkap("awal")
-    for nomor in range(1,4):
+    for nomor in range(1,int(os.environ.get("BENTO_PUTARAN","3"))+1):
         for halaman,x in [("alat",760),("beranda",110)]:
             adb("shell","input","tap",str(x),"2180")
             time.sleep(2)

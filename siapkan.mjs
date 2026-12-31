@@ -1,9 +1,11 @@
+import { tujuanUji } from "./web/diagnostik.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 const cari = createRequire(import.meta.url).resolve;
 const tujuan = "web/vendor/";
 mkdirSync(tujuan, { recursive: true });
+writeFileSync(tujuan + "layanan.json", JSON.stringify(tujuanUji));
 for (const [nama, asal] of Object.entries({
   "huruf.woff2":
     "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",

@@ -4,6 +4,8 @@ Tanpa akun dan tanpa analitik bawaan. Saat menganalisis dan mengunduh, perangkat
 
 Untuk galeri RedNote, Bento membuka Chromium lokal dengan profil sementara tanpa menggunakan akun peramban pribadi. Proses menyimpan hingga 12 daftar alamat gambar sementara di memori dan memakai ulang daftar selama paling lama dua menit. Saat pengguna membuka tautan posting, Bento dapat meminta data dari sematan Reddit atau halaman publik Pixiv. Permintaan gambar asli ke server Pixiv menyertakan alamat halaman karya sebagai referensi. Riwayat lokal dapat memuat tautan media sementara. Hindari membagikan basis data riwayat. Avatar profil TikTok dimuat dari jaringan penyedia saat tersedia.
 
+Pemeriksaan jaringan dimulai saat Anda menekan tombol diagnostik. Bento mengirim HEAD ke 18 situs dari komputer atau perangkat. Alamat IP perangkat terlihat oleh situs yang dihubungi. Hasil hanya disalin saat Anda memilih Salin laporan.
+
 Papan klip dibaca saat pengguna menekan Tempel atau mengaktifkan tempel otomatis dan membuka Beranda. Lembar bagikan Android menampilkan judul sebelum mengunduh. Diagnostik menghubungi 18 situs saat diminta. Pemeriksaan rilis menghubungi GitHub. Pencarian profil mengirim nama ke TikTok. Direktori nama pengguna menyusun tautan secara lokal dan hanya membuka situs yang dipilih.
 
 Peramban Android memuat situs eksternal tanpa antarmuka JavaScript milik Bento. Pemblokiran pelacak terbatas pada daftar domain. Jangan masukkan informasi sensitif. Konfigurasi gallery-dl opsional dapat berisi rahasia dan harus disimpan terpisah dari kode sumber. Tautan lengkap dapat memuat token pribadi. Hindari membagikan basis data, keluaran galat dan tangkapan layar tanpa memeriksanya.

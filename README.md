@@ -2,9 +2,9 @@
 
 <h1 align="center">Bento</h1>
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
-<p align="center"><img alt="Versi 0.4.0 pratinjau" src="https://img.shields.io/badge/versi-0.4.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
+<p align="center"><img alt="Versi 0.5.0 pratinjau" src="https://img.shields.io/badge/versi-0.5.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
-**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Pada emulator API 36, kedua varian 0.4.0 lulus tiga putaran navigasi dalam uji terakhir. Sesi sebelumnya mengalami ANR saat pembukaan dan satu layar hitam saat System UI bermasalah. Perangkat ARM belum diuji. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Kedua APK lulus empat putaran navigasi di emulator Android 12 (API 31). Di emulator API 36, Ringan 0.5.0 bisa pulih setelah waktu pemuatan terlewati, tetapi Android masih mencatat ANR saat kolom tautan disentuh. Versi sebelumnya pernah menampilkan layar hitam saat System UI bermasalah. Perangkat ARM belum diuji. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
 
 ![Beranda web](docs/web/beranda.png)
 

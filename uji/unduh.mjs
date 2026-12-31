@@ -1,6 +1,7 @@
 // Uji jaringan terpisah dari npm test. Laporan tidak menyimpan alamat media.
 import { contoh } from "./contoh.mjs";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as tunggu } from "node:timers/promises";
@@ -89,10 +90,19 @@ async function periksa() {
           tinggi: data.streams[0].height,
         };
       });
-      const gambar = hasil.some((f) => /\.(png|webp|jpe?g)$/i.test(f.nama));
+      const gambar = hasil.some((f) => /\.(png|webp|gif|jpe?g)$/i.test(f.nama));
+      const fotoWeibo =
+        nama === "Weibo" &&
+        url === contoh.Weibo &&
+        hasil.length === 1 &&
+        hasil[0].ukuran === 174376 &&
+        createHash("sha256")
+          .update(readFileSync(join(folder, item.id, hasil[0].nama)))
+          .digest("hex") ===
+          "93dfdee108f317e350f509c5aae872eca37e2c965ba962c863b2e09ec832883c";
       const asli =
         gambar &&
-        ((["Pixiv", "RedNote"].includes(nama) &&
+        (fotoWeibo || (["Pixiv", "RedNote"].includes(nama) &&
           info.halaman?.length === hasil.length) ||
           (nama === "Reddit" &&
             info.sumber?.startsWith("https://i.redd.it/"))) &&

@@ -1,15 +1,44 @@
-# Perbandingan Bento 0.4.0 dan Mori 4.10.0
+# Perbandingan Bento 0.5.0 dan Mori 4.10.0
 
-Dari 66 kemampuan pada [matriks fitur](features.csv), 28 tersedia, 37 sebagian dan satu belum tersedia. Skor replica-diff naik dari 68,2 menjadi **70,5 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
+Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff naik dari 70,5 menjadi **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
 | Area | Skor | Hasil dan batas uji |
 | --- | ---: | --- |
-| Platform | 50,0 | [Sembilan contoh audio atau video, tiga unduhan gambar dari posting, dua JPG belum pasti, dua katalog dan dua terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
-| Aplikasi | 62,5 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
-| Koleksi | 75,0 | Belum ada verifikasi biometrik dan karusel dari layanan eksternal. |
-| Alat | 77,3 | Pemeriksaan nama manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
-| Unduhan | 82,4 | Antrean album dan pemulihan CLI diuji. Kartu SD fisik, pemulihan Android dan unduhan saat layar mati perlu diuji. |
-| CLI | 91,7 | Album publik Pixiv menjadi PDF enam halaman. Pembaruan diperiksa memakai simulasi pemasangan. Rilis publik belum tersedia. |
+| Platform | 50,0 | [Sembilan contoh audio atau video, empat unduhan gambar dari posting, satu JPG belum pasti, dua katalog dan dua terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
+| Aplikasi | 68,8 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
+| Koleksi | 83,3 | PDF dari dua karusel teruji di web. Biometrik Android belum diuji. |
+| Alat | 81,8 | Pemeriksaan nama manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
+| Unduhan | 88,2 | Antrean album dan pemulihan CLI diuji. Ringan berhasil melanjutkan transfer setelah proses dihentikan dan menyelesaikannya saat layar mati. Kartu SD fisik dan tombol batal di notifikasi belum diuji. |
+| CLI | 100,0 | Pembaruan lokal teruji dengan respons GitHub simulasi. Rilis publik belum tersedia. |
+
+## Android 0.5.0
+
+Pada percobaan pertama, APK Ringan belum mencapai Beranda dalam waktu tunggu pengujian. Saat Muat ulang ditekan, Android mencatat ANR setelah menunggu sentuhan 5.004 ms. Sistem juga mencatat ANR layanan lain. Perubahan selanjutnya mempertahankan WebView saat batas waktu terlewati dan memisahkan penanganan sentuhan dari pemuatan ulang.
+
+Setelah perbaikan, Beranda berhasil tampil tanpa sentuhan meskipun tes kehabisan waktu. Saat kolom tautan disentuh, Android mencatat ANR baru setelah 5.001 ms. Jejak utas utama melewati WebView.onTouchEvent dan Chromium EventForwarder. Layanan Android lain juga mengalami ANR. Percobaan ulang dihentikan saat sistem kelebihan beban sebelum Beranda siap. Penyebab tunggal belum terisolasi.
+
+Pada Android 12 (API 31), WebView 91 semula berhenti saat memanggil Object.hasOwn di modul bahasa. Setelah perbaikan, Ringan lulus empat putaran. Ikon yang sempat berbentuk kotak pada WebView tersebut diperbaiki dengan menambahkan dukungan -webkit-mask.
+
+Setelah perbaikan ikon, pada emulator Android 12 x86_64 masing-masing APK melewati empat putaran Beranda, Alat, Beranda, layar utama Android dan kembali ke Bento. Ada 13 pemeriksaan gambar per varian tanpa bingkai hitam, pergantian proses atau laporan ANR pada proses yang diuji. Waktu pembukaan aktivitas Lengkap 483 ms dan Ringan 424 ms. Angka ini tidak mencakup pemuatan isi WebView. Gambar diperiksa berkala sehingga gangguan di antara sampel masih mungkin terjadi.
+
+Kedua APK debug lolos pemeriksaan tanda tangan v2, integritas ZIP dan perbandingan aset web dengan kode sumber. Lengkap memuat pustaka arm64-v8a, armeabi-v7a, x86 dan x86_64. Ringan tidak memuat pustaka native. Pengujian ini belum membuktikan kompatibilitas semua perangkat.
+
+### Pemulihan unduhan di Ringan
+
+Contoh WAV sintetis dari server lokal berukuran 12.672.044 byte. Percobaan pertama menghasilkan isi yang cocok tetapi Android 12 memilih ekstensi .bin untuk audio/wav. Setelah emulator dihentikan dan dijalankan lagi, berkas percobaan pertama itu berukuran nol. Penyebab hilangnya isi belum diketahui.
+
+Setelah pemetaan tipe audio diperbaiki, tes ulang dengan nama berbeda menunjukkan hasil berikut.
+
+- Sesudah menjeda dan melanjutkan, permintaan bagian pertama dimulai dari byte 966.656. Kemudian proses dihentikan paksa ketika masih mengunduh. Saat dibuka lagi, status kembali ke Dijeda. Tombol lanjut memulai ketiga rentang dari posisi 1.458.176, 5.682.190 dan 9.906.205.
+- Android mencatat layar tidur, kunci daya parsial Bento dan notifikasi dengan satu aksi. Saat layar masih mati, nada2-001.wav selesai dan SHA-256 cocok dengan server, `3786239dbb3b7420cef7f478d5f0f0afe0564febd29b40bc52c3fa6861d18a5a`. Kunci daya dilepas. Setelah sinkronisasi penyimpanan dan mulai ulang Android, ukuran dan SHA-256 tetap cocok. Pengujian ini tidak menyimulasikan listrik terputus.
+- Tombol batal di dalam aplikasi menghentikan ketiga aliran nada3 tanpa menerbitkan berkas. Panel notifikasi tidak tampil di emulator ATD sehingga aksi pembatalan dari notifikasi belum diuji.
+
+## Pengujian 0.5.0
+
+- Sebanyak 51 tes Node lulus. Pemeriksaan diagnostik menguji tiga pekerja, urutan laporan, kegagalan jaringan dan pembatasan alamat tujuan.
+- Chromium menerima 18 status HTTP. Sebanyak empat situs menjawab 200 dan 14 melakukan pengalihan. Uji ulang menerima 17 respons, sedangkan YouTube tidak terjangkau. Ini bukan uji unduhan.
+- trace.moe menerima ilustrasi lanskap sintetis dan mengembalikan lima kandidat melalui HTTP 200. Pengujian memeriksa respons dan tampilan, tanpa menilai akurasi pengenalan judul dari gambar sintetis.
+- Uji pembaruan CLI memasang arsip 0.4.0 pada prefix npm sementara, memeriksa integritas paket baru, memasang 0.5.0 dan menjalankan perintah statistik. Respons untuk dua alamat GitHub disimulasikan menggunakan arsip lokal. Pengujian ini tidak menerbitkan rilis.
 
 ## Perubahan yang sudah diuji pada 0.4.0
 
@@ -19,7 +48,7 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 28 tersedia, 37 sebagian d
 - Uji JVM untuk mesin Rentang pada Android menggunakan server lokal dan data sintetis sepanjang 10 MiB ditambah tujuh byte. Skenario normal, server yang mengabaikan rentang, tanpa ETag, transfer putus, perubahan versi dan pembatalan lulus. Uji ini tidak mencakup penulisan ke kartu SD maupun MediaStore.
 - Uji awal Ringan mencatat ANR setelah 5.001 ms menunggu perubahan fokus dalam proses awal Chromium. Perbaikan menunda inisialisasi sampai antrean antarmuka dan fokus stabil.
 
-## Hasil Android 0.4.0
+## Riwayat Android 0.4.0
 
 Emulator API 36 x86_64 memakai RAM 2 GB dan layar 1080 x 2340. Saat uji pertama setelah perbaikan waktu inisialisasi, layar Ringan sempat hitam setelah berpindah dari Alat. Layar perangkat tetap menyala. Android mencatat ANR System UI pada rentang waktu itu. Setelah kembali dari layar utama Android, isi Beranda terlihat lagi dengan PID yang sama. Penyebab layar hitam belum dipastikan.
 
@@ -43,7 +72,7 @@ Versi sebelumnya mengalami dua kejadian aplikasi tidak merespons (ANR) saat berp
 
 ## Web dan CLI
 
-- Seluruh 45 tes Node lulus. Antrean menahan tugas ke-21, memulihkan berkas yang hilang dalam album 24 berkas dan melanjutkan transfer CLI setelah proses dihentikan.
+- Pada 0.4.0 seluruh 45 tes Node lulus. Antrean menahan tugas ke-21, memulihkan berkas yang hilang dalam album 24 berkas dan melanjutkan transfer CLI setelah proses dihentikan.
 - Pemasangan lokal dari arsip npm 0.4.0 ke direktori kosong berhasil. Perintah `/stats` membaca satu entri selesai dan `/pdf 1` membuat ulang PDF enam halaman dari riwayat Pixiv. Setelah perubahan simpan PDF, instalasi baru dari paket akhir menghasilkan 13 halaman dari riwayat RedNote.
 - Pada 0.3.0, Chromium menguji video sintetis, favorit, pemutar, tujuh pengolah lokal, tema dan PIN. PDF menyusut dari 357.317 menjadi 139.006 byte dengan teks masih terbaca. Sebelas bahasa diuji pada lebar 360 dan 1280 piksel, termasuk tata letak kanan ke kiri.
 - Distribusi masih memerlukan peninjauan lisensi komponen biner serta penandatanganan produksi.

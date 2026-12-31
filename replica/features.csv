@@ -14,7 +14,7 @@ Platform,Pixiv,must,yes,partial,Enam PNG asli dari posting publik dan PDF enam h
 Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
 Platform,Douyin,must,yes,partial,Sumber meminta sesi baru
 Platform,RedNote,must,yes,partial,Galeri web dan CLI menghasilkan 13 WebP serta PDF 13 halaman. Android dan video belum teruji
-Platform,Weibo,must,yes,partial,JPG 770260 byte terunduh. Video belum terverifikasi
+Platform,Weibo,must,yes,partial,Foto 1334 x 750 dari posting terverifikasi dua kali. Video belum terverifikasi
 Platform,Reddit,must,yes,partial,JPG 5500 x 5500 melalui sematan posting. HLS diuji dengan contoh buatan
 Platform,TeraBox,must,yes,partial,Pemutar publik menyajikan cuplikan 10 detik dari 40 detik pada contoh
 Unduhan,Tautan dan kode penyimpanan awan,must,yes,yes,Pemisahan kode dan tautan untuk sembilan layanan. Belum diuji pada perangkat
@@ -28,15 +28,15 @@ Unduhan,Folder kustom dan kartu SD,must,yes,partial,Pemilih direktori Android te
 Unduhan,Playlist dan album penuh,must,yes,partial,Mengikuti ekstraktor. Dua sumber musik belum ditangani
 Unduhan,Pekerja paralel sampai 20,must,yes,yes,Uji album web dan CLI dengan 24 berkas dan batas bersama 20 slot
 Unduhan,Tiga koneksi untuk berkas besar,must,yes,yes,Rentang byte web dan CLI teruji. Mesin bersama Android lulus enam skenario JVM dengan validasi ETag
-Unduhan,Jeda lanjut batal dan pemulihan,must,yes,partial,Pemulihan CLI dan bagian album yang hilang teruji. Pemulihan Android belum diuji
+Unduhan,Jeda lanjut batal dan pemulihan,must,yes,yes,Pemulihan CLI dan bagian album yang hilang teruji. Jeda lanjut batal dan pemulihan proses Ringan teruji dengan WAV sintetis
 Unduhan,Gelembung kemajuan,must,yes,yes,Cincin dan angka kemajuan rata-rata
 Unduhan,Bagikan Android,must,yes,yes,Lembar cepat dengan judul dan kualitas. SHA-256 sama pada versi 0.2.0. Lembar terbuka di 0.3.0
-Unduhan,Notifikasi dan batal,must,yes,partial,Layanan tersedia. Belum diuji saat layar mati
+Unduhan,Notifikasi dan batal,must,yes,partial,Notifikasi dan satu aksi terlihat di dumpsys saat layar mati. Tombol batal notifikasi belum diuji
 Unduhan,Banyak URL dan ulangi yang gagal,must,yes,yes,Analisis per URL dan tombol coba lagi
-Unduhan,Latar belakang dan wake lock,must,yes,partial,Android menggunakan layanan depan dan batas satu jam
+Unduhan,Latar belakang dan wake lock,must,yes,yes,Layanan depan dan PARTIAL_WAKE_LOCK teramati saat layar mati. Transfer Ringan selesai dan SHA-256 cocok
 Koleksi,Galeri dan filter,must,yes,yes,Video musik foto dan PDF dari riwayat
 Koleksi,Pemutar dan ketuk ganda,must,yes,yes,Pemutar bawaan web dan Android. Video lokal diputar dan gestur tersedia
-Koleksi,Ekspor karusel langsung ke PDF,must,yes,partial,Galeri web dan Android bisa membuat PDF. Karusel pihak ketiga belum diuji
+Koleksi,Ekspor karusel langsung ke PDF,must,yes,yes,Galeri web menggabungkan karusel Pixiv enam halaman dan RedNote 13 halaman. Android belum diuji pada keduanya
 Koleksi,PIN dan biometrik per bagian,must,yes,partial,PIN web diuji. Biometrik Android belum diuji
 Koleksi,Riwayat favorit dan statistik,must,yes,yes,Favorit dan jumlah status
 Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Pembersihan web dan pemeriksaan MediaStore Android. Penyimpanan eksternal dikecualikan
@@ -49,13 +49,13 @@ Alat,PDF ke gambar,must,yes,yes,PNG atau JPEG
 Alat,Konversi FPS,must,yes,yes,Empat opsi melalui FFmpeg
 Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban Android Lengkap dan pemblokiran dasar. Cakupan aliran terbatas
 Alat,Pengecekan nama pengguna,must,yes,partial,Direktori manual 22 situs. Belum ada pemeriksaan serentak
-Alat,Pencarian adegan anime,must,yes,partial,API trace.moe belum diuji daring
+Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Dua varian lulus tiga putaran terakhir pada API 36. Sesi sebelumnya mengalami ANR dan layar hitam. ARM belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian lulus empat putaran API 31. ANR pada API 36 saat input. Versi lama sempat mengalami layar hitam. ARM belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
-Aplikasi,Diagnostik seluruh layanan,must,yes,partial,Uji web menampilkan 18 hasil berbeda. Status HTTP buram
+Aplikasi,Diagnostik seluruh layanan,must,yes,yes,Web melaporkan status HTTP nyata untuk 18 situs melalui server lokal. Android memakai permintaan native
 Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Sebelas pilihan bahasa pada navigasi dan alat utama. Sebagian pesan tetap berbahasa Indonesia
 Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,GitHub Releases dan tautan APK. Belum tersedia rilis untuk uji pembaruan
 Aplikasi,Tanpa akun iklan dan pelacakan aplikasi,must,yes,yes,Layanan lokal tanpa akun
@@ -63,5 +63,5 @@ CLI,Unduh URL dan MP3,must,yes,yes,Unduhan URL diuji. MP3 memakai FFmpeg
 CLI,Album ke PDF dengan -p,must,yes,yes,CLI menggabungkan satu album Pixiv dari enam halaman. Karusel lainnya belum diuji
 CLI,Interaktif dan navigasi panah,must,yes,yes,Riwayat readline dan pemilihan perintah via panah
 CLI,History play delete config stats clear,must,yes,yes,Konfigurasi kualitas batas dan pola nama tersimpan di SQLite
-CLI,Cek dan pasang pembaruan,must,yes,partial,Pemeriksaan rilis dan pemasangan CLI dengan verifikasi digest. Belum ada rilis publik untuk uji nyata
+CLI,Cek dan pasang pembaruan,must,yes,yes,Upgrade 0.4.0 ke 0.5.0 memakai dua arsip asli dan npm terisolasi. Respons GitHub disimulasikan
 CLI,Paralel foto dan kemajuan,must,yes,yes,Tiga foto sekaligus dan PDF tiga halaman teruji melalui CLI

@@ -12,8 +12,8 @@ import { langsung, salin } from "./langsung.mjs";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { mkdirSync, existsSync, readdirSync, statSync, readFileSync } from "node:fs";
+import { randomUUID, createHash } from "node:crypto";
 import { tautan, format, namaBerkas, ringkas } from "./web/inti.mjs";
 import { denganSesi } from "./sesi.mjs";
 import { bandcamp, unduhAlbum } from "./bandcamp.mjs";
@@ -459,7 +459,18 @@ async function unduh(item) {
         ),
       );
     if (item.status === "Mengunduh") {
-      if (!berkas(item).length) throw Error("Berkas tidak ditemukan");
+      const daftarHasil = berkas(item);
+      if (!daftarHasil.length) throw Error("Berkas tidak ditemukan");
+      if (penyedia(item.url) === "Weibo") {
+        for (const hasil of daftarHasil) {
+          // Weibo juga mengembalikan HTTP 200 untuk ikon media yang hilang.
+          if (hasil.ukuran !== 8308) continue;
+          const isi = readFileSync(join(folder, item.id, hasil.nama));
+          if (createHash("sha256").update(isi).digest("hex") ===
+              "5ce9d005c566802d878bf1dffca4d1216b55177ae9f3d2d69b30326444bfb428")
+            throw Error("Weibo hanya mengirim ikon media tidak tersedia.");
+        }
+      }
       Object.assign(item, { status: "Selesai", persen: 100, pesan: "" });
     }
   } catch (e) {

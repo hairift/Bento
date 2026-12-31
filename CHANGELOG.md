@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 0.5.0 - Pratinjau lokal
+
+- Menangani variasi MIME WAV agar berkas audio langsung tidak diberi akhiran .bin pada Android 12.
+- Memperbaiki ikon berbentuk kotak di WebView lama.
+- Memperbaiki kegagalan pemilihan bahasa di WebView 91 dan menyediakan pengganti untuk fungsi UUID dan batas waktu yang belum tersedia.
+- Mendeteksi ikon media hilang Weibo yang sebelumnya dianggap unduhan berhasil di web dan CLI.
+- Meminta gambar ulang WebView setelah jendela kembali mendapat fokus. Saat proses perender tidak merespons, Bento menampilkan pilihan untuk menunggu atau memuat ulang. Tampilan kembali otomatis jika proses pulih. Batas waktu tidak lagi membuang WebView yang masih memuat halaman.
+- Mengganti diagnostik lintas situs dengan pemeriksaan HTTP melalui server lokal dan Android. Laporan membedakan pengalihan, pembatasan permintaan, masalah server dan koneksi yang gagal. Pengguna bisa mengulang atau menyalin hasil.
+- Menampilkan hingga lima kandidat adegan dari trace.moe berdasarkan kemiripan, lengkap dengan episode bila tersedia dan rentang waktu. Ukuran gambar diperiksa sebelum pengiriman.
+
 ## 0.4.0 - Pratinjau lokal
 
 - Menyimpan PDF ke berkas sementara agar Galeri hanya melihat hasil lengkap.

@@ -13,7 +13,7 @@ export const contoh = {
   Bilibili: "https://www.bilibili.com/video/BV13x41117TL",
   Douyin: "https://www.douyin.com/video/6961737553342991651",
   RedNote: "https://www.rednote.com/discovery/item/6a7193ca0000000033030395",
-  Weibo: "https://weibo.com/7827771738/N4xlMvjhI",
+  Weibo: "https://m.weibo.cn/detail/4323047042991618",
   Reddit: "https://www.reddit.com/r/spaceporn/comments/15shqjg/",
   Threads:
     process.env.BENTO_THREADS ||

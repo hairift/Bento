@@ -53,7 +53,7 @@ export function ringkas(data) {
   const format = data.formats || [];
   const audio = format
     .filter((x) => x.vcodec === "none" && x.acodec !== "none")
-    .at(-1);
+    .pop();
   for (let f of format) {
     if (!f.height || f.vcodec === "none") continue;
     let video = f.filesize || f.filesize_approx || 0;

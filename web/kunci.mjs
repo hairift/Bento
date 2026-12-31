@@ -1,3 +1,4 @@
+import { idAcak } from "./kompatibilitas.mjs";
 import { buka, pesan } from "./app.mjs";
 const $ = (s) => document.querySelector(s);
 const profil = () => JSON.parse(localStorage.kunci || "null");
@@ -96,7 +97,7 @@ function ubah() {
       $("#salah").textContent = "Gunakan 6–12 angka dan ulangi PIN yang sama.";
       return;
     }
-    let garam = crypto.randomUUID(),
+    let garam = idAcak(),
       bagian = $("#bagian").value,
       biometrik = !!$("#bio")?.checked;
     let hasil = await sidik(pin, garam);

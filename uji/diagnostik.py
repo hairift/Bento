@@ -11,6 +11,8 @@ with sync_playwright() as mesin:
     tab.wait_for_function("document.querySelector('#laporan').textContent.trim().split('\\n').length === 18",timeout=95000)
     hasil = tab.locator("#laporan").text_content().strip().splitlines()
     assert len({baris.split(" · ")[0] for baris in hasil}) == 18
-    print(len(hasil), "layanan,", sum("ada respons" in baris for baris in hasil), "memberi respons")
+    print(len(hasil), "layanan,", sum("HTTP " in baris for baris in hasil), "memberi respons")
+    assert all("HTTP " in baris or "tidak terjangkau" in baris for baris in hasil)
+    print("\n".join(hasil),flush=True)
     tab.screenshot(path="docs/web/diagnostik.png")
     peramban.close()

@@ -74,3 +74,20 @@ Untuk menguji tiga contoh gambar publik dari antarmuka web, jalankan server di p
     python uji/posting.py
 
 Uji ini memerlukan jaringan. Berkas hasil tidak dimasukkan ke repositori. Gunakan materi yang boleh diproses dan hindari membagikan ulang isi contoh tanpa izin.
+
+## Pengujian 0.5.0
+
+- Jalankan web pada port 4174. Perintah `python uji/diagnostik.py` memeriksa 18 respons dan memperbarui tangkapan layar diagnostik. Perintah `python uji/adegan.py` membuat ilustrasi lanskap sintetis dalam memori dan mengirimkannya ke trace.moe. Kedua pengujian memerlukan jaringan.
+- Untuk menguji pembaruan paket, siapkan arsip versi lama dan versi saat ini. Skrip memakai direktori instalasi npm sementara dan respons GitHub simulasi. Dependensi npm harus tersedia dalam cache. Contoh perintah dari akar proyek adalah `node uji/naik-versi.mjs ../hasil-bento/hairift-bento-0.4.0.tgz ../hasil-bento/hairift-bento-0.5.0.tgz`.
+- Variabel lingkungan `BENTO_PUTARAN` menentukan banyaknya putaran di uji stabilitas Android. Setiap bingkai hitam yang teramati membuat pengujian gagal dan disimpan untuk diagnosis. Pengambilan gambar berkala bisa melewatkan gangguan sesaat.
+
+### Uji transfer Android dengan data sintetis
+
+Gunakan emulator kosong khusus pengujian bernama `BentoVerifikasi31` atau `BentoVerifikasi36` dan APK Ringan debug. Tetapkan `ANDROID_SERIAL` ke serial emulator itu. Jangan gunakan perangkat pribadi untuk uji penghentian proses.
+
+1. Jalankan `python -u uji/server_android.py` di terminal terpisah. Server hanya mendengarkan loopback pada port 8346.
+2. Jalankan `python uji/transfer_android.py siapkan 1`. Masukkan tautan yang dicetak pada Beranda, analisis dan unduh. Gunakan nomor baru jika berkas sebelumnya masih ada.
+3. Setelah transfer sebagian berjalan, jalankan `python uji/transfer_android.py putus 1`. Ini menghentikan paksa paket Ringan lalu membukanya kembali.
+4. Pastikan status Dijeda. Lanjutkan dari Unduhan. Bandingkan posisi awal rentang HTTP dengan permintaan pertama untuk memastikan byte yang tersimpan digunakan lagi. Matikan layar selama transfer.
+5. Setelah selesai jalankan `python uji/transfer_android.py periksa 1` untuk memeriksa SHA-256 hasil. Kecocokan berkas saja tidak membuktikan kelanjutan rentang.
+6. Jalankan `python uji/transfer_android.py tutup` dan hentikan server uji.

@@ -109,7 +109,17 @@ public class Unduhan extends Service {
     }
     static void langsung(JSONObject x,File dir,String nama,Kemajuan kemajuan)throws Exception{
         String jenis=Rentang.ambil(x.getString("id"),url(x),dir,kemajuan);
-        String ekstensi=MimeTypeMap.getSingleton().getExtensionFromMimeType(jenis);
+        // Beberapa versi Android hanya memetakan audio/x-wav.
+        String ekstensi;
+        switch(jenis){
+            case "audio/wav":
+            case "audio/wave":
+            case "audio/vnd.wave":
+            case "audio/x-wav": ekstensi="wav"; break;
+            case "audio/x-m4a": ekstensi="m4a"; break;
+            case "audio/mp3": ekstensi="mp3"; break;
+            default: ekstensi=MimeTypeMap.getSingleton().getExtensionFromMimeType(jenis);
+        }
         if(ekstensi==null)ekstensi="bin";
         File hasil=new File(dir,nama+"-001."+ekstensi);
         if(!new File(dir,"unduhan.part").renameTo(hasil))throw new IOException("Gagal menyimpan");
@@ -117,7 +127,7 @@ public class Unduhan extends Service {
     static Uri terbit(Context c,File asal,String nama)throws Exception{
         String ekstensi=nama.substring(nama.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
         String tipe=MimeTypeMap.getSingleton().getMimeTypeFromExtension(ekstensi);
-        if(tipe==null)tipe="application/octet-stream";
+        if(tipe==null)tipe=ekstensi.equals("wav")?"audio/wav":"application/octet-stream";
         ContentResolver penyedia=c.getContentResolver();
         String tujuan=basis(c).getString("folder","");
         if(!tujuan.isEmpty()){
