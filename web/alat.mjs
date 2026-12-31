@@ -1,6 +1,6 @@
 import { cariAdegan } from "./adegan.mjs";
 import { padatkan } from "./pdf.mjs";
-import { alamatProfil, rincianProfil } from "./profil.mjs";
+import { alamatProfil, cekSemua, rincianProfil } from "./profil.mjs";
 import { buka, api } from "./app.mjs";
 export const alat = [
   ["Kompres video", "video", "720 480 1080"],
@@ -66,7 +66,16 @@ export function bukaAlat(i) {
       i === 8
         ? "Nama dikirim ke TikTok saat Anda mencari profil."
         : "Buka tiap situs untuk memeriksa nama. Profil yang tidak ditemukan belum tentu tersedia.";
+    let putaran = 0;
+    const dialog = form.closest("dialog");
+    dialog.addEventListener("close", () => putaran++, { once: true });
+    form.oninput = () => {
+      putaran++;
+      daftar.replaceChildren();
+      pesan.textContent = "";
+    };
     form.onsubmit = async (e) => {
+      const nomor = ++putaran;
       e.preventDefault();
       const nama = form.querySelector("input").value;
       daftar.replaceChildren();
@@ -91,7 +100,8 @@ export function bukaAlat(i) {
             daftar.append(foto);
           }
         } else
-          pesan.textContent = "Periksa ketersediaan langsung di situs tujuan.";
+          pesan.textContent = "Pilih satu situs atau kirim nama ke 22 situs untuk memeriksa halaman publik.";
+        const baris = new Map();
         for (const [situs, url] of tautan.slice(0, i === 8 ? 1 : undefined)) {
           const a = document.createElement("a");
           a.href = url;
@@ -99,6 +109,32 @@ export function bukaAlat(i) {
           a.rel = "noopener noreferrer";
           a.textContent = situs;
           daftar.append(a);
+          baris.set(situs, a);
+        }
+        if (i === 9) {
+          const cek = document.createElement("button");
+          cek.id = "cekNama";
+          cek.className = "utama";
+          cek.textContent = "Periksa 22 situs";
+          daftar.prepend(cek);
+          cek.onclick = async () => {
+            const aktif = () => dialog.open && nomor === putaran && cek.isConnected;
+            let jumlah = 0;
+            cek.disabled = true;
+            pesan.textContent = "Status halaman tidak menjamin nama bisa didaftarkan.";
+            cek.textContent = "Memeriksa 0 dari 22";
+            for (const a of baris.values()) a.querySelector("small")?.remove();
+            await cekSemua(nama, api, (situs, status) => {
+              const keterangan = document.createElement("small");
+              keterangan.textContent = status;
+              baris.get(situs).append(keterangan);
+              cek.textContent = "Memeriksa " + ++jumlah + " dari 22";
+            }, aktif);
+            if (aktif()) {
+              cek.textContent = "Periksa ulang";
+              cek.disabled = false;
+            }
+          };
         }
       } catch (galat) {
         pesan.textContent = galat.message;

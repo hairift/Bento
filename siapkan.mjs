@@ -1,3 +1,4 @@
+import { situs } from "./web/profil.mjs";
 import { tujuanUji } from "./web/diagnostik.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
@@ -5,6 +6,7 @@ import { Resvg } from "@resvg/resvg-js";
 const cari = createRequire(import.meta.url).resolve;
 const tujuan = "web/vendor/";
 mkdirSync(tujuan, { recursive: true });
+writeFileSync(tujuan + "profil.json", JSON.stringify(situs));
 writeFileSync(tujuan + "layanan.json", JSON.stringify(tujuanUji));
 for (const [nama, asal] of Object.entries({
   "huruf.woff2":

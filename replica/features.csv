@@ -48,7 +48,7 @@ Alat,Gabung gambar ke PDF,must,yes,yes,Ukuran asli atau A4
 Alat,PDF ke gambar,must,yes,yes,PNG atau JPEG
 Alat,Konversi FPS,must,yes,yes,Empat opsi melalui FFmpeg
 Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban Android Lengkap dan pemblokiran dasar. Cakupan aliran terbatas
-Alat,Pengecekan nama pengguna,must,yes,partial,Direktori manual 22 situs. Belum ada pemeriksaan serentak
+Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
 Aplikasi,Android,must,yes,partial,Kedua varian lulus empat putaran API 31. ANR pada API 36 saat input. Versi lama sempat mengalami layar hitam. ARM belum diuji

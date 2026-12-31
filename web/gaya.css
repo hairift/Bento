@@ -645,7 +645,14 @@ pre {
 
 #profil {
   display: grid;
-  gap: 16px;
+  max-width: none;
+  padding: 0;
+  box-shadow: none;
+  gap: 4px;
+}
+#petunjuk {
+  margin-block: 12px;
+  font-size: 14px;
 }
 #daftarProfil {
   display: grid;
@@ -653,8 +660,11 @@ pre {
   gap: 8px;
 }
 #daftarProfil a {
-  padding: 10px;
-  border: 1px solid currentColor;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 12px 6px;
+  border: 1px solid var(--garis);
   border-radius: 12px;
   text-align: center;
 }
@@ -714,4 +724,15 @@ html:not([lang="id"]) .kotak {
   white-space: pre-wrap;
   font: 500 13px/1.8 Jakarta, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+#cekNama {
+  grid-column: 1 / -1;
+}
+#daftarProfil small {
+  display: block;
+  width: 100%;
+  font-size: 0.8rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }

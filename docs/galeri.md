@@ -26,6 +26,7 @@ Cuplikan Android 0.4.0 berukuran 300 x 650 piksel setelah diperkecil dari layar 
 | Galeri | [Web](web/galeri.png) | [Android](android/galeri.png) |
 | Pemutar media | [Web](web/pemutar.png) | [Android](android/pemutar.png) |
 | Profil TikTok | [Web](web/profil.png) | - |
+| Pemeriksaan 22 situs 0.5.1 | [Web seluler](web/pemeriksaan-nama.png) | - |
 | Direktori nama | [Web](web/nama.png) | - |
 | Daftar alat | [Web](web/alat.png) | [Android](android/alat.png) |
 | Riwayat | [Web](web/riwayat.png) | [Android](android/riwayat.png) |

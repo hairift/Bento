@@ -436,6 +436,19 @@ public class Utama extends Activity {
         try(BufferedReader data=new BufferedReader(new InputStreamReader(getAssets().open("vendor/layanan.json"),"UTF-8"))){
             url=new JSONObject(data.readLine()).getString(nama);
         }
+        return periksaAlamat(url);
+    }
+    private String cekNama(JSONObject data)throws Exception{
+        String nama=data.getString("nama").trim().replaceFirst("^@", "");
+        if(!nama.matches("[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}"))
+            throw new IOException("Nama pengguna tidak valid.");
+        String tujuan;
+        try(BufferedReader input=new BufferedReader(new InputStreamReader(getAssets().open("vendor/profil.json"),"UTF-8"))){
+            tujuan=new JSONObject(input.readLine()).getString(data.getString("situs"));
+        }
+        return periksaAlamat("https://"+tujuan+nama);
+    }
+    private String periksaAlamat(String url)throws Exception{
         long awal=SystemClock.elapsedRealtime();
         java.net.HttpURLConnection k=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
         try{
@@ -455,6 +468,7 @@ public class Utama extends Activity {
             try{
                 JSONObject data=new JSONObject(masukan);
                 if(jalur.equals("diagnostik"))isi=diagnostik(data.getString("nama"));
+                else if(jalur.equals("cek-nama"))isi=cekNama(data);
                 else if(jalur.equals("hilang"))isi=Koleksi.hilang(this);
                 else if(jalur.equals("album"))Koleksi.gabung(this,data.getString("id"));
                 else if(jalur.equals("baca"))isi=bacaPublik(data);

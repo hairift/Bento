@@ -91,3 +91,7 @@ Gunakan emulator kosong khusus pengujian bernama `BentoVerifikasi31` atau `Bento
 4. Pastikan status Dijeda. Lanjutkan dari Unduhan. Bandingkan posisi awal rentang HTTP dengan permintaan pertama untuk memastikan byte yang tersimpan digunakan lagi. Matikan layar selama transfer.
 5. Setelah selesai jalankan `python uji/transfer_android.py periksa 1` untuk memeriksa SHA-256 hasil. Kecocokan berkas saja tidak membuktikan kelanjutan rentang.
 6. Jalankan `python uji/transfer_android.py tutup` dan hentikan server uji.
+
+### Pemeriksaan nama pengguna
+
+Jalankan server lokal dengan `PORT=4174`. Perintah `python uji/nama.py` memakai respons simulasi. Opsi `--jaringan` mengirim nama contoh bento ke 22 situs dan memperbarui gambar di galeri. Uji ini memerlukan Chromium dari Playwright.

@@ -1,5 +1,5 @@
 import { ukur } from "./web/diagnostik.mjs";
-import { rincianProfil } from "./web/profil.mjs";
+import { cekProfil, rincianProfil } from "./web/profil.mjs";
 import { gabung } from "./album.mjs";
 import { createServer } from "node:http";
 import {
@@ -81,7 +81,9 @@ createServer(async (req, res) => {
       }
       let data = JSON.parse(isi);
       let hasil =
-        p === "/diagnostik"
+        p === "/cek-nama"
+          ? await cekProfil(data.nama, data.situs)
+          : p === "/diagnostik"
           ? await ukur(data.nama)
           : p === "/profil"
             ? await rincianProfil(data.nama, async (url) => {

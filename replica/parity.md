@@ -1,4 +1,4 @@
-# Perbandingan Bento 0.5.0 dan Mori 4.10.0
+# Perbandingan Bento 0.5.1 dan Mori 4.10.0
 
 Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff naik dari 70,5 menjadi **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
@@ -7,9 +7,34 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian d
 | Platform | 50,0 | [Sembilan contoh audio atau video, empat unduhan gambar dari posting, satu JPG belum pasti, dua katalog dan dua terhambat](../docs/layanan.md). Satu contoh tidak mewakili semua jenis konten pada satu platform. |
 | Aplikasi | 68,8 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
 | Koleksi | 83,3 | PDF dari dua karusel teruji di web. Biometrik Android belum diuji. |
-| Alat | 81,8 | Pemeriksaan nama manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
+| Alat | 81,8 | Pemeriksaan halaman profil serentak dengan konfirmasi manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
 | Unduhan | 88,2 | Antrean album dan pemulihan CLI diuji. Ringan berhasil melanjutkan transfer setelah proses dihentikan dan menyelesaikannya saat layar mati. Kartu SD fisik dan tombol batal di notifikasi belum diuji. |
 | CLI | 100,0 | Pembaruan lokal teruji dengan respons GitHub simulasi. Rilis publik belum tersedia. |
+
+## Perbandingan dua arah
+
+Acuan fitur Mori adalah [dokumentasi 4.10.0](https://github.com/coflyn/Mori). Kolom Mori mencerminkan deskripsi proyek. Hasil uji di sini hanya berlaku untuk Bento.
+
+| Kemampuan | Mori | Bento |
+| --- | --- | --- |
+| Android dan CLI | Keduanya tersedia | Dua APK debug dan CLI. Belum ada rilis produksi |
+| Aplikasi iOS asli | IPA tersedia | Belum ada |
+| Web lokal mandiri | Tidak tercantum sebagai pilihan instalasi | Server di komputer sendiri, dibuka melalui peramban |
+| Varian Android terpisah untuk berkas langsung | Tidak tercantum | Ringan dapat dipasang berdampingan dengan Lengkap |
+| Unduhan platform | 18 platform dengan beberapa jenis media | 13 layanan memiliki contoh media yang berhasil diverifikasi di web atau CLI. Lihat [bukti per layanan](../docs/layanan.md) |
+| Spotify dan Apple Music | Audio, daftar putar dan album | Metadata katalog |
+| Jeda, lanjutkan dan pemulihan | Tersedia | Teruji untuk berkas langsung. Dukungan tergantung mesin pada sumber lain |
+| Filter galeri, PDF, pemutar, favorit | Tersedia | Ada. Cakupan format dan perangkat berbeda |
+| Pemeriksaan nama pengguna | Ketersediaan di lebih dari 20 situs | Status halaman di 22 situs. Nama tetap perlu dikonfirmasi di tiap situs |
+| Tema dan bahasa | Delapan palet dan sebelas bahasa | Delapan palet, sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh |
+| Identitas visual | Identitas Mori | Maskot kotak bekal, ilustrasi dan transisi tinta pada peramban yang mendukungnya |
+| Lisensi | GPL-3.0 | MIT untuk karya asli Bento. [Dependensi](../docs/komponen.md) memiliki ketentuan sendiri |
+
+## Uji 0.5.1
+
+- Sebanyak 54 tes Node lulus. Uji Chromium pada lebar 390 piksel memastikan pembuatan tautan tidak memicu permintaan profil. Setelah tombol pemeriksaan ditekan, aplikasi memakai empat pekerja untuk memeriksa 22 situs.
+- Dua uji jaringan dengan nama contoh yang sama masing-masing mengembalikan 12 halaman dengan status 200, dua halaman tidak ditemukan, tiga pengalihan, dua pembatasan akses dan tiga hasil yang belum diketahui. Beberapa situs menampilkan halaman umum dengan status 200 saat nama tidak terdaftar. Halaman yang tidak ditemukan juga belum tentu bisa didaftarkan.
+- Lihat [tampilan pemeriksaan](../docs/web/pemeriksaan-nama.png). Pengguna dapat membuka tautan secara manual tanpa menjalankan pemeriksaan serentak.
 
 ## Android 0.5.0
 

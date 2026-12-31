@@ -588,7 +588,7 @@ function pindah(n, terbuka = false) {
             '<option value="' + kode + '">' + nama + "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.5.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.5.1 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(

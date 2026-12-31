@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## 0.5.1 - Pratinjau
+
+- Menambahkan pemeriksaan opsional halaman profil di 22 situs pada web dan Android. Empat permintaan berjalan bersamaan. Status halaman tidak menjamin nama bisa didaftarkan.
+
 ## 0.5.0 - Pratinjau lokal
 
 - Menangani variasi MIME WAV agar berkas audio langsung tidak diberi akhiran .bin pada Android 12.
