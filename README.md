@@ -4,7 +4,7 @@
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
 <p align="center"><img alt="Versi 0.2.0 pratinjau" src="https://img.shields.io/badge/versi-0.2.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
-**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Pada emulator API 36, Beranda tampil tetapi dua percobaan berpindah ke Alat dan Bagikan memicu penghentian aplikasi. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
 
 ![Beranda web](docs/web/beranda.png)
 

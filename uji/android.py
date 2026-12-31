@@ -30,12 +30,19 @@ print('Android siap',flush=True)
 print(adb('install','-r','-g','android/build/outputs/apk/lengkap/debug/Bento-lengkap-debug.apk',timeout=420).decode(),flush=True)
 adb('reverse','tcp:8345','tcp:8345')
 adb('shell','am','force-stop','id.hairift.bento')
-awal=adb('shell','date','+%s').strip().decode()+'.000'
 print(adb('shell','am','start','-W','-n','id.hairift.bento/.Utama').decode(),flush=True)
+def proses():
+    return adb('shell','pidof','id.hairift.bento').strip().decode()
+pid = proses()
+def pastikan_aktif():
+    if not pid or proses() != pid:
+        raise RuntimeError('Android menghentikan atau memulai ulang proses Bento')
+    galat = adb('logcat','-b','events','-d','-s','am_anr:I').decode(errors='replace')
+    if ',' + pid + ',id.hairift.bento,' in galat:
+        raise RuntimeError('Android mendeteksi Bento tidak merespons')
 for n in range(1,31):
-    log=adb('logcat','-T',awal,'-d','-s','Bento:I').decode(errors='replace')
-    if n>=3 and adb('shell','pidof id.hairift.bento || echo mati').strip()==b'mati':
-        raise RuntimeError('Proses Bento telah berhenti')
+    log=adb('logcat','--pid='+pid,'-d','-s','Bento:I').decode(errors='replace')
+    pastikan_aktif()
     if 'Beranda siap' in log:
         print(log,flush=True)
         break
@@ -49,6 +56,11 @@ if 'Beranda siap' not in log:
 adb('shell','input','tap','760','2180')
 time.sleep(2)
 foto('alat')
+pastikan_aktif()
 adb('shell','am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT','http://127.0.0.1:8345/uji.mp4','-n','id.hairift.bento/.Bagikan')
 time.sleep(2)
 foto('bagikan')
+pastikan_aktif()
+fokus = adb('shell','dumpsys','window').decode(errors='replace')
+if not any('mCurrentFocus=' in baris and 'bento.Bagikan' in baris for baris in fokus.splitlines()):
+    raise RuntimeError('Lembar Bagikan tidak mendapat fokus')

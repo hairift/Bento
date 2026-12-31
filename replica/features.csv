@@ -51,7 +51,7 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Direktori manual 22 situs. Belum ada pemeriksaan serentak
 Alat,Pencarian adegan anime,must,yes,partial,API trace.moe belum diuji daring
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik tergantung sumber dan avatar belum tersedia
-Aplikasi,Android,must,yes,partial,APK debug API 36. Pembukaan awal lambat meski tanpa ANR pada uji terbaru
+Aplikasi,Android,must,yes,partial,Beranda tampil. Dua ANR saat interaksi pada 1080 x 2340. Uji 720 x 1560 berhasil
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,partial,Delapan aksen. Sebagian warna ilustrasi tetap
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan

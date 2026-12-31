@@ -20,3 +20,9 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 22 tersedia, 43 sebagian d
 - Uji Android dilakukan pada rangkaian build debug 0.2.0. Verifikasi tanda tangan v2 lulus untuk kedua APK. Pengujian perangkat fisik ARM, peningkatan versi dengan kunci distribusi, perizinan komponen biner dan pengujian iOS belum selesai.
 
 Lihat [galeri](../docs/galeri.md) dan [cara mengulang pengujian](../CONTRIBUTING.md). Untuk menghitung ulang skor gunakan `python parity.py replica/features.csv --markdown` dari skill replica-diff. Paket ini belum memenuhi persyaratan rilis penuh.
+
+## Pengujian ulang APK terakhir
+
+Pada API 36 dengan resolusi 1080 x 2340, Bento mencapai Beranda tanpa layar hitam. Saat membuka Alat dan Bagikan, dua proses dihentikan karena peristiwa perubahan fokus dan sentuhan tidak ditangani dalam lima detik. Salah satu kejadian berlangsung saat instalasi paket di komputer berjalan, dan satu lagi terjadi setelah pengujian paket. Emulator juga mencatat gangguan pada aplikasi lain. Belum ada bukti yang memastikan penyebabnya.
+
+Pada 720 x 1560, perpindahan Alat ke Bagikan mempertahankan proses yang sama. Berkas MP4 yang diunduh ulang menghasilkan SHA-256 yang sama. Hasil ini belum menutup masalah pada resolusi awal. Skrip Android kemudian diperketat untuk memeriksa identitas proses, catatan ANR dan fokus dialog. Pemeriksaan tambahan ini belum diulang di emulator.
