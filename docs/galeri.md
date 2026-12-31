@@ -1,0 +1,43 @@
+# Galeri tampilan Bento
+
+Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Tangkapan Android diambil sebelum penambahan kontrol mutu, kunci dan pilihan jamak. Tampilan aplikasi saat ini bisa sedikit berbeda.
+
+| Tampilan | Web lokal | APK Android |
+| --- | --- | --- |
+| Beranda | [Web](web/beranda.png) | [Android](android/beranda.png) |
+| Analisis tautan | [Web](web/analisis.png) | [Android](android/analisis.png) |
+| Antrean unduhan | [Web](web/unduhan.png) | [Android](android/unduhan.png) |
+| Unduhan selesai di Android | — | [Android](android/selesai.png) |
+| Galeri | [Web](web/galeri.png) | [Android](android/galeri.png) |
+| Pemutar media | [Web](web/pemutar.png) | — |
+| Daftar alat | [Web](web/alat.png) | [Android](android/alat.png) |
+| Riwayat | [Web](web/riwayat.png) | [Android](android/riwayat.png) |
+| Pengaturan | [Web](web/pengaturan.png) | [Android](android/pengaturan.png) |
+| Kunci tampilan | [Web](web/kunci.png) | — |
+| Tema malam | [Web](web/malam.png) | [Android](android/malam.png) |
+| Transisi tinta | [Web](web/transisi.png) | — |
+| Beranda kosong | [Web](web/awal.png) | — |
+| Kompres video | [Web](web/kompres.png) | [Android](android/kompres.png) |
+| Ekstrak audio | [Web](web/audio.png) | [Android](android/audio.png) |
+| Konversi gambar | [Web](web/gambar.png) | [Android](android/gambar.png) |
+| Gambar ke PDF | [Web](web/gabung.png) | [Android](android/gabung.png) |
+| Ubah FPS | [Web](web/fps.png) | [Android](android/fps.png) |
+| PDF ke gambar | [Web](web/halaman.png) | [Android](android/halaman.png) |
+| Kompres PDF | [Web](web/dokumen.png) | [Android](android/dokumen.png) |
+| Cari adegan anime | [Web](web/anime.png) | [Android](android/anime.png) |
+
+## Antarmuka web ponsel
+
+Viewport peramban berukuran 390 × 844. Berkas di bawah merupakan rekaman web responsif dari iterasi awal.
+
+[Beranda](ponsel/beranda.png) · [Galeri](ponsel/galeri.png) · [Antrean unduhan](ponsel/unduhan.png) · [Daftar alat](ponsel/alat.png) · [Riwayat](ponsel/riwayat.png) · [Pengaturan](ponsel/pengaturan.png) · [Tema malam](ponsel/malam.png)
+
+## Peralihan tema
+
+![Percikan tinta dari kanan atas](web/transisi.png)
+
+## Contoh alat
+
+![Konversi gambar di web](web/gambar.png)
+
+<p><img alt="Kompres video Android" src="android/kompres.png" width="30%"> <img alt="Ekstrak audio Android" src="android/audio.png" width="30%"> <img alt="Gambar menjadi PDF" src="android/gabung.png" width="30%"></p>

@@ -1,0 +1,67 @@
+area,feature,priority,original,clone,notes
+Platform,TikTok,must,yes,partial,Ekstraktor TikTok ditemukan. Foto dan hasil tanpa tanda air belum diuji
+Platform,Instagram,must,yes,partial,Ekstraktor tersedia. Profil pengguna ditandai bermasalah
+Platform,YouTube,must,yes,partial,Metadata Big Buck Bunny 144p sampai 2160p terbaca. Unduhan penuh dan daftar putar belum diuji
+Platform,Twitter atau X,must,yes,partial,Ekstraktor Twitter tersedia. Foto belum diuji
+Platform,Spotify,must,yes,no,Tidak ada pengunduh lagu dan album
+Platform,Apple Music,must,yes,no,Tidak ada pengunduh lagu dan album
+Platform,SoundCloud,must,yes,partial,Ekstraktor tersedia. Belum diuji daring
+Platform,Pinterest,must,yes,partial,Ekstraktor koleksi tersedia. Gambar belum diuji
+Platform,Facebook,must,yes,partial,Ekstraktor tersedia. Belum diuji daring
+Platform,Threads,must,yes,no,Belum ada integrasi khusus
+Platform,Bandcamp,must,yes,partial,Ekstraktor tersedia. Album belum diuji
+Platform,Pixiv,must,yes,no,Belum ada galeri dan konversi Ugoira
+Platform,Bilibili,must,yes,partial,Ekstraktor tersedia. Belum diuji daring
+Platform,Douyin,must,yes,partial,Ekstraktor tersedia. Belum diuji daring
+Platform,RedNote,must,yes,partial,Ekstraktor XiaoHongShu tersedia. Belum diuji daring
+Platform,Weibo,must,yes,partial,Ekstraktor tersedia. Belum diuji daring
+Platform,Reddit,must,yes,partial,Ekstraktor tersedia. Foto belum diuji
+Platform,TeraBox,must,yes,no,Belum ada integrasi khusus
+Unduhan,Tautan dan kode penyimpanan awan,must,yes,partial,Teks asli tetap di masukan tetapi kode belum dipisahkan
+Unduhan,Papan klip otomatis dan manual,must,yes,partial,Tempel manual tersedia
+Unduhan,Analisis dan ganti judul,must,yes,yes,Uji web dan analisis Android
+Unduhan,Pilihan kualitas dan estimasi ukuran,must,yes,partial,Per aliran bila tersedia. Gabungan audio belum dihitung
+Unduhan,Pola nama dengan enam variabel dan nomor,must,yes,yes,Penghitung di SQLite dan penyimpanan lokal Android
+Unduhan,Kemajuan byte kecepatan dan deteksi macet,must,yes,partial,Persentase dan keluaran proses. Belum ada indikator macet
+Unduhan,Indeks MediaStore,must,yes,yes,Penulisan melalui MediaStore Downloads
+Unduhan,Folder kustom dan kartu SD,must,yes,partial,Direktori induk web lewat BENTO_DIR. Belum ada pemilih SD
+Unduhan,Playlist dan album penuh,must,yes,partial,Mengikuti ekstraktor. Dua sumber musik belum ditangani
+Unduhan,Pekerja paralel sampai 20,must,yes,partial,Antartautan. Album bergantung pada mesin
+Unduhan,Tiga koneksi untuk berkas besar,must,yes,partial,Tiga fragmen untuk aliran tersegmentasi. Bukan pemisahan byte otomatis
+Unduhan,Jeda lanjut batal dan pemulihan,must,yes,partial,Status tersimpan. Pemulihan album belum diuji
+Unduhan,Gelembung kemajuan,must,yes,partial,Tombol mengambang dengan rerata kemajuan tanpa cincin
+Unduhan,Bagikan Android,must,yes,partial,Tautan masuk beranda. Belum ada lembar simpan cepat
+Unduhan,Notifikasi dan batal,must,yes,partial,Layanan tersedia. Belum diuji saat layar mati
+Unduhan,Banyak URL dan ulangi yang gagal,must,yes,yes,Analisis per URL dan tombol coba lagi
+Unduhan,Latar belakang dan wake lock,must,yes,partial,Android menggunakan layanan depan dan batas satu jam
+Koleksi,Galeri dan filter,must,yes,yes,Video musik foto dan PDF dari riwayat
+Koleksi,Pemutar dan ketuk ganda,must,yes,partial,Pemutar web. Android membuka aplikasi lain
+Koleksi,Ekspor karusel langsung ke PDF,must,yes,partial,Gabung foto dari galeri web. Bergantung pada hasil penyedia
+Koleksi,PIN dan biometrik per bagian,must,yes,partial,PIN web diuji. Biometrik Android belum diuji
+Koleksi,Riwayat favorit dan statistik,must,yes,yes,Favorit dan jumlah status
+Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Penanda dan pilihan jamak. Pembersihan hanya web
+Alat,Kompres video,must,yes,partial,Resolusi dan tanpa audio. Belum ada pengaturan bitrate atau akselerasi khusus
+Alat,Ekstrak audio,must,yes,yes,MP3 diuji di web dan opsi WAV tersedia
+Alat,Konversi dan skala gambar,must,yes,yes,Format lebar dan mutu tersedia
+Alat,Kompres PDF dengan teks,must,yes,partial,Tiga preset tetapi teks diratakan
+Alat,Gabung gambar ke PDF,must,yes,yes,Ukuran asli atau A4
+Alat,PDF ke gambar,must,yes,yes,PNG atau JPEG
+Alat,Konversi FPS,must,yes,yes,Empat opsi melalui FFmpeg
+Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,no,Belum tersedia
+Alat,Pengecekan nama pengguna,must,yes,no,Belum tersedia
+Alat,Pencarian adegan anime,must,yes,partial,API trace.moe belum diuji daring
+Alat,Profil TikTok,must,yes,no,Belum tersedia
+Aplikasi,Android,must,yes,partial,APK debug terpasang. Pernah terjadi ANR
+Aplikasi,iOS,must,yes,no,Belum ada paket iOS
+Aplikasi,Tema terang gelap dan delapan palet,must,yes,partial,Delapan aksen. Sebagian warna ilustrasi tetap
+Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
+Aplikasi,Diagnostik seluruh layanan,must,yes,no,Belum tersedia
+Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Bahasa Indonesia saja
+Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,Tautan rilis saja
+Aplikasi,Tanpa akun iklan dan pelacakan aplikasi,must,yes,yes,Layanan lokal tanpa akun
+CLI,Unduh URL dan MP3,must,yes,yes,Unduhan URL diuji. MP3 memakai FFmpeg
+CLI,Album ke PDF dengan -p,must,yes,partial,CLI berhasil menggabungkan dua tautan PNG. Karusel eksternal belum diuji
+CLI,Interaktif dan navigasi panah,must,yes,partial,Menu perintah teks
+CLI,History play delete config stats clear,must,yes,partial,Config hanya menampilkan folder
+CLI,Cek dan pasang pembaruan,must,yes,no,Belum ada paket npm
+CLI,Paralel foto dan kemajuan,must,yes,partial,Paralel per tautan

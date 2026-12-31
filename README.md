@@ -1,0 +1,92 @@
+<p align="center"><img src="web/bento.svg" alt="Bento" width="138"></p>
+
+<h1 align="center">Bento</h1>
+<p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
+<p align="center"><img alt="Versi 0.1.0 pratinjau" src="https://img.shields.io/badge/versi-0.1.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
+
+**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Baca [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+
+![Beranda web](docs/web/beranda.png)
+
+<p align="center"><img alt="Beranda Android" width="28%" src="docs/android/beranda.png"> <img alt="Alat Android" width="28%" src="docs/android/alat.png"> <img alt="Mode gelap" width="28%" src="docs/android/malam.png"></p>
+
+[Galeri](docs/galeri.md) · [Panduan pengembang](CONTRIBUTING.md) · [Privasi](PRIVACY.md) · [Perubahan](CHANGELOG.md) · [Rancangan](docs/rancangan.md)
+
+## Mulai dari web
+
+Pasang Node.js 22.13 atau yang lebih baru, [yt-dlp](https://github.com/yt-dlp/yt-dlp) dan [FFmpeg](https://ffmpeg.org/). Pastikan perintah `yt-dlp --version`, `ffmpeg -version` dan `ffprobe -version` bisa berjalan di terminal. Dari folder proyek, jalankan
+
+```sh
+npm ci
+npm start
+```
+
+Buka [Bento lokal](http://127.0.0.1:4173). Biarkan terminal terbuka selama mengunduh. Tekan Ctrl+C setelah selesai. Jika port sudah dipakai, tetapkan variabel lingkungan `PORT` ke port kosong.
+
+1. Tempel satu tautan atau beberapa tautan, masing-masing pada baris baru dengan Shift+Enter. Klik **Analisis**.
+2. Periksa judul dan pilih kualitas yang disediakan sumber. Pilih MP3 untuk mengambil audio. Klik **Unduh** di tiap hasil yang diinginkan.
+3. Buka **Unduhan** untuk melihat kemajuan, menjeda atau melanjutkan. Pada **Galeri**, pilih ikon folder untuk meninjau berkas dan menyimpan salinannya.
+
+Berkas dan basis data SQLite tersimpan di `~/Downloads/Bento`. Atur `BENTO_DIR` sebelum menjalankan CLI dan server untuk mengganti direktori induk. Setiap unduhan memiliki subfolder sendiri. Menghapus entri riwayat tetap menyisakan berkas. Gunakan proses yang memulai unduhan untuk menjeda atau membatalkannya.
+
+## Android
+
+Varian **Lengkap** menggunakan yt-dlp dan FFmpeg di perangkat. Varian **Ringan** menerima URL berkas langsung, misalnya MP4, JPG, atau PDF. Versi Ringan tidak menyertakan alat video dan audio. Keduanya memerlukan Android 10 atau lebih baru dan WebView terkini. Lihat [cara membuat APK](CONTRIBUTING.md).
+
+Bagikan teks dari aplikasi lain ke Bento atau tempel URL di Beranda. Berikan izin notifikasi bila ingin melihat kemajuan dari luar aplikasi. Hasil ditulis ke Unduhan/Bento melalui MediaStore. Gunakan pemutar yang terpasang di perangkat untuk membukanya. Untuk alat video Android, batas masukan saat ini 24 MB. Gunakan web lokal untuk video yang lebih besar.
+
+## Terminal
+
+```sh
+node cli.mjs
+node cli.mjs "URL_MEDIA"
+node cli.mjs "URL_MEDIA" -a
+node cli.mjs "URL_FOTO_1" "URL_FOTO_2" -p
+node cli.mjs "URL_MEDIA" --tinggi 720
+node cli.mjs "URL_PERTAMA" "URL_KEDUA"
+```
+
+Opsi `-p` menyusun foto JPG, PNG atau WebP yang selesai diunduh menjadi satu PDF di subfolder pertama. Ganti setiap URL dengan tautan yang boleh diunduh. Jalankan `npm link` bila ingin memakai perintah `bento` dari direktori lain. Tidak perlu menerbitkan paket ke npm.
+
+| Perintah interaktif | Fungsi |
+| --- | --- |
+| /history | Nomor, status dan judul |
+| /play 2 | Buka berkas pertama entri kedua |
+| /delete 2 | Lepas entri kedua dari riwayat |
+| /stats | Jumlah entri dan hasil selesai |
+| /config | Tampilkan lokasi penyimpanan |
+| /clear | Bersihkan terminal |
+| /keluar | Tutup sesi |
+
+## Alat
+
+| Alat | Pilihan |
+| --- | --- |
+| Kompres video | Tinggi 480, 720, 1080 piksel dan opsi tanpa suara |
+| Ekstrak audio | WAV atau MP3 |
+| Konversi gambar | PNG, WebP, JPEG, batas lebar dan mutu JPEG/WebP |
+| Gambar ke PDF | Ukuran asli atau A4 |
+| Ubah FPS | 15, 24, 30 atau 60 bingkai per detik |
+| PDF ke gambar | Setiap halaman menjadi PNG atau JPEG |
+| Kompres PDF | Tiga tingkat kompresi gambar. Teks akan diratakan dan ukuran bisa bertambah |
+| Cari adegan anime | Gambar dikirim ke trace.moe saat menekan Proses |
+
+Simpan hasil dengan mengeklik nama berkas setelah proses selesai. Pada web, konversi video dan audio memakai FFmpeg lokal. Alat gambar dan PDF berjalan di peramban.
+
+## Riwayat dan privasi
+
+Aktifkan **Kunci tampilan** di Pengaturan untuk melindungi Galeri, Riwayat atau keduanya dengan PIN 6–12 angka. Biometrik bersifat opsional pada Android. Kunci ini hanya berlaku di antarmuka Bento dan tidak mengenkripsi berkas. Pengaturan juga menyediakan navigasi kaca. Di Riwayat, tandai beberapa entri untuk dihapus atau gunakan pembersihan berkas hilang di web.
+
+## Pengaturan dan pemecahan masalah
+
+Gunakan pola seperti `{platform}-{date}-{num}-{title}`. Variabel lain adalah `{time}` dan `{quality}`. Nomor naik per nama host. Pilih satu hingga dua puluh pekerjaan bersamaan. Mulai dengan tiga agar perangkat tetap responsif.
+
+- Jika analisis gagal, pastikan URL publik masih aktif dan perangkat terhubung. Beberapa situs membatasi akses, memerlukan login atau mengubah struktur halaman.
+- Jika MP3 gagal, periksa FFmpeg dan FFprobe. Pada Android gunakan varian Lengkap.
+- Jika paket ditolak, periksa versi Android, ruang penyimpanan, kecocokan ABI dan sertifikat versi sebelumnya. Jangan menghapus data aplikasi untuk mencoba pembaruan tanpa cadangan.
+- Jika tema berganti seketika, cek pengaturan pengurangan gerakan dan dukungan View Transitions pada WebView atau peramban.
+
+## Lisensi
+
+Kode dan ilustrasi asli Bento menggunakan [MIT](LICENSE). Dependensi memiliki syarat distribusi sendiri. [Catatan komponen](docs/komponen.md) merinci pemeriksaan sebelum publikasi. Gunakan media milik sendiri atau yang diizinkan pemiliknya.
+
