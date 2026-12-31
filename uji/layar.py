@@ -47,7 +47,7 @@ with sync_playwright() as mesin:
         tab.click(f'#halaman [data-alat="{i}"]')
         foto(nama)
         if i!=7:
-            sumber='.100x/uji.mp4' if i in (0,1,4) else 'web/vendor/192.png' if i in (2,3) else '.100x/gabung.pdf'
+            sumber='.100x/contoh/uji.mp4' if i in (0,1,4) else 'web/vendor/192.png' if i in (2,3) else '.100x/gabung.pdf'
             tab.set_input_files('#alat input[type=file]',sumber)
             tab.click('#alat .utama')
             tab.wait_for_selector('#keluar a')
@@ -57,6 +57,14 @@ with sync_playwright() as mesin:
             hasil.value.save_as(tujuan)
             assert tujuan.stat().st_size>0
             print(nama,tujuan.stat().st_size,flush=True)
+        tab.click('#tutup')
+    for i,nama in [(8,'profil'),(9,'nama')]:
+        tab.click(f'[data-alat="{i}"]')
+        tab.fill('#profil input','tiktok')
+        tab.click('#profil button')
+        tab.wait_for_selector('#daftarProfil a',timeout=60000)
+        assert tab.locator('#daftarProfil a').count()==(1 if i==8 else 22)
+        foto(nama)
         tab.click('#tutup')
     tab.click('#setel')
     tab.click('#kunci')
@@ -75,4 +83,3 @@ with sync_playwright() as mesin:
     print('Kunci tampilan OK',flush=True)
     assert not galat,galat
     peramban.close()
-

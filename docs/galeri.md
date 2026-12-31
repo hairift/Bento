@@ -1,15 +1,21 @@
 # Galeri tampilan Bento
 
-Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda dan halaman Alat Android diambil dari APK terakhir. Tangkapan Android lainnya diambil sebelum penambahan kontrol mutu, kunci dan pilihan jamak. Tampilan aplikasi saat ini bisa sedikit berbeda.
+Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda, Alat, layar pembuka, lembar Bagikan, hasil unduhan, Galeri, Riwayat, Pengaturan, tema malam dan pemutar Android menggunakan APK Lengkap 0.2.0. Tangkapan Android lainnya diambil sebelum penambahan kontrol mutu, kunci dan pilihan jamak. Tampilan aplikasi saat ini bisa sedikit berbeda.
 
 | Tampilan | Web lokal | APK Android |
 | --- | --- | --- |
+| Diagnostik | [Web](web/diagnostik.png) | - |
+| Android Ringan | - | [Android](android/ringan.png) |
+| Layar pembuka | - | [Android](android/pembuka.png) |
+| Simpan dari aplikasi lain | - | [Android](android/bagikan.png) |
 | Beranda | [Web](web/beranda.png) | [Android](android/beranda.png) |
 | Analisis tautan | [Web](web/analisis.png) | [Android](android/analisis.png) |
 | Antrean unduhan | [Web](web/unduhan.png) | [Android](android/unduhan.png) |
 | Unduhan selesai di Android | — | [Android](android/selesai.png) |
 | Galeri | [Web](web/galeri.png) | [Android](android/galeri.png) |
-| Pemutar media | [Web](web/pemutar.png) | — |
+| Pemutar media | [Web](web/pemutar.png) | [Android](android/pemutar.png) |
+| Profil TikTok | [Web](web/profil.png) | - |
+| Direktori nama | [Web](web/nama.png) | - |
 | Daftar alat | [Web](web/alat.png) | [Android](android/alat.png) |
 | Riwayat | [Web](web/riwayat.png) | [Android](android/riwayat.png) |
 | Pengaturan | [Web](web/pengaturan.png) | [Android](android/pengaturan.png) |

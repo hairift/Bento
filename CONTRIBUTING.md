@@ -32,3 +32,18 @@ Jalankan `npm test`. Uji mesin membuka server loopback sementara dan membandingk
 - `replica/` berisi inventaris pekerjaan dan hasil perbandingan.
 
 Jangan masukkan kunci, cookie, tautan privat, berkas media pribadi atau kode sumber proyek acuan ke dalam commit.
+
+
+## Memeriksa pratinjau 0.2.0
+
+Untuk pengujian integrasi, siapkan direktori kosong `.100x/contoh` di akar repositori. Contoh berikut hanya memakai pola dan bunyi sintetis.
+
+```sh
+ffmpeg -f lavfi -i testsrc=size=640x360:rate=24 -f lavfi -i sine=frequency=440 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac .100x/contoh/uji.mp4
+python -m http.server 8345 --bind 127.0.0.1 --directory .100x/contoh
+```
+
+1. Biarkan server contoh berjalan. Di terminal kedua jalankan Bento dengan `PORT=4174` dan `BENTO_DIR` yang kosong. Pasang Playwright, Chromium dan Pillow untuk Python.
+2. Di terminal ketiga jalankan `python uji/layar.py`. Skrip menulis ulang gambar web dalam `docs/web`, menguji tujuh alat lokal, meminta profil publik TikTok dan menguji PIN pada profil peramban sementara.
+3. Jalankan `python uji/pdf.py` untuk memeriksa teks PDF. Gunakan `python uji/diagnostik.py` untuk menghubungi 18 situs. Lihat [hasil layanan](docs/layanan.md) untuk analisis per URL.
+4. Untuk Android, jalankan emulator uji kosong API 36 berukuran 1080 x 2340. Pilih serial lewat `ANDROID_SERIAL`, lalu jalankan `python uji/android.py`. Skrip memasang APK Lengkap debug dan memeriksa pembukaan, halaman Alat serta lembar Bagikan. Tekan Unduh pada emulator. Bandingkan hasil `adb shell sha256sum /sdcard/Download/Bento/uji-001.mp4` dengan hash sumber. Setelah selesai jalankan `adb reverse --remove tcp:8345` dan hentikan kedua server.

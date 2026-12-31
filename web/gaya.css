@@ -623,3 +623,33 @@ textarea {
     min-height: 46px;
   }
 }
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+#mengambang:before {
+  content: "";
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: conic-gradient(#f96a44 var(--kemajuan), #9996 0);
+  mask: radial-gradient(transparent 46%, black 49%);
+}
+
+#profil {
+  display: grid;
+  gap: 16px;
+}
+#daftarProfil {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#daftarProfil a {
+  padding: 10px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  text-align: center;
+}

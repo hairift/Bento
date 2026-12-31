@@ -1,7 +1,7 @@
 id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
-invariant	invariant	Nama tidak memuat pemisah direktori	web/inti.mjs	523425d1c8f4eb8e	node --test uji/inti.test.mjs	sampled	verify/red/invariant.txt	holds	2026-12-31T08:22:32Z	no-commit	523425d1c8f4eb8e
-state	state	Teks kosong tidak memuat tautan	web/inti.mjs	523425d1c8f4eb8e	node --test uji/inti.test.mjs	sampled	verify/red/state.txt	holds	2026-12-31T08:22:34Z	no-commit	523425d1c8f4eb8e
-precondition	precondition	Tautan berkredensial ditolak	web/inti.mjs	523425d1c8f4eb8e	node --test uji/inti.test.mjs	sampled	verify/red/precondition.txt	holds	2026-12-31T08:22:34Z	no-commit	523425d1c8f4eb8e
-postcondition	postcondition	Nama berisi nomor dan kualitas	web/inti.mjs	523425d1c8f4eb8e	node --test uji/inti.test.mjs	sampled	verify/red/postcondition.txt	holds	2026-12-31T08:22:35Z	no-commit	523425d1c8f4eb8e
-liveness	liveness	Unduhan lokal yang merespons selesai dengan isi identik	mesin.mjs	1b204cfac493b08d	node --test uji/mesin.test.mjs	sampled	verify/red/liveness.txt	holds	2026-12-31T08:22:35Z	no-commit	1b204cfac493b08d
-transition	transition	Tautan ganda menjadi satu	web/inti.mjs	523425d1c8f4eb8e	node --test uji/inti.test.mjs	sampled	verify/red/transition.txt	holds	2026-12-31T08:22:44Z	no-commit	523425d1c8f4eb8e
+invariant	invariant	Nama tidak memuat pemisah direktori	web/inti.mjs	557f16383dea9764	node --test uji/inti.test.mjs	sampled	verify/red/invariant.txt	holds	2026-12-31T09:19:36Z	e59fb4e	557f16383dea9764
+state	state	Teks kosong tidak memuat tautan	web/inti.mjs	557f16383dea9764	node --test uji/inti.test.mjs	sampled	verify/red/state.txt	holds	2026-12-31T09:19:40Z	e59fb4e	557f16383dea9764
+precondition	precondition	Tautan berkredensial ditolak	web/inti.mjs	557f16383dea9764	node --test uji/inti.test.mjs	sampled	verify/red/precondition.txt	holds	2026-12-31T09:19:42Z	e59fb4e	557f16383dea9764
+postcondition	postcondition	Nama berisi nomor dan kualitas	web/inti.mjs	557f16383dea9764	node --test uji/inti.test.mjs	sampled	verify/red/postcondition.txt	holds	2026-12-31T09:19:45Z	e59fb4e	557f16383dea9764
+liveness	liveness	Unduhan lokal yang merespons selesai dengan isi identik	mesin.mjs	f921a80f05cfb082	node --test uji/mesin.test.mjs	sampled	verify/red/liveness.txt	holds	2026-12-31T09:19:48Z	e59fb4e	f921a80f05cfb082
+transition	transition	Tautan ganda menjadi satu	web/inti.mjs	557f16383dea9764	node --test uji/inti.test.mjs	sampled	verify/red/transition.txt	holds	2026-12-31T09:19:57Z	e59fb4e	557f16383dea9764

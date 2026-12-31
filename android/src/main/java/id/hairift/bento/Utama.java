@@ -5,7 +5,15 @@ import android.content.*;
 import android.net.Uri;
 import android.os.*;
 import android.webkit.*;
-import android.widget.Toast;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewOutcomeReceiver;
+import androidx.webkit.WebViewStartUpConfig;
+import androidx.webkit.WebViewStartUpResult;
+import androidx.webkit.WebViewStartupException;
+import android.widget.*;
+import android.view.*;
+import android.graphics.Color;
+import android.provider.DocumentsContract;
 
 import java.util.concurrent.*;
 import java.io.*;
@@ -22,21 +30,118 @@ public class Utama extends Activity {
 
     @Override public void onCreate(Bundle awal) {
         super.onCreate(awal);
-        layar = new WebView(this);
-        android.widget.FrameLayout bingkai=new android.widget.FrameLayout(this);
-        bingkai.addView(layar);
+        bingkai = new FrameLayout(this);
+        bingkai.setBackgroundColor(0xfffcfbf8);
         setContentView(bingkai);
         getWindow().getDecorView().setSystemUiVisibility(0x2010);
         bingkai.setOnApplyWindowInsetsListener((v,inset)->{
             v.setPadding(0,inset.getSystemWindowInsetTop(),0,inset.getSystemWindowInsetBottom());
             return inset.consumeSystemWindowInsets();
         });
+        pembuka = new LinearLayout(this);
+        pembuka.setOrientation(LinearLayout.VERTICAL);
+        pembuka.setGravity(Gravity.CENTER);
+        pembuka.setBackgroundColor(0xfffcfbf8);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.bento);
+        int ukuran = (int)(116 * getResources().getDisplayMetrics().density);
+        pembuka.addView(logo,ukuran,ukuran);
+        kabar = new TextView(this);
+        kabar.setTextSize(17);
+        kabar.setTextColor(Color.rgb(40,37,32));
+        kabar.setGravity(Gravity.CENTER);
+        pembuka.addView(kabar);
+        ulang = new Button(this);
+        ulang.setText("Muat ulang");
+        ulang.setOnClickListener(v -> mulai(true));
+        pembuka.addView(ulang);
+        bingkai.addView(pembuka);
+        menunggu();
+    }
+    private boolean dimulai;
+    @Override public void onWindowFocusChanged(boolean fokus){
+        super.onWindowFocusChanged(fokus);
+        if(!fokus || dimulai || bingkai==null)return;
+        dimulai=true;
+        // Jawab peristiwa fokus dahulu supaya pemuatan Chromium tidak menahan masukan.
+        bingkai.post(()->{
+            if(isDestroyed()||isFinishing())return;
+            WebViewCompat.startUpWebView(getApplicationContext(),
+                new WebViewStartUpConfig.Builder(pekerja).build(),
+                new WebViewOutcomeReceiver<WebViewStartUpResult,WebViewStartupException>(){
+                    @Override public void onResult(WebViewStartUpResult hasil){
+                        bingkai.post(()->mulai(false));
+                    }
+                    @Override public void onError(WebViewStartupException galat){
+                        bingkai.post(()->gagal("WebView belum siap. Periksa pembaruan Android System WebView."));
+                    }
+                });
+        });
+    }
+    private FrameLayout bingkai;
+    private LinearLayout pembuka;
+    private TextView kabar;
+    private Button ulang;
+    private boolean siap;
+    private int generasi;
+
+    private void menunggu(){
+        siap=false;
+        pembuka.setVisibility(View.VISIBLE);
+        kabar.setText("Menyiapkan Bento…");
+        ulang.setVisibility(View.GONE);
+    }
+    private void gagal(String alasan){
+        siap=false;
+        kabar.setText(alasan);
+        ulang.setVisibility(View.VISIBLE);
+        pembuka.setVisibility(View.VISIBLE);
+    }
+    private void lepaskan(){
+        if(layar==null)return;
+        WebView lama=layar;
+        layar=null;
+        bingkai.removeView(lama);
+        lama.destroy();
+    }
+    private void mulai(boolean pemulihan){
+        if(isDestroyed()||isFinishing())return;
+        menunggu();
+        lepaskan();
+        int sesi=++generasi;
+        try{
+            buatLayar(sesi,pemulihan);
+        }catch(RuntimeException e){
+            gagal("WebView gagal dimulai. Periksa Android System WebView.");
+            return;
+        }
+        bingkai.postDelayed(()->{
+            if(isDestroyed()||sesi!=generasi||siap||ulang.getVisibility()==View.VISIBLE)return;
+            if(!pemulihan)mulai(true);
+            else gagal("Halaman belum siap. Perbarui WebView atau coba lagi.");
+        },pemulihan?30000:20000);
+    }
+    private void buatLayar(int sesi,boolean pemulihan){
+        layar = new WebView(this);
+        layar.setBackgroundColor(0xfffcfbf8);
+        if(pemulihan)layar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        bingkai.addView(layar,0,new FrameLayout.LayoutParams(-1,-1));
         WebSettings opsi = layar.getSettings();
         opsi.setJavaScriptEnabled(true);
         opsi.setDomStorageEnabled(true);
         opsi.setAllowFileAccess(false);
         opsi.setAllowContentAccess(false);
         layar.setWebViewClient(new WebViewClient(){
+            @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail info){
+                if(v!=layar)return true;
+                lepaskan();
+                if(!pemulihan)mulai(true);
+                else gagal("Tampilan terhenti. Muat ulang untuk melanjutkan.");
+                return true;
+            }
+            @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){
+                if(v==layar && r.isForMainFrame())gagal("Halaman lokal gagal dimuat.");
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
 
                 if(!r.getUrl().toString().startsWith(ASAL))return null;
@@ -70,11 +175,51 @@ public class Utama extends Activity {
             }
         });
         layar.addJavascriptInterface(this,"Android");
-        
-        layar.loadUrl(ASAL+"index.html");
+
+        layar.loadUrl(ASAL+"index.html?sesi="+sesi);
+    }
+    @JavascriptInterface public void tampil(int sesi){
+        runOnUiThread(()->{
+            if(sesi!=generasi||layar==null)return;
+            layar.postVisualStateCallback(sesi,new WebView.VisualStateCallback(){
+                @Override public void onComplete(long id){
+                    if(id!=generasi||layar==null)return;
+                    siap=true;
+                    pembuka.setVisibility(View.GONE);
+                    android.util.Log.i("Bento","Beranda siap");
+                }
+            });
+        });
+    }
+    @Override protected void onDestroy(){
+        ++generasi;
+        lepaskan();
+        pekerja.shutdownNow();
+        super.onDestroy();
+    }
+    @JavascriptInterface public String folder(){
+        return getSharedPreferences("bento",MODE_PRIVATE).getString("folder","");
+    }
+    @JavascriptInterface public void pilihFolder(boolean bawaan){
+        if(bawaan){
+            getSharedPreferences("bento",MODE_PRIVATE).edit().remove("folder").apply();
+            pesan("Tujuan kembali ke Unduhan/Bento");
+        }else runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),9));
     }
     @Override protected void onActivityResult(int kode,int hasil,Intent data){
         super.onActivityResult(kode,hasil,data);
+        if(kode==10&&hasil==RESULT_OK&&data!=null&&siap&&layar!=null){
+            layar.evaluateJavascript("bagikan("+JSONObject.quote(data.getStringExtra("media"))+")",null);
+        }
+        if(kode==9&&hasil==RESULT_OK&&data!=null&&data.getData()!=null){
+            try{
+                Uri uri=data.getData();
+                getContentResolver().takePersistableUriPermission(uri,data.getFlags()&
+                    (Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                getSharedPreferences("bento",MODE_PRIVATE).edit().putString("folder",uri.toString()).apply();
+                pesan("Folder tujuan tersimpan");
+            }catch(SecurityException e){pesan("Izin folder tidak dapat disimpan.");}
+        }
         if(kode==7 && pemilih!=null){
             List<Uri> daftar=new ArrayList<>();
             if(hasil==RESULT_OK && data!=null){
@@ -89,7 +234,7 @@ public class Utama extends Activity {
     @Override protected void onNewIntent(Intent baru){
         super.onNewIntent(baru);
         setIntent(baru);
-        layar.evaluateJavascript("bagikan("+JSONObject.quote(bagikan())+")",null);
+        if(siap && layar!=null && Intent.ACTION_SEND.equals(baru.getAction()))layar.evaluateJavascript("bagikan("+JSONObject.quote(bagikan())+")",null);
     }
     @JavascriptInterface public boolean ringan(){return getPackageName().endsWith(".ringan");}
     @JavascriptInterface public String bagikan(){
@@ -113,6 +258,34 @@ public class Utama extends Activity {
                 });
         });
     }
+    @JavascriptInterface public void salin(String teks){
+        runOnUiThread(()->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Bento",teks)));
+    }
+    private String bacaPublik(JSONObject data)throws Exception{
+        java.net.URL tujuan=new java.net.URL(data.getString("url"));
+        String host=tujuan.getHost().toLowerCase(Locale.ROOT);
+        boolean katalog=host.equals("www.tiktok.com")&&tujuan.getPath().equals("/oembed")||host.equals("open.spotify.com")&&tujuan.getPath().equals("/oembed")||
+            host.equals("itunes.apple.com")&&tujuan.getPath().equals("/lookup");
+        boolean halaman=host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
+        if(!tujuan.getProtocol().equals("https")||tujuan.getUserInfo()!=null||
+            tujuan.getPort()!=-1||(!katalog&&!halaman))throw new IOException("Alamat tidak didukung.");
+        java.net.HttpURLConnection sambungan=(java.net.HttpURLConnection)tujuan.openConnection();
+        sambungan.setConnectTimeout(10000);
+        sambungan.setReadTimeout(15000);
+        sambungan.setInstanceFollowRedirects(false);
+        try{
+            if(sambungan.getResponseCode()!=200)throw new IOException("HTTP "+sambungan.getResponseCode());
+            try(InputStream aliran=sambungan.getInputStream();ByteArrayOutputStream isi=new ByteArrayOutputStream()){
+                byte[] blok=new byte[8192];
+                for(int n;(n=aliran.read(blok))!=-1;){
+                    if(isi.size()+n>4000000)throw new IOException("Respons terlalu besar.");
+                    isi.write(blok,0,n);
+                }
+                String teks=isi.toString("UTF-8");
+                return katalog?new JSONObject(teks).toString():new JSONObject().put("html",teks).toString();
+            }
+        }finally{sambungan.disconnect();}
+    }
     @JavascriptInterface public String tempel(){
         ClipData klip=getSystemService(ClipboardManager.class).getPrimaryClip();
         return klip==null?"":klip.getItemAt(0).coerceToText(this).toString();
@@ -121,12 +294,15 @@ public class Utama extends Activity {
         runOnUiThread(()->Toast.makeText(this,isi,Toast.LENGTH_LONG).show());
     }
     @JavascriptInterface public void kirim(String id,String jalur,String masukan){
+        WebView asal=layar;
         pekerja.execute(()->{
             String isi="null",galat="null";
             try{
                 JSONObject data=new JSONObject(masukan);
-                if(jalur.equals("analisis")){
-                    isi=Mesin.analisis(this,data);                }else if(jalur.equals("daftar"))isi=Unduhan.daftar(this);
+                if(jalur.equals("baca"))isi=bacaPublik(data);
+                else if(jalur.equals("analisis")){
+                    isi=Mesin.analisis(this,data);
+                }else if(jalur.equals("daftar"))isi=Unduhan.daftar(this);
                 else {
                     Unduhan.ubah(this,jalur,data);
                     if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0 && jalur.equals("tambah"))
@@ -134,16 +310,50 @@ public class Utama extends Activity {
                 }
             }catch(Exception e){galat=JSONObject.quote(e.toString());}
             String skrip="jawab("+JSONObject.quote(id)+","+isi+","+galat+")";
-            layar.post(()->layar.evaluateJavascript(skrip,null));
+            runOnUiThread(()->{if(layar!=null&&layar==asal)layar.evaluateJavascript(skrip,null);});
         });
     }
     @JavascriptInterface public void buka(String id,String nama){
         try{
             Uri uri=Unduhan.uri(this,id,nama);
+            String tipe=getContentResolver().getType(uri);
+            if(tipe!=null&&(tipe.startsWith("audio/")||tipe.startsWith("video/"))){
+                runOnUiThread(()->putar(uri));
+                return;
+            }
             Intent lihat=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,getContentResolver().getType(uri))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(lihat);
         }catch(Exception e){pesan("Tidak ada aplikasi yang dapat membuka berkas ini.");}
+    }
+    @JavascriptInterface public void peramban(){
+        runOnUiThread(()->startActivityForResult(new Intent(this,Peramban.class),10));
+    }
+    private void putar(Uri uri){
+        Dialog pemutar=new Dialog(this,android.R.style.Theme_Material_NoActionBar_Fullscreen);
+        VideoView video=new VideoView(this);
+        MediaController kontrol=new MediaController(this);
+        video.setMediaController(kontrol);
+        kontrol.setAnchorView(video);
+        GestureDetector sentuh=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
+            @Override public boolean onDown(android.view.MotionEvent e){return true;}
+            @Override public boolean onDoubleTap(android.view.MotionEvent e){
+                int tujuan=video.getCurrentPosition()+(e.getX()<video.getWidth()/2?-10000:10000);
+                video.seekTo(Math.max(0,Math.min(tujuan,video.getDuration())));
+                return true;
+            }
+            @Override public boolean onSingleTapConfirmed(android.view.MotionEvent e){
+                kontrol.show(4000);return true;
+            }
+        });
+        video.setOnTouchListener((v,e)->sentuh.onTouchEvent(e));
+        FrameLayout panggung=new FrameLayout(this);
+        panggung.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+        pemutar.setContentView(panggung);
+        pemutar.setOnDismissListener(d->video.stopPlayback());
+        pemutar.show();
+        video.setVideoURI(uri);
+        video.setOnPreparedListener(mp->{video.start();kontrol.show(4000);});
     }
     @JavascriptInterface public void simpan(String nama,String data){
         pekerja.execute(()->{
@@ -161,7 +371,7 @@ public class Utama extends Activity {
             aliran.write(android.util.Base64.decode(data,0));
         }
     }
-    @JavascriptInterface public void olah(String data,String jenis,int nilai,boolean hening){
+    @JavascriptInterface public void olah(String data,String jenis,int nilai,boolean hening,int bitrate,String preset){
         pekerja.execute(()->{
             try{
                 Mesin.siap(this);
@@ -172,6 +382,11 @@ public class Utama extends Activity {
                 List<String> opsi=new ArrayList<>(Arrays.asList(getApplicationInfo().nativeLibraryDir+"/libffmpeg.so","-y","-v","error","-i",asal.getPath()));
                 if(tipe.equals("mp4")){
                     opsi.add("-vf");opsi.add((jenis.equals("fps")?"fps=":"scale=-2:")+nilai);
+                    if(jenis.equals("video")){
+                        opsi.add("-preset");opsi.add(preset.matches("veryfast|slow")?preset:"medium");
+                        if(bitrate>=128&&bitrate<=50000){opsi.add("-b:v");opsi.add(bitrate+"k");}
+                        else{opsi.add("-crf");opsi.add("29");}
+                    }
                     if(hening)opsi.add("-an");
                 }else opsi.add("-vn");
                 opsi.add(hasil.getPath());
@@ -189,7 +404,3 @@ public class Utama extends Activity {
         });
     }
 }
-
-
-
-

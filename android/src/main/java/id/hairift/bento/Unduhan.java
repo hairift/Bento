@@ -97,6 +97,21 @@ public class Unduhan extends Service {
         String tipe=MimeTypeMap.getSingleton().getMimeTypeFromExtension(ekstensi);
         if(tipe==null)tipe="application/octet-stream";
         ContentResolver penyedia=c.getContentResolver();
+        String tujuan=basis(c).getString("folder","");
+        if(!tujuan.isEmpty()){
+            Uri pohon=Uri.parse(tujuan);
+            Uri induk=android.provider.DocumentsContract.buildDocumentUriUsingTree(pohon,
+                android.provider.DocumentsContract.getTreeDocumentId(pohon));
+            Uri dokumen=android.provider.DocumentsContract.createDocument(penyedia,induk,tipe,nama);
+            if(dokumen==null)throw new IOException("Folder tidak dapat ditulis. Pilih ulang folder.");
+            try(OutputStream keluar=penyedia.openOutputStream(dokumen,"w")){
+                java.nio.file.Files.copy(asal.toPath(),keluar);
+            }catch(Exception e){
+                android.provider.DocumentsContract.deleteDocument(penyedia,dokumen);
+                throw e;
+            }
+            return dokumen;
+        }
         ContentValues nilai=new ContentValues();
         nilai.put(MediaStore.MediaColumns.DISPLAY_NAME,nama);
         nilai.put(MediaStore.MediaColumns.MIME_TYPE,tipe);
@@ -164,7 +179,7 @@ public class Unduhan extends Service {
             String nama=x.getString("nama").replace('/','_').replace('%','_');
             Mesin.unduh(this,x,dir,nama,(persen,baris)->{
                 synchronized(Unduhan.class){
-                    try{x.put("persen",persen.intValue()).put("pesan",baris);}catch(JSONException ignored){}
+                    try{x.put("persen",persen.intValue()).put("pesan",baris).put("gerak",System.currentTimeMillis());}catch(JSONException ignored){}
                 }
                 getSystemService(NotificationManager.class).notify(1,pemberitahuan(baris,persen.intValue(),id));
                 return "Mengunduh".equals(x.optString("status"));
@@ -194,5 +209,3 @@ public class Unduhan extends Service {
         }
     }
 }
-
-

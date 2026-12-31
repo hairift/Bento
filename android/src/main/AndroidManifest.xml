@@ -8,12 +8,12 @@
  <application android:label="Bento" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:icon="@drawable/bento">
  <activity android:name=".Utama" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
  <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+ </activity>
+ <activity android:name=".Bagikan" android:exported="true" android:theme="@android:style/Theme.Material.Light.Dialog.Alert">
  <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
  </activity>
 
+ <activity android:name=".Peramban" android:exported="false"/>
  <service android:name=".Unduhan" android:exported="false" android:foregroundServiceType="dataSync"/>
  </application>
 </manifest>
-
-
-

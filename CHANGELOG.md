@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 0.2.0 - Pratinjau lokal
+
+- Android menampilkan maskot selama WebView dimuat secara asinkron. Tersedia pemilih folder, pemutar, lembar bagikan serta penelusuran media di varian Lengkap.
+- Unduhan langsung di web dan CLI dapat dilanjutkan per bagian jika sumber mendukung rentang byte dengan penanda versi. Berkas di atas 10 MiB memakai tiga bagian.
+- Menambah [pemeriksaan 18 layanan](docs/layanan.md), katalog musik, pembaca Bandcamp, profil TikTok, direktori nama dan dukungan gallery-dl opsional.
+- Menyimpan konfigurasi CLI, menambah pemeriksaan rilis dan mempertahankan teks saat memadatkan PDF.
+
 ## 0.1.0 · Pratinjau lokal
 
 - Menambahkan aplikasi web lokal, CLI dan dua varian APK Android untuk pengujian.

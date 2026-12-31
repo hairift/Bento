@@ -50,9 +50,17 @@ export function format(k) {
 }
 export function ringkas(data) {
   let opsi = {};
-  for (let f of data.formats || [])
-    if (f.height && f.vcodec !== "none")
-      opsi[f.height] = f.filesize || f.filesize_approx || 0;
+  const format = data.formats || [];
+  const audio = format
+    .filter((x) => x.vcodec === "none" && x.acodec !== "none")
+    .at(-1);
+  for (let f of format) {
+    if (!f.height || f.vcodec === "none") continue;
+    let video = f.filesize || f.filesize_approx || 0;
+    let suara = audio?.filesize || audio?.filesize_approx || 0;
+    opsi[f.height] =
+      f.acodec === "none" ? (video && suara ? video + suara : 0) : video;
+  }
   return {
     judul: data.title || "Media",
     opsi,

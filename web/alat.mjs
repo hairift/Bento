@@ -1,4 +1,6 @@
-import { buka } from "./app.mjs";
+import { padatkan } from "./pdf.mjs";
+import { alamatProfil, bacaProfil } from "./profil.mjs";
+import { buka, api } from "./app.mjs";
 export const alat = [
   ["Kompres video", "video", "720 480 1080"],
   ["Ekstrak audio", "audio-lines", "mp3 wav"],
@@ -8,7 +10,11 @@ export const alat = [
   ["PDF ke gambar", "files", "png jpeg"],
   ["Kompres PDF", "file-down", "Sedang Ringan Kuat"],
   ["Cari adegan anime", "scan-search", ""],
+  ["Profil TikTok", "search", ""],
+  ["Periksa nama pengguna", "globe", ""],
 ];
+if (window.Android && !window.Android.ringan())
+  alat.push(["Telusuri media", "globe", ""]);
 const $ = (s) => document.querySelector(s);
 function kanvas(w, h) {
   let c = document.createElement("canvas");
@@ -35,7 +41,8 @@ function simpan(isi, nama) {
     a.onclick = async (e) => {
       e.preventDefault();
       if (isi.size > 24000000)
-        throw Error("Hasil melebihi batas Android 24 MB.");
+        return ($("#keluar").textContent =
+          "Hasil melebihi batas Android 24 MB.");
       let pembaca = new FileReader();
       pembaca.onload = () => Android.simpan(nama, pembaca.result.split(",")[1]);
       pembaca.readAsDataURL(isi);
@@ -44,6 +51,55 @@ function simpan(isi, nama) {
 }
 export function bukaAlat(i) {
   let [judul, , opsi] = alat[i];
+  if (i === 8 || i === 9) {
+    buka(
+      judul,
+      '<form id="profil"><label>Nama pengguna<input required autocomplete="off" maxlength="65" placeholder="@nama"></label><button class="utama">' +
+        (i === 8 ? "Cari profil" : "Tampilkan tautan") +
+        '</button></form><p id="petunjuk"></p><div id="daftarProfil"></div>',
+    );
+    const form = $("#profil"),
+      pesan = $("#petunjuk"),
+      daftar = $("#daftarProfil");
+    pesan.textContent =
+      i === 8
+        ? "Nama dikirim ke TikTok saat Anda mencari profil."
+        : "Buka tiap situs untuk memeriksa nama. Profil yang tidak ditemukan belum tentu tersedia.";
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const nama = form.querySelector("input").value;
+      daftar.replaceChildren();
+      try {
+        const tautan = alamatProfil(nama);
+        if (i === 8) {
+          pesan.textContent = "Membaca profil publik...";
+          form.querySelector("button").disabled = true;
+          pesan.style.whiteSpace = "pre-line";
+          pesan.textContent = window.Android
+            ? await bacaProfil(nama, (url) => api("baca", { url }))
+            : (await api("profil", { nama })).teks;
+        } else
+          pesan.textContent = "Periksa ketersediaan langsung di situs tujuan.";
+        for (const [situs, url] of tautan.slice(0, i === 8 ? 1 : undefined)) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = situs;
+          daftar.append(a);
+        }
+      } catch (galat) {
+        pesan.textContent = galat.message;
+      } finally {
+        form.querySelector("button").disabled = false;
+      }
+    };
+    return;
+  }
+  if (judul === "Telusuri media") {
+    Android.peramban();
+    return;
+  }
   buka(
     judul,
     '<form id="alat" style="display:block;max-width:none;padding:0;box-shadow:none;margin:0"><input type="file" required accept="' +
@@ -79,11 +135,11 @@ export function bukaAlat(i) {
           "</select></label>"
         : "<p>Gambar akan dikirim ke trace.moe untuk dicocokkan.</p>") +
       (i === 0
-        ? '<label><input type="checkbox"> Tanpa suara</label>'
+        ? '<label>Bitrate (kbps)<input type="number" id="bitrate" min="128" max="50000" placeholder="Otomatis"></label><label>Preset <select id="preset"><option value="medium">Seimbang</option><option value="veryfast">Cepat</option><option value="slow">Hemat ruang</option></select></label><label><input type="checkbox"> Tanpa suara</label>'
         : i === 2
           ? '<label>Lebar maksimal (px)<input type="number" min="1" max="8192" value="1920"></label><label>Mutu JPEG dan WebP<input id="mutu" type="range" min="5" max="100" value="85"></label>'
           : i === 6
-            ? "<p>Halaman diratakan menjadi gambar. Teks tidak bisa dipilih lagi.</p>"
+            ? "<p>Gambar JPEG diperkecil bila memungkinkan. Teks dan tautan tetap tersedia.</p>"
             : "") +
       '<button class="utama">Proses</button></form><div id="keluar"></div>',
   );
@@ -101,6 +157,8 @@ export function bukaAlat(i) {
       if ([0, 1, 4].includes(i)) {
         let jenis = i === 0 ? "video" : i === 4 ? "fps" : nilai,
           hening = !!form.querySelector("[type=checkbox]")?.checked;
+        const bitrate = Number($("#bitrate")?.value || 0),
+          preset = $("#preset")?.value || "medium";
         if (window.Android) {
           if (file.size > 24000000)
             throw Error(
@@ -113,13 +171,16 @@ export function bukaAlat(i) {
               jenis,
               Number(nilai) || 0,
               hening,
+              bitrate,
+              preset,
             );
           pembaca.readAsDataURL(file);
           keluar.textContent = "Hasil akan disimpan ke Unduhan.";
           return;
         }
         let hasil = await fetch(
-          "/olah?" + new URLSearchParams({ jenis, nilai, hening }),
+          "/olah?" +
+            new URLSearchParams({ jenis, nilai, hening, bitrate, preset }),
           { method: "POST", body: file, headers: { "X-Bento": "1" } },
         );
         if (!hasil.ok) throw Error(await hasil.text());
@@ -143,7 +204,18 @@ export function bukaAlat(i) {
             "%"
           : "Tidak ditemukan";
       } else {
-        let pdf = await PDFLib.PDFDocument.create();
+        if (!window.PDFLib) await import("./vendor/pdf.js");
+        if (i === 6) {
+          const hasil = await padatkan(file, nilai);
+          keluar.textContent =
+            hasil.size === file.size
+              ? "Berkas asli sudah lebih kecil. "
+              : Math.round(100 * (1 - hasil.size / file.size)) +
+                "% lebih kecil. ";
+          simpan(hasil, "Bento.pdf");
+          return;
+        }
+        let pdf = await window.PDFLib.PDFDocument.create();
         async function halaman(c, mutu) {
           let foto = await pdf.embedJpg(
             await (await blob(c, "jpeg", mutu)).arrayBuffer(),
@@ -196,20 +268,14 @@ export function bukaAlat(i) {
           }).promise;
           for (let n = 1; n <= sumber.numPages; n++) {
             let lembar = await sumber.getPage(n),
-              viewport = lembar.getViewport({ scale: i === 5 ? 2 : 1.25 }),
+              viewport = lembar.getViewport({ scale: 2 }),
               c = kanvas(viewport.width, viewport.height);
             await lembar.render({ canvasContext: c.getContext("2d"), viewport })
               .promise;
-            if (i === 5)
-              simpan(await blob(c, nilai), "Halaman-" + n + "." + nilai);
-            else
-              await halaman(
-                c,
-                { Sedang: 0.65, Ringan: 0.85, Kuat: 0.42 }[nilai],
-              );
+            simpan(await blob(c, nilai), "Halaman-" + n + "." + nilai);
           }
         }
-        if (i === 3 || i === 6)
+        if (i === 3)
           simpan(
             new Blob([await pdf.save()], { type: "application/pdf" }),
             "Bento.pdf",

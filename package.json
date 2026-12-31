@@ -1,6 +1,6 @@
 {
   "name": "@hairift/bento",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pengunduh dan pengolah media lokal",
   "scripts": {
     "start": "node server.mjs",

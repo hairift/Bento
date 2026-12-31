@@ -1,3 +1,31 @@
+import { bandcamp, unduhAlbum } from "./bandcamp.mjs";
+import { penyedia, katalog, informasi, sumberPublik } from "./web/penyedia.mjs";
+const galeri = process.env.BENTO_GALERI || "gallery-dl";
+const fotoBaru = new Set([
+  "TikTok",
+  "Twitter",
+  "Instagram",
+  "Pinterest",
+  "Pixiv",
+  "Weibo",
+  "Reddit",
+]);
+const argFoto = [
+  "--config-ignore",
+  ...(process.env.BENTO_GALERI_KONFIG
+    ? ["--config", process.env.BENTO_GALERI_KONFIG]
+    : []),
+  "--no-input",
+  "--retries",
+  "1",
+  "--http-timeout",
+  "15",
+];
+async function bacaSumber(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw Error("Sumber menjawab HTTP " + r.status);
+  return r;
+}
 import { langsung, salin } from "./langsung.mjs";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
@@ -60,8 +88,72 @@ function cek(url) {
   if (tautan(url)[0] !== url)
     throw Error("Masukkan tautan HTTP atau HTTPS yang valid.");
 }
-export async function analisis(url) {
+export async function analisis(url, foto = false) {
   cek(url);
+  const situs = penyedia(url),
+    info = katalog(url);
+  if (
+    situs === "Bandcamp" &&
+    /^\/(album|track)\//.test(new URL(url).pathname)
+  ) {
+    const { judul, jumlah, opsi } = await bandcamp(
+      url,
+      AbortSignal.timeout(20000),
+    );
+    return { judul, jumlah, opsi, langsung: true };
+  }
+  if (info) return informasi(url, await (await bacaSumber(info)).json());
+  if (["Threads", "TeraBox"].includes(situs)) {
+    const r = await bacaSumber(url);
+    if (/^(video|image|audio)\//.test(r.headers.get("content-type") || "")) {
+      await r.body.cancel();
+      return {
+        judul: situs,
+        opsi: {},
+        jumlah: 1,
+        sumber: r.url,
+        langsung: true,
+      };
+    }
+    return sumberPublik(await r.text(), url);
+  }
+  if (situs === "Pixiv" || (foto && fotoBaru.has(situs)))
+    return analisisFoto(url);
+  try {
+    return await video(url);
+  } catch (e) {
+    if (fotoBaru.has(situs))
+      try {
+        return await analisisFoto(url);
+      } catch (g) {
+        throw Error(e.message + " � " + g.message);
+      }
+    throw e;
+  }
+}
+async function analisisFoto(url) {
+  let data = await jalankan(galeri, [
+    ...argFoto,
+    "--range",
+    "1-100",
+    "-g",
+    "--",
+    url,
+  ]);
+  let daftar = data.split(/\r?\n/).filter((x) => /^https?:/.test(x));
+  if (!daftar.length) throw Error("Tidak ada foto publik.");
+  return {
+    judul:
+      penyedia(url) +
+      " " +
+      new URL(url).pathname.split("/").filter(Boolean).at(-1),
+    opsi: {},
+    jumlah: daftar.length,
+    langsung: true,
+    foto: true,
+  };
+}
+async function video(url) {
   if (langsung(url))
     return {
       judul: new URL(url).pathname
@@ -102,6 +194,7 @@ function jalankan(program, arg, item) {
           .split(/[\r\n]/)
           .at(-1);
         item.pesan = baris.slice(-110);
+        item.gerak = Date.now();
         item.persen = Number(baris.match(/([\d.]+)%/)?.[1] || item.persen || 0);
         keluaran = keluaran.slice(-2048);
       }
@@ -123,6 +216,8 @@ export function tambah({
   kualitas = "auto",
   pola = "{title}",
   batas = 3,
+  foto = false,
+  sumber,
 }) {
   cek(url);
   let nomor = db
@@ -134,6 +229,13 @@ export function tambah({
     id: randomUUID(),
     url,
     nomor,
+    foto: !!foto && fotoBaru.has(penyedia(url)),
+    sumber:
+      typeof sumber === "string" &&
+      /^https:\/\//.test(sumber) &&
+      ["Threads", "TeraBox"].includes(penyedia(url))
+        ? sumber
+        : undefined,
     judul: judul || new URL(url).hostname,
     kualitas,
     batas: Math.max(1, Math.min(20, +batas || 3)),
@@ -163,7 +265,37 @@ async function unduh(item) {
   let lokasi = join(folder, item.id);
   mkdirSync(lokasi, { recursive: true });
   try {
-    if (langsung(item.url)) await salin(item, lokasi, aktif);
+    if (
+      penyedia(item.url) === "Bandcamp" &&
+      /^\/(album|track)\//.test(new URL(item.url).pathname)
+    )
+      await unduhAlbum(item, lokasi, aktif);
+    else if (item.foto)
+      await jalankan(
+        galeri,
+        [
+          ...argFoto,
+          "--windows-filenames",
+          ...(penyedia(item.url) === "Pixiv" ? ["--ugoira", "mp4"] : []),
+          "-D",
+          lokasi,
+          "-f",
+          item.nama.replace(/[{}]/g, "_") +
+            "-{filename:[0:70]}-{num|id|page|index|filename!s:[0:18]}.{extension}",
+          "--",
+          item.url,
+        ],
+        item,
+      );
+    else if (
+      langsung(item.url) ||
+      item.sumber ||
+      (item.kualitas === "auto" &&
+        /\.(mp4|webm|mp3|m4a|mov|wav|flac|ogg)$/i.test(
+          new URL(item.url).pathname,
+        ))
+    )
+      await salin(item, lokasi, aktif);
     else
       await jalankan(
         "yt-dlp",
@@ -246,7 +378,14 @@ export function aksi(id, perintah) {
     item.status = "Menunggu";
   antre();
 }
-export async function olah(lokasi, jenis, nilai, hening) {
+export async function olah(
+  lokasi,
+  jenis,
+  nilai,
+  hening,
+  bitrate = 0,
+  preset = "medium",
+) {
   let tipe = { mp3: "mp3", wav: "wav", video: "mp4", fps: "mp4" }[jenis];
   if (!tipe) throw Error("Jenis tidak dikenal");
   let tujuan = lokasi + "." + tipe;
@@ -255,8 +394,11 @@ export async function olah(lokasi, jenis, nilai, hening) {
       ? [
           "-vf",
           "scale=-2:" + Number(nilai),
-          "-crf",
-          "29",
+          "-preset",
+          ["veryfast", "slow"].includes(preset) ? preset : "medium",
+          ...(Number.isInteger(bitrate) && bitrate >= 128 && bitrate <= 50000
+            ? ["-b:v", bitrate + "k"]
+            : ["-crf", "29"]),
           ...(hening ? ["-an"] : []),
         ]
       : jenis === "fps"

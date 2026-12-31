@@ -1,3 +1,4 @@
+import { bacaProfil } from "./web/profil.mjs";
 import { gabung } from "./album.mjs";
 import { createServer } from "node:http";
 import {
@@ -63,6 +64,8 @@ createServer(async (req, res) => {
             q.get("jenis"),
             q.get("nilai"),
             q.get("hening") === "true",
+            Number(q.get("bitrate")),
+            q.get("preset"),
           );
           await pipeline(createReadStream(hasil), res);
         } finally {
@@ -77,20 +80,34 @@ createServer(async (req, res) => {
       }
       let data = JSON.parse(isi);
       let hasil =
-        p === "/album"
-          ? await gabung(
-              baca().filter((x) => x.id === data.id && x.status === "Selesai"),
-            ).then(() => true)
-          : p === "/daftar"
-            ? baca().map((i) => ({
-                ...i,
-                berkas: i.status === "Selesai" ? berkas(i) : [],
-              }))
-            : p === "/analisis"
-              ? await analisis(data.url)
-              : p === "/tambah"
-                ? tambah(data)
-                : aksi(data.id, data.perintah);
+        p === "/profil"
+          ? {
+              teks: await bacaProfil(data.nama, async (url) => {
+                const r = await fetch(url, {
+                  signal: AbortSignal.timeout(12000),
+                });
+                if (!r.ok) throw Error("Profil belum tersedia.");
+                return url.includes("/oembed?")
+                  ? r.json()
+                  : { html: await r.text() };
+              }),
+            }
+          : p === "/album"
+            ? await gabung(
+                baca().filter(
+                  (x) => x.id === data.id && x.status === "Selesai",
+                ),
+              ).then(() => true)
+            : p === "/daftar"
+              ? baca().map((i) => ({
+                  ...i,
+                  berkas: i.status === "Selesai" ? berkas(i) : [],
+                }))
+              : p === "/analisis"
+                ? await analisis(data.url, data.foto)
+                : p === "/tambah"
+                  ? tambah(data)
+                  : aksi(data.id, data.perintah);
       res.setHeader("Content-Type", "application/json");
       return res.end(JSON.stringify(hasil || {}));
     }

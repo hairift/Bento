@@ -12,6 +12,8 @@ Lisensi MIT pada akar repositori mencakup kontribusi asli Bento. Ini bukan jamin
 | PDF.js | Render halaman | [Apache 2.0](https://github.com/mozilla/pdf.js) |
 | resvg-js | Render ikon saat penyiapan | [Repositori](https://github.com/thx/resvg-js) |
 | yt-dlp | Analisis dan unduh media | [Daftar sumber](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) |
+| gallery-dl | Ekstraktor foto opsional terpisah | [Repositori](https://github.com/mikf/gallery-dl) |
+| AndroidX WebKit | Inisialisasi WebView asinkron | [Dokumentasi](https://developer.android.com/jetpack/androidx/releases/webkit) |
 | FFmpeg | Konversi lokal | [Ketentuan komponen](https://ffmpeg.org/legal.html) |
 | youtubedl-android | Runtime Python dan alat media Android | [Repositori](https://github.com/yausername/youtubedl-android) |
 

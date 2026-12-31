@@ -3,10 +3,59 @@ import { gabung } from "./album.mjs";
 import { createInterface } from "node:readline/promises";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { analisis, tambah, daftar, aksi, folder, berkas } from "./mesin.mjs";
+import { rilis } from "./web/penyedia.mjs";
+import { DatabaseSync } from "node:sqlite";
+import {
+  analisis,
+  baca,
+  tambah,
+  daftar,
+  aksi,
+  folder,
+  berkas,
+} from "./mesin.mjs";
 import { tautan } from "./web/inti.mjs";
-const input = createInterface({ input: process.stdin, output: process.stdout });
+const db = new DatabaseSync(join(folder, ".bento.sqlite"));
+db.exec(
+  "PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS cli(k TEXT PRIMARY KEY, v TEXT)",
+);
+function konfigurasi(teks) {
+  const [, k, v] = teks.trim().match(/^\/config(?:\s+(\w+)\s+(.+))?$/) || [];
+  if (!k && teks.trim() !== "/config")
+    throw Error(
+      "Gunakan /config batas 3, /config kualitas auto atau /config pola {title}",
+    );
+  if (k) {
+    if (
+      !{
+        batas: /^(?:[1-9]|1[0-9]|20)$/,
+        kualitas: /^(auto|mp3|144|240|360|480|720|1080|1440|2160)$/,
+        pola: /^[^\r\n]{1,120}$/,
+      }[k]?.test?.(v)
+    )
+      throw Error("Pengaturan tidak valid");
+    db.prepare("INSERT OR REPLACE INTO cli VALUES (?,?)").run(k, v);
+  }
+  return {
+    batas: "3",
+    pola: "{title}",
+    kualitas: "auto",
+    ...Object.fromEntries(
+      db
+        .prepare("SELECT * FROM cli")
+        .all()
+        .map(({ k, v }) => [k, v]),
+    ),
+  };
+}
+const input = createInterface({
+  input: process.stdin,
+  output: process.stdout,
+  history: ["/history", "/stats", "/config", "/update", "/clear", "/keluar"],
+  removeHistoryDuplicates: true,
+});
 async function perintah(teks) {
+  baca();
   let [nama, n] = teks.trim().split(/\s+/),
     item = daftar[Number(n) - 1];
   if (nama === "/history")
@@ -19,7 +68,20 @@ async function perintah(teks) {
       "selesai",
     );
   if (nama === "/clear") return console.clear();
-  if (nama === "/config") return console.log(folder);
+  if (nama === "/config") return console.log(folder, konfigurasi(teks));
+  if (nama === "/update") {
+    const info = await rilis();
+    return console.log(
+      info
+        ? info.versi +
+            " " +
+            info.url +
+            "\n" +
+            info.catatan.replace(/[\x00-\x09\x0b-\x1f]/g, "")
+        : "Belum ada rilis publik.",
+    );
+  }
+  const { pola, batas, kualitas } = konfigurasi("/config");
   if (nama === "/delete" && item) return aksi(item.id, "hapus");
   if (nama === "/play" && item) {
     let file = berkas(item)[0];
@@ -37,20 +99,31 @@ async function perintah(teks) {
   let alamat = tautan(teks);
   if (!alamat.length)
     return console.log(
-      "bento URL … [-a | -p | --tinggi 720] · /history /play N /delete N /config /stats /clear /keluar",
+      "bento URL … [-a | -p | --tinggi 720] · /history /play N /delete N /config /update /stats /clear /keluar",
     );
   let antrean = [];
   for (let url of alamat) {
     try {
-      let { judul } = await analisis(url);
+      let { judul, katalog, foto, sumber, lagu } = await analisis(
+        url,
+        teks.split(/\s+/).includes("-p"),
+      );
+      if (katalog) {
+        console.log("Katalog ·", judul, ...(lagu || []));
+        continue;
+      }
       antrean.push(
         tambah({
           url,
           judul,
+          foto,
+          sumber,
+          pola,
+          batas,
           kualitas:
             teks.includes(" -a") || teks.startsWith("-a ")
               ? "mp3"
-              : teks.match(/--tinggi (\d+)/)?.[1] || "auto",
+              : teks.match(/--tinggi (\d+)/)?.[1] || kualitas,
         }),
       );
     } catch (e) {
@@ -90,6 +163,10 @@ try {
         console.error(e.message);
       }
     }
+} catch (e) {
+  console.error(e.message);
+  process.exitCode = 1;
 } finally {
+  db.close();
   input.close();
 }

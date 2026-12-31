@@ -10,3 +10,5 @@ web/vendor/
 *.log
 *.tgz
 __pycache__/
+
+hasil-layanan.json

@@ -1,3 +1,13 @@
+import {
+  layanan,
+  penyedia,
+  penyimpanan,
+  katalog,
+  informasi,
+  sumberPublik,
+  periksaLayanan,
+  rilis,
+} from "./penyedia.mjs";
 import { tautan, namaBerkas, ukuran, ringkas } from "./inti.mjs";
 import { atur, tahan } from "./kunci.mjs";
 import { alat, bukaAlat } from "./alat.mjs";
@@ -63,7 +73,7 @@ window.jawab = (id, data, galat) => {
   tunggu.delete(id);
   galat ? gagal(Error(galat)) : ok(data);
 };
-async function api(jalur, data = {}) {
+export async function api(jalur, data = {}) {
   if (ponsel)
     return new Promise((ok, gagal) => {
       let id = crypto.randomUUID();
@@ -83,7 +93,14 @@ let halaman = 0,
   filter = "Semua",
   cari = "",
   versi = "",
-  pilihan = JSON.parse(localStorage.pilihan || "{}");
+  pilihan = bacaPilihan();
+function bacaPilihan() {
+  try {
+    const data = JSON.parse(localStorage.pilihan || "{}");
+    if (data && typeof data === "object" && !Array.isArray(data)) return data;
+  } catch {}
+  return {};
+}
 const ringan = ponsel?.ringan() || false;
 if (ringan)
   document.querySelector("article p").textContent =
@@ -192,9 +209,11 @@ kolom.onkeydown = (e) => {
   }
 };
 window.bagikan = (s) => {
+  if (dialog.open) dialog.close();
   pindah(0);
   kolom.value = s;
-  kolom.focus();
+  if (tautan(s).length === 1) $("#masuk").requestSubmit();
+  else kolom.focus();
 };
 $("#masuk").onsubmit = async (e) => {
   e.preventDefault();
@@ -202,15 +221,50 @@ $("#masuk").onsubmit = async (e) => {
   if (!semua.length)
     return pesan("Gunakan tautan yang dimulai dengan http atau https.");
   $("#hasil").replaceChildren();
+  const awan = penyimpanan(kolom.value);
+  if (awan) {
+    let el = document.createElement("div");
+    el.className = "baris";
+    el.innerHTML =
+      '<div class="isi">' +
+      aman(awan.alamat) +
+      "<small>Kode akses " +
+      aman(awan.kode || "tidak ditemukan") +
+      "</small></div><button>Salin</button>";
+    el.querySelector("button").onclick = () =>
+      salinTeks([awan.alamat, awan.kode].filter(Boolean).join(" "));
+    $("#hasil").append(el);
+  }
   for (let url of semua) {
+    if (url === awan?.alamat) continue;
     let el = document.createElement("div");
     el.className = "baris";
     $("#hasil").append(el);
-    async function periksa() {
+    async function periksa(foto = false) {
       el.textContent = "Memeriksa " + new URL(url).hostname + "…";
       try {
-        let data = await api("analisis", { url });
-        if (ponsel) data = ringkas(data);
+        let data;
+        if (ponsel && katalog(url)) {
+          data = informasi(url, await api("baca", { url: katalog(url) }));
+        } else if (ponsel && ["Threads", "TeraBox"].includes(penyedia(url))) {
+          data = sumberPublik((await api("baca", { url })).html, url);
+        } else {
+          data = await api("analisis", { url, foto });
+          if (ponsel) data = ringkas(data);
+        }
+        if (data.katalog) {
+          el.innerHTML =
+            '<div class="isi"><b>' +
+            aman(data.judul) +
+            "</b><small>Informasi katalog · unduhan audio tidak disediakan</small>" +
+            (data.lagu || [])
+              .map((l) => "<small>" + aman(l) + "</small>")
+              .join("") +
+            '</div><a target="_blank" rel="noopener" href="' +
+            aman(url) +
+            '">Buka sumber</a>';
+          return;
+        }
         el.innerHTML =
           (data.gambar?.startsWith("https://")
             ? '<img referrerpolicy="no-referrer" src="' +
@@ -241,6 +295,23 @@ $("#masuk").onsubmit = async (e) => {
           tombol("x", "Buang", "");
         if (ringan || data.langsung) el.querySelector("select").remove();
         el.lastChild.onclick = () => el.remove();
+        if (
+          !ponsel &&
+          !data.foto &&
+          [
+            "Twitter",
+            "Instagram",
+            "TikTok",
+            "Pinterest",
+            "Weibo",
+            "Reddit",
+          ].includes(penyedia(url))
+        ) {
+          let gambar = document.createElement("button");
+          gambar.textContent = "Cari foto";
+          gambar.onclick = () => periksa(true);
+          el.append(gambar);
+        }
         el.querySelector(".utama").onclick = async (ev) => {
           let tombol = ev.currentTarget;
           tombol.disabled = true;
@@ -251,7 +322,9 @@ $("#masuk").onsubmit = async (e) => {
             nomor = Number(localStorage[kunci] || 0) + 1;
           try {
             await api("tambah", {
-              url,
+              url: data.sumber && ponsel ? data.sumber : url,
+              sumber: data.sumber,
+              foto: data.foto,
               judul,
               kualitas,
               pola,
@@ -276,7 +349,7 @@ $("#masuk").onsubmit = async (e) => {
           "<small>" +
           aman(e.message.slice(-220)) +
           "</small></div><button>Coba lagi</button>";
-        el.lastChild.onclick = periksa;
+        el.lastChild.onclick = () => periksa(foto);
       }
       gambar();
     }
@@ -354,7 +427,11 @@ function daftarHtml() {
           ? '<progress max="100" value="' + (x.persen || 0) + '"></progress>'
           : "") +
         "<small>" +
-        aman(x.pesan) +
+        aman(
+          aktif && x.gerak && Date.now() - x.gerak > 30000
+            ? "Tidak ada kemajuan selama 30 detik"
+            : x.pesan,
+        ) +
         "</small></div>" +
         (selesai
           ? aksi("folder-open", "Buka", "buka") +
@@ -380,9 +457,16 @@ async function segar() {
     );
     const tombol = $("#mengambang");
     tombol.hidden = !berjalan.length || halaman === 1;
+    tombol.style.setProperty(
+      "--kemajuan",
+      Math.floor(
+        berjalan.reduce((n, x) => n + Math.max(0, x.persen || 0), 0) /
+          Math.max(1, berjalan.length),
+      ) + "%",
+    );
     tombol.textContent =
       berjalan.length +
-      " unduhan � " +
+      " unduhan · " +
       Math.floor(
         berjalan.reduce((jumlah, x) => jumlah + Math.max(0, x.persen || 0), 0) /
           Math.max(1, berjalan.length),
@@ -422,6 +506,7 @@ async function segar() {
 function pindah(n, terbuka = false) {
   if (!terbuka && tahan(n, () => pindah(n, true))) return;
   halaman = n;
+  if (n === 0) setTimeout(tempelOtomatis, 250);
   if (n === 4) localStorage.dibaca = Date.now();
   $("#mengambang").hidden = true;
   filter = "Semua";
@@ -478,7 +563,7 @@ function pindah(n, terbuka = false) {
             "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.1.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.2.0 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(
@@ -495,6 +580,83 @@ function pindah(n, terbuka = false) {
       tema();
     };
     $("#kunci").onclick = atur;
+    badan.insertAdjacentHTML(
+      "beforeend",
+      '<label><input type="checkbox" id="otomatis"> Tempel tautan otomatis saat membuka Beranda</label><button id="diagnostik">Diagnostik 18 layanan</button><button id="perbarui">Cek pembaruan</button>',
+    );
+    $("#otomatis").checked = !!pilihan.otomatis;
+    $("#otomatis").onchange = () => {
+      pilihan.otomatis = $("#otomatis").checked;
+      tema();
+    };
+    $("#diagnostik").onclick = () => {
+      buka(
+        "Diagnostik",
+        '<p>Periksa respons situs publik. Koneksi berhasil belum menjamin media bisa diunduh.</p><button id="uji" class="utama">Mulai pemeriksaan</button><pre id="laporan"></pre><button id="salinLaporan">Salin laporan</button>',
+      );
+      const laporan = $("#laporan");
+      $("#salinLaporan").onclick = () => salinTeks(laporan.textContent);
+      $("#uji").onclick = async (e) => {
+        e.target.disabled = true;
+        const nama = Object.keys(layanan);
+        async function lanjut() {
+          while (nama.length && laporan.isConnected) {
+            const baris = await periksaLayanan(nama.shift());
+            laporan.append(baris + "\n");
+          }
+        }
+        await Promise.all([lanjut(), lanjut(), lanjut()]);
+      };
+    };
+    $("#perbarui").onclick = async () => {
+      try {
+        let data = await rilis();
+        if (!data) return pesan("Belum ada rilis publik Bento.");
+        buka(
+          "Bento " + data.versi,
+          "<pre>" +
+            aman(data.catatan) +
+            '</pre><a target="_blank" href="' +
+            aman(data.url) +
+            '">Lihat rilis</a>' +
+            data.apk
+              .filter(
+                (x) =>
+                  !ponsel || x.name.includes(ringan ? "ringan" : "lengkap"),
+              )
+              .map(
+                (x) =>
+                  '<a target="_blank" href="' +
+                  aman(x.browser_download_url) +
+                  '">' +
+                  aman(x.name) +
+                  "</a>",
+              )
+              .join(""),
+        );
+      } catch (e) {
+        pesan(e.message);
+      }
+    };
+    if (ponsel) {
+      badan.insertAdjacentHTML(
+        "beforeend",
+        '<h3>Lokasi unduhan</h3><p id="tujuan"></p><button id="gantiFolder">Pilih folder atau kartu SD</button><button id="bawaan">Gunakan Unduhan/Bento</button>',
+      );
+      const tujuan = () => {
+        if ($("#tujuan"))
+          $("#tujuan").textContent =
+            decodeURIComponent(ponsel.folder().split("/").at(-1)) ||
+            "Unduhan/Bento";
+      };
+      tujuan();
+      window.onfocus = tujuan;
+      $("#gantiFolder").onclick = () => ponsel.pilihFolder(false);
+      $("#bawaan").onclick = () => {
+        ponsel.pilihFolder(true);
+        tujuan();
+      };
+    }
     $("#warna").value = pilihan.warna || "";
     $("#simpan").onclick = () => {
       Object.assign(pilihan, {
@@ -661,6 +823,29 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
+async function salinTeks(teks) {
+  try {
+    if (ponsel) ponsel.salin(teks);
+    else await navigator.clipboard.writeText(teks);
+    pesan("Tersalin");
+  } catch {
+    pesan("Papan klip tidak tersedia.");
+  }
+}
+async function tempelOtomatis() {
+  if (!pilihan.otomatis || halaman !== 0 || kolom.value || !document.hasFocus())
+    return;
+  try {
+    let isi = ponsel ? ponsel.tempel() : await navigator.clipboard.readText();
+    if (tautan(isi).length && !kolom.value) kolom.value = isi;
+  } catch {}
+}
+window.addEventListener("focus", tempelOtomatis);
 pindah(0);
+
 setInterval(segar, 1500);
-if (ponsel && ponsel.bagikan()) window.bagikan(ponsel.bagikan());
+if (ponsel && ponsel.bagikan())
+  setTimeout(() => window.bagikan(ponsel.bagikan()), 100);
+
+if (ponsel)
+  ponsel.tampil(Number(new URLSearchParams(location.search).get("sesi")));
