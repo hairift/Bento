@@ -1,3 +1,4 @@
+import versiAplikasi from "./vendor/versi.mjs";
 import { idAcak } from "./kompatibilitas.mjs";
 import { diagnostik } from "./diagnostik.mjs";
 import { sematan, bacaSematan, albumPixiv, halamanPixiv } from "./posting.mjs";
@@ -19,6 +20,7 @@ const $ = (s) => document.querySelector(s),
   ponsel = window.Android,
   dialog = $("dialog"),
   kolom = $("textarea");
+$("#versiAplikasi").textContent = "Versi " + versiAplikasi;
 const aman = (s) =>
   String(s ?? "")
     .replaceAll("&", "&amp;")
@@ -312,8 +314,10 @@ $("#masuk").onsubmit = async (e) => {
           '"><small>' +
           aman(new URL(url).hostname) +
           " · " +
-          data.jumlah +
-          ' media</small></div><select aria-label="Kualitas"><option value="auto">Terbaik</option>' +
+          (data.total > data.jumlah
+            ? data.jumlah + " dari " + data.total + " lagu tersedia"
+            : data.jumlah + " media") +
+          '</small></div><select aria-label="Kualitas"><option value="auto">Terbaik</option>' +
           Object.entries(data.opsi)
             .reverse()
             .map(
@@ -588,7 +592,7 @@ function pindah(n, terbuka = false) {
             '<option value="' + kode + '">' + nama + "</option>",
         )
         .join("") +
-      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi 0.5.1 · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
+      '</select></label><button class="utama" id="simpan">Simpan pengaturan</button><div class="judul"><h2>Tentang Bento</h2></div><p>Versi ' + versiAplikasi + ' · Riwayat disimpan di perangkat ini.</p><a href="https://github.com/hairift/Bento/releases" target="_blank" rel="noopener">Periksa rilis ' +
       ikon("arrow-up-right") +
       "</a>";
     badan.insertAdjacentHTML(
@@ -638,34 +642,44 @@ function pindah(n, terbuka = false) {
         }
       };
     };
-    $("#perbarui").onclick = async () => {
+    $("#perbarui").onclick = async (e) => {
+      const tombol = e.currentTarget;
+      tombol.disabled = true;
+      tombol.textContent = "Memeriksa GitHub…";
       try {
-        let data = await rilis();
+        const data = await rilis();
+        if (dialog.open || !tombol.isConnected) return;
         if (!data) return pesan("Belum ada rilis publik Bento.");
+        const apk = data.apk.filter(
+          (x) => !ponsel || x.varian === (ringan ? "ringan" : "lengkap"),
+        );
+        const versi = data.versi.split(".").map(Number);
+        const lokal = versiAplikasi.split(".").map(Number);
+        const beda = versi.findIndex((angka, i) => angka !== lokal[i]);
+        const lama = beda >= 0 && versi[beda] < lokal[beda];
+        const status = lama ? "Versi Anda lebih baru." :
+          beda === -1 ? "Anda sudah memakai versi ini." : "Versi baru tersedia.";
         buka(
-          "Bento " + data.versi,
-          "<pre>" +
-            aman(data.catatan) +
-            '</pre><a target="_blank" href="' +
-            aman(data.url) +
-            '">Lihat rilis</a>' +
-            data.apk
-              .filter(
-                (x) =>
-                  !ponsel || x.name.includes(ringan ? "ringan" : "lengkap"),
-              )
-              .map(
-                (x) =>
-                  '<a target="_blank" href="' +
-                  aman(x.browser_download_url) +
-                  '">' +
-                  aman(x.name) +
-                  "</a>",
-              )
-              .join(""),
+          (data.prarilis ? "Prarilis " : "Bento ") + data.versi,
+          '<section id="rilis"><p>' + status + " Versi lokal " + versiAplikasi + ".</p>" +
+          (data.prarilis ? "<p>Versi uji. Simpan salinan data sebelum memasang.</p>" : "") +
+          (lama ? "" : apk.map((x) =>
+            '<a class="utama" target="_blank" rel="noopener noreferrer" href="' +
+            aman(x.alamat) + '">Unduh ' + (x.varian === "ringan" ? "Ringan" : "Lengkap") +
+            (x.debug ? " (debug)" : "") + " · " + ukuran(x.ukuran) + "</a>" +
+            (x.sha256 ? "<details><summary>SHA-256 " + x.varian +
+              "</summary><code>" + x.sha256 + "</code></details>" : "")
+          ).join("")) +
+          '<a target="_blank" rel="noopener noreferrer" href="' + aman(data.url) +
+          '">Buka catatan di GitHub</a><details><summary>Catatan versi</summary><pre>' +
+          aman(data.catatan) + "</pre></details></section>",
+          false,
         );
       } catch (e) {
-        pesan(e.message);
+        if (!dialog.open && tombol.isConnected) pesan(e.message);
+      } finally {
+        tombol.disabled = false;
+        tombol.textContent = "Cek pembaruan";
       }
     };
     if (ponsel) {

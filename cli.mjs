@@ -77,7 +77,7 @@ async function perintah(teks) {
     const info = await rilis();
     return console.log(
       info
-        ? info.versi +
+        ? (info.prarilis ? "Prarilis (pemasangan manual) " : "") + info.versi +
             " " +
             info.url +
             "\n" +

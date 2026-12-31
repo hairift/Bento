@@ -17,7 +17,11 @@ Lisensi MIT pada akar repositori mencakup kontribusi asli Bento. Ini bukan jamin
 | FFmpeg | Konversi lokal | [Ketentuan komponen](https://ffmpeg.org/legal.html) |
 | youtubedl-android | Runtime Python dan alat media Android | [Repositori](https://github.com/yausername/youtubedl-android) |
 
-## Sebelum rilis publik
+## Prarilis Android 0.5.1
+
+[Atribusi dan inventaris komponen](https://github.com/hairift/Bento/releases/download/v0.5.1/LISENSI-KOMPONEN-0.5.1.txt) tersedia bersama APK. Pada varian Lengkap, libavutil dalam arsip arm64-v8a melaporkan GPL versi 3 atau lebih baru. Inventaris ini belum mencakup audit menyeluruh semua dependensi transitif dan arsitektur.
+
+## Sebelum rilis produksi
 
 1. Identifikasi semua paket transitif yang terbungkus APK dan arsip web. Periksa konfigurasi FFmpeg aktual, termasuk codec dan lisensinya.
 2. Siapkan teks lisensi, atribusi serta sumber yang wajib disediakan untuk build terpilih. Catat asal dan versi setiap biner. Audit distribusi ini masih terbuka.

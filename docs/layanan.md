@@ -1,6 +1,6 @@
 # Hasil uji 18 layanan
 
-Bukti gabungan dari 0.3.0 hingga 0.5.0 mencakup sembilan contoh audio atau video, empat contoh gambar dari posting, satu JPG yang mungkin berupa pratinjau, dua katalog dan dua layanan yang masih terhambat. Pengujian 0.4.0 mengulang transfer Pixiv dan Reddit melalui mesin web dan CLI serta antarmuka Chromium. Hasil audio dan video berasal dari pengujian 0.3.0. Setiap baris berlaku untuk contoh yang diuji. Tabel ini tidak menunjukkan hasil transfer Android.
+Bukti gabungan dari 0.3.0 hingga 0.5.2 mencakup sembilan contoh audio atau video, empat contoh gambar dari posting, satu JPG yang mungkin berupa pratinjau, dua katalog dan dua layanan yang masih terhambat. Pengujian 0.4.0 mengulang transfer Pixiv dan Reddit melalui mesin web dan CLI serta antarmuka Chromium. Hasil audio dan video berasal dari pengujian 0.3.0 dengan uji tambahan album Bandcamp di 0.5.2. Setiap baris berlaku untuk contoh yang diuji. Tabel ini tidak menunjukkan hasil transfer Android.
 
 | Layanan | Hasil uji | Bukti atau batas |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Bukti gabungan dari 0.3.0 hingga 0.5.0 mencakup sembilan contoh audio atau video
 | Pinterest | MP4 | H.264 dan AAC, 57,74 detik, 3.236.862 byte |
 | Facebook | MP4 | VP9 dan AAC, 44,48 detik, 1.481.331 byte dari contoh CNN |
 | Threads | JPG | [Posting tentang logo Instagram](https://www.threads.com/@mosseri/post/Db_AU3kFko7) menghasilkan JPG 1.080 x 1.080, 21.102 byte dari og:image. Gambar sesuai dengan topik unggahan tetapi belum ada bukti bahwa itu berkas asli atau seluruh isi posting. |
-| Bandcamp | MP3 | 260,88 detik, 4.307.099 byte dari sumber MP3 publik |
+| Bandcamp | MP3 | Satu lagu 260,88 detik, 4.307.099 byte. Dua uji tambahan pada [Mouth Music oleh Holizna](https://holiznacc0.bandcamp.com/album/mouth-music) yang dibagikan dengan CC0 menghasilkan kedua MP3 dengan durasi 282,68 dan 280,30 detik. |
 | Pixiv | PNG dan PDF | [Karya 91401059](https://www.pixiv.net/artworks/91401059) menghasilkan enam PNG dari daftar halaman asli, terbaca oleh Pillow dan FFprobe. CLI menghasilkan PDF enam halaman. Animasi Ugoira belum diuji. |
 | Bilibili | MP4 | H.264 dan AAC, 554,12 detik, 38.026.166 byte. Terbaca setelah pengujian ulang dengan batas waktu lima menit. |
 | Douyin | Terhambat | [Contoh kedua](https://www.douyin.com/video/7611489793444171048) tidak memuat alamat media publik yang dapat dibaca. Mesin video meminta sesi baru. [Contoh lanskap](https://www.douyin.com/video/7714860402451377994) tetap berada pada tahap pemuatan data video di Chromium. |
@@ -42,6 +42,8 @@ node uji/layanan.mjs Twitter Facebook
 Untuk menguji transfer nyata, gunakan satu contoh yang diizinkan per situs. Tetapkan `BENTO_DIR` ke direktori uji baru, kemudian jalankan `node uji/unduh.mjs YouTube Bilibili` atau `node uji/unduh.mjs` untuk semua. Variabel `BENTO_UJI_NAMASITUS` mengganti contoh masing-masing layanan. Skrip mengunduh berkas ke subfolder Bento, memeriksanya dengan FFprobe dan menulis `laporan.json` ke direktori uji. Laporan menandai gambar untuk diperiksa karena sistem bisa menerima sampul atau foto pratinjau. Kode keluar nonnol menandakan ada hasil yang belum terverifikasi. Tes ini memerlukan ruang disk dan kuota jaringan.
 
 Untuk mengulangi pengujian tiga contoh publik 0.4.0, pilih folder kosong melalui variabel lingkungan `BENTO_DIR` dan jalankan `node uji/unduh.mjs Pixiv Reddit RedNote`. Periksa dimensi dan jumlah halaman dalam laporan. Berkas uji tidak disertakan dalam distribusi.
+
+Untuk memeriksa album Bandcamp, jalankan `node uji/unduh.mjs Bandcamp` di direktori uji terpisah dengan `BENTO_DIR` aktif. Skrip memeriksa jumlah lagu, format MP3 dan durasi setiap berkas terhadap daftar lagu album contoh dengan toleransi satu detik.
 
 Untuk menguji foto Weibo, jalankan `node uji/unduh.mjs Weibo`. Uji ini membandingkan SHA-256 dengan berkas yang sudah diperiksa. Penggantian contoh melalui variabel lingkungan akan meminta pemeriksaan manual. Untuk menguji penolakan ikon pengganti, gunakan `BENTO_UJI_WEIBO=https://weibo.com/1758989602/LvBhm5DiP` dan folder kosong lain. Jika server mengirim ikon yang sama, laporan akan menyebutkan kegagalan pada tahap transfer.
 

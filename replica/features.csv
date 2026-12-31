@@ -9,7 +9,7 @@ Platform,SoundCloud,must,yes,partial,M4A 143 detik teruji
 Platform,Pinterest,must,yes,partial,MP4 57 detik teruji
 Platform,Facebook,must,yes,partial,MP4 44 detik teruji
 Platform,Threads,must,yes,partial,JPG 21102 byte terunduh. Bisa berupa pratinjau
-Platform,Bandcamp,must,yes,partial,MP3 publik 260 detik teruji. Album belum diuji
+Platform,Bandcamp,must,yes,partial,Lagu tunggal dan dua lagu album CC0 teruji dengan FFprobe di komputer. Android belum diverifikasi
 Platform,Pixiv,must,yes,partial,Enam PNG asli dari posting publik dan PDF enam halaman. Ugoira MP4 belum diuji
 Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
 Platform,Douyin,must,yes,partial,Sumber meminta sesi baru
@@ -51,13 +51,13 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Kedua varian 0.5.1 lulus dua putaran API 31. ANR pada API 36 saat input di 0.5.0. Versi lama sempat mengalami layar hitam. ARM belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian 0.5.1 lulus dua putaran API 31. ANR pada API 36 saat input dan perubahan fokus di 0.5.2. Versi lama sempat mengalami layar hitam. ARM belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
 Aplikasi,Diagnostik seluruh layanan,must,yes,yes,Web melaporkan status HTTP nyata untuk 18 situs melalui server lokal. Android memakai permintaan native
 Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Sebelas pilihan bahasa pada navigasi dan alat utama. Sebagian pesan tetap berbahasa Indonesia
-Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,GitHub Releases dan tautan APK. Belum tersedia rilis untuk uji pembaruan
+Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,Prarilis 0.5.1 terdeteksi di web dan tautan APK diuji. Belum ada uji pembaruan produksi pada perangkat
 Aplikasi,Tanpa akun iklan dan pelacakan aplikasi,must,yes,yes,Layanan lokal tanpa akun
 CLI,Unduh URL dan MP3,must,yes,yes,Unduhan URL diuji. MP3 memakai FFmpeg
 CLI,Album ke PDF dengan -p,must,yes,yes,CLI menggabungkan satu album Pixiv dari enam halaman. Karusel lainnya belum diuji

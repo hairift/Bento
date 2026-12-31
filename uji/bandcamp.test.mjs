@@ -18,6 +18,8 @@ test("Bandcamp hanya menyertakan lagu yang dibagikan lewat CDN resmi", () => {
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;");
   const hasil = daftarLagu('<script data-tralbum="' + data + '">');
+  assert.equal(hasil.total, 4);
+  assert.equal(hasil.jumlah, 2);
   assert.equal(hasil.judul, "Satu & dua");
   assert.deepEqual(
     hasil.lagu.map((x) => x.judul),

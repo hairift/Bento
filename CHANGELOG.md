@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 0.5.2 - Pengembangan
+
+- Memperbaiki nomor versi di bilah samping dan pengaturan agar keduanya mengikuti versi paket.
+- Menampilkan prarilis pada pemeriksaan manual ketika belum ada rilis stabil. Instalasi otomatis CLI tetap khusus rilis stabil. Tautan APK harus sesuai dengan repositori, tag dan varian.
+- Meminta papan ketik URL tanpa kapitalisasi atau koreksi otomatis di kolom tautan.
+- Mencegah sentuhan pada layar pembuka mencapai WebView yang masih memuat halaman. Aplikasi terus memeriksa kesiapan sistem saat berada di depan.
+- Menampilkan jumlah lagu publik dibandingkan dengan seluruh isi album Bandcamp jika hanya sebagian tersedia.
+
 ## 0.5.1 - Pratinjau
 
 - Menambahkan pemeriksaan opsional halaman profil di 22 situs pada web dan Android. Empat permintaan berjalan bersamaan. Status halaman tidak menjamin nama bisa didaftarkan.

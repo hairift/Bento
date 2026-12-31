@@ -51,10 +51,11 @@ export async function perbarui() {
     "https://api.github.com/repos/hairift/Bento/releases/latest",
     { signal: AbortSignal.timeout(15000) },
   );
-  if (r.status === 404) throw Error("Belum ada rilis publik.");
+  if (r.status === 404) throw Error("Belum ada rilis stabil. Periksa prarilis dengan /update.");
   if (!r.ok) throw Error("GitHub menjawab HTTP " + r.status);
   const data = await r.json(),
     versi = data.tag_name.replace(/^v/, "");
+  if (data.draft || data.prerelease) throw Error("Pemasangan otomatis hanya untuk rilis stabil.");
   if (!lebihBaru(versi, version)) return "CLI sudah mutakhir.";
   const paket = pilihPaket(data);
   if (

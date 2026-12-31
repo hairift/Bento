@@ -4,7 +4,18 @@
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
 <p align="center"><img alt="Versi 0.5.1 pratinjau" src="https://img.shields.io/badge/versi-0.5.1_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
-**Status pratinjau.** Web berjalan di komputer sendiri. APK Android tersedia sebagai hasil build lokal. Di emulator Android 12 (API 31), masing-masing APK 0.5.1 lulus dua putaran navigasi. Lihat [uji nama pengguna di web dan Android](docs/galeri.md). Di emulator API 36, Ringan 0.5.0 bisa pulih setelah waktu pemuatan terlewati, tetapi Android masih mencatat ANR saat kolom tautan disentuh. Versi sebelumnya pernah menampilkan layar hitam saat System UI bermasalah. Perangkat ARM belum diuji. Belum ada rilis publik, aplikasi iOS asli, atau jaminan dukungan 18 platform. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md) sebelum memilih versi.
+## Unduh Android
+
+| Pilih varian | Ukuran | Kegunaan |
+| --- | ---: | --- |
+| [Unduh Lengkap 0.5.1](https://github.com/hairift/Bento/releases/download/v0.5.1/Bento-0.5.1-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
+| [Unduh Ringan 0.5.1](https://github.com/hairift/Bento/releases/download/v0.5.1/Bento-0.5.1-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
+
+Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.5.1) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.5.1/SHA256SUMS-0.5.1.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.5.1/LISENSI-KOMPONEN-0.5.1.txt)
+
+**Status pengujian.** Kedua APK 0.5.1 lulus dua putaran navigasi di emulator Android 12 (API 31). Di emulator Android API 36, Ringan pernah berhenti merespons saat menerima input dan saat kehilangan fokus. Perangkat fisik ARM belum diuji. Paket iOS belum tersedia. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md).
+
+Cabang utama memuat pengembangan 0.5.2. Versi ini dapat menampilkan prarilis melalui Cek pembaruan jika belum ada rilis stabil. Di 0.5.1, gunakan tautan unduhan di atas atau buka menu Periksa rilis.
 
 ![Beranda web](docs/web/beranda.png)
 
@@ -67,8 +78,8 @@ Opsi `-p` menyusun foto JPG, PNG atau WebP yang selesai diunduh menjadi satu PDF
 | /config batas 4 | Jalankan hingga empat tugas sekaligus |
 | /config pola {title}-{num} | Ubah pola nama unduhan berikutnya |
 | /config kualitas 720 | Pilih batas tinggi, `auto` atau `mp3` |
-| /update | Baca catatan dan tautan rilis stabil di GitHub |
-| /update --pasang | Pasang versi CLI lebih baru secara global bila paket resmi dan SHA-256 tersedia |
+| /update | Baca catatan dan tautan rilis stabil atau prarilis jika belum ada rilis stabil |
+| /update --pasang | Pasang versi CLI stabil lebih baru secara global bila paket resmi dan SHA-256 tersedia |
 | /clear | Bersihkan terminal |
 | /keluar | Tutup sesi |
 

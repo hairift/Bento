@@ -8,7 +8,7 @@ export const contoh = {
   SoundCloud: "https://soundcloud.com/ethmusic/lostin-powers-she-so-heavy",
   Pinterest: "https://www.pinterest.com/pin/664281013778109217/",
   Facebook: "https://www.facebook.com/radiokicksfm/videos/3676516585958356/",
-  Bandcamp: "https://benprunty.bandcamp.com/track/lanius-battle",
+  Bandcamp: "https://holiznacc0.bandcamp.com/album/mouth-music",
   Pixiv: "https://www.pixiv.net/artworks/91401059",
   Bilibili: "https://www.bilibili.com/video/BV13x41117TL",
   Douyin: "https://www.douyin.com/video/6961737553342991651",

@@ -1,4 +1,4 @@
-# Perbandingan Bento 0.5.1 dan Mori 4.10.0
+# Perbandingan Bento 0.5.2 dan Mori 4.10.0
 
 Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff naik dari 70,5 menjadi **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
@@ -9,7 +9,7 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian d
 | Koleksi | 83,3 | PDF dari dua karusel teruji di web. Biometrik Android belum diuji. |
 | Alat | 81,8 | Pemeriksaan halaman profil serentak dengan konfirmasi manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
 | Unduhan | 88,2 | Antrean album dan pemulihan CLI diuji. Ringan berhasil melanjutkan transfer setelah proses dihentikan dan menyelesaikannya saat layar mati. Kartu SD fisik dan tombol batal di notifikasi belum diuji. |
-| CLI | 100,0 | Pembaruan lokal teruji dengan respons GitHub simulasi. Rilis publik belum tersedia. |
+| CLI | 100,0 | Pembaruan lokal teruji dengan respons GitHub simulasi. Prarilis 0.5.1 sudah tersedia. Instalasi otomatis memerlukan rilis stabil. |
 
 ## Perbandingan dua arah
 
@@ -29,6 +29,14 @@ Acuan fitur Mori adalah [dokumentasi 4.10.0](https://github.com/coflyn/Mori). Ko
 | Tema dan bahasa | Delapan palet dan sebelas bahasa | Delapan palet, sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh |
 | Identitas visual | Identitas Mori | Maskot kotak bekal, ilustrasi dan transisi tinta pada peramban yang mendukungnya |
 | Lisensi | GPL-3.0 | MIT untuk karya asli Bento. [Dependensi](../docs/komponen.md) memiliki ketentuan sendiri |
+
+## Pengembangan 0.5.2
+
+- Sebanyak 58 tes Node lulus. Uji Chromium membedakan prarilis simulasi yang lebih baru dari prarilis asli 0.5.1 yang lebih lama. Pada versi pengembangan, tombol unduh untuk versi lama disembunyikan.
+- Kedua tautan APK [0.5.1](https://github.com/hairift/Bento/releases/tag/v0.5.1) memberikan HTTP 206 saat diminta 64 byte pertama tanpa autentikasi. Byte awal, ukuran dan SHA-256 dari GitHub cocok dengan berkas lokal. Semua enam aset sudah terunggah. Tidak ada unduh ulang penuh untuk pemeriksaan tersebut.
+- Dua kali uji album Bandcamp dengan dua lagu publik menghasilkan durasi yang sama dan format MP3. Lihat [bukti per platform](../docs/layanan.md).
+- Kedua APK pengembangan berhasil dibangun. Pada emulator API 36 dengan resolusi 720 × 1560, percobaan pertama Ringan mencatat ANR saat mengetik setelah 5.001 ms. Pada pengulangan, Ringan berhasil bernavigasi tetapi mencatat ANR saat kehilangan fokus ketika beralih ke Lengkap. Lengkap menyelesaikan dua putaran navigasi. Teks uji pada kedua varian sempat memiliki huruf tambahan.
+- Tes stabilitas sekarang memeriksa log seluruh proses yang sudah dijalankan selama tes, termasuk ketika pindah varian. Tes tersebut mendeteksi ANR Ringan 5.002 ms pada perubahan fokus. Pengujian API 36 belum lulus. Setelah pengujian tersebut, kolom tautan diatur untuk meminta papan ketik URL tanpa koreksi otomatis. Di Chromium, URL dengan huruf besar dan kecil tetap utuh. Di Android 12 API 31, kedua APK pengembangan menerima teks bento tanpa huruf tambahan dan lulus satu putaran navigasi per varian termasuk pemeriksaan log lintas proses. Perubahan kolom belum diuji ulang pada API 36.
 
 ## Uji 0.5.1
 

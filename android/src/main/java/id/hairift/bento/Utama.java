@@ -45,6 +45,8 @@ public class Utama extends Activity {
             return inset.consumeSystemWindowInsets();
         });
         pembuka = new LinearLayout(this);
+        // Sentuhan selama pemuatan tidak boleh diteruskan ke WebView di bawahnya.
+        pembuka.setClickable(true);
         pembuka.setOrientation(LinearLayout.VERTICAL);
         pembuka.setGravity(Gravity.CENTER);
         pembuka.setBackgroundColor(0xfffcfbf8);
@@ -110,12 +112,16 @@ public class Utama extends Activity {
         boolean virtual=Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.equals("goldfish");
         if(lancar<(virtual?8:2)){
             if(kini-mulaiMenunggu>15000){
-                gagal("Sistem sedang sibuk. Muat ulang saat perangkat siap.");
+                if(ulang.getVisibility()!=View.VISIBLE)
+                    gagal("Sistem sedang sibuk. Tunggu sebentar atau muat ulang.");
+                // Tetap pantau selama aktivitas terlihat agar bisa pulih tanpa sentuhan.
+                jadwal();
                 return;
             }
             jadwal();
             return;
         }
+        menunggu();
         dimulai=true;
         try{
             WebViewCompat.startUpWebView(getApplicationContext(),
@@ -189,7 +195,12 @@ public class Utama extends Activity {
         if(asal==null)return;
         macet=false;
         int nomor=++permintaanHalaman;
-        asal.loadUrl(ASAL+"index.html?sesi="+nomor);
+        try{
+            asal.loadUrl(ASAL+"index.html?sesi="+nomor);
+        }catch(RuntimeException galat){
+            gagal("Halaman lokal gagal dibuka. Coba muat ulang.");
+            return;
+        }
         bingkai.postDelayed(()->{
             if(isDestroyed()||asal!=layar||nomor!=permintaanHalaman||siap||
                ulang.getVisibility()==View.VISIBLE)return;

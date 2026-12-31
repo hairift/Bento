@@ -23,8 +23,10 @@ async function periksa() {
       if (!url) throw Error("Belum ada contoh");
       const info = await analisis(url);
       if (info.katalog) throw Error("Katalog saja");
+      const albumContoh = nama === "Bandcamp" && url === contoh.Bandcamp;
+      if (albumContoh && info.jumlah !== 2) throw Error("Album seharusnya dua lagu.");
       if (
-        info.jumlah > 1 &&
+        info.jumlah > 1 && !albumContoh &&
         !(
           ["Pixiv", "RedNote"].includes(nama) &&
           info.halaman?.length === info.jumlah &&
@@ -90,6 +92,12 @@ async function periksa() {
           tinggi: data.streams[0].height,
         };
       });
+      if (albumContoh) {
+        const durasi = daftar.map((lagu) => Number(lagu.durasi)).sort((a, b) => a - b);
+        if (daftar.some((lagu) => !lagu.kodek.includes("mp3")) ||
+            durasi.some((n, i) => !Number.isFinite(n) || Math.abs(n - [280, 282][i]) > 1))
+          throw Error("Format atau durasi berbeda dari daftar lagu Bandcamp.");
+      }
       const gambar = hasil.some((f) => /\.(png|webp|gif|jpe?g)$/i.test(f.nama));
       const fotoWeibo =
         nama === "Weibo" &&

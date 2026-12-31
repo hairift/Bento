@@ -130,27 +130,57 @@ export function sumberPublik(html, url) {
     langsung: true,
   };
 }
-export async function rilis() {
-  const r = await fetch(
-    "https://api.github.com/repos/hairift/Bento/releases/latest",
-    { credentials: "omit", signal: batasWaktu(10000) },
-  );
-  if (r.status === 404) return null;
-  if (!r.ok) throw Error("GitHub tidak dapat dihubungi (" + r.status + ")");
-  let data = await r.json();
-  if (!/^v?\d+\.\d+\.\d+$/.test(data.tag_name))
-    throw Error("Versi rilis tidak valid");
+const repo = "https://github.com/hairift/Bento/releases/";
+const daftarRilis = "https://api.github.com/repos/hairift/Bento/releases";
+const tagValid = /^v?\d{1,8}\.\d{1,8}\.\d{1,8}$/;
+
+export function bacaRilis(data) {
+  const tag = data?.tag_name;
+  if (data?.draft || typeof tag !== "string" || !tagValid.test(tag))
+    throw Error("Versi rilis tidak valid.");
+  const versi = tag.replace(/^v/, "");
+  const apk = [];
+  for (const aset of Array.isArray(data.assets) ? data.assets : []) {
+    if (aset?.state !== "uploaded" || !Number.isSafeInteger(aset.size) || aset.size < 1)
+      continue;
+    const bagian = /^Bento-([0-9.]+)-(lengkap|ringan)(-debug)?\.apk$/.exec(aset.name);
+    if (!bagian || bagian[1] !== versi) continue;
+    if (aset.browser_download_url !== repo + "download/" + tag + "/" + aset.name)
+      continue;
+    if (!data.prerelease && bagian[3]) continue;
+    apk.push({
+      nama: aset.name,
+      varian: bagian[2],
+      ukuran: aset.size,
+      alamat: aset.browser_download_url,
+      debug: Boolean(bagian[3]),
+      sha256: /^sha256:[0-9a-f]{64}$/.test(aset.digest) ? aset.digest.slice(7) : "",
+    });
+  }
   return {
-    versi: data.tag_name.replace(/^v/, ""),
-    catatan: data.body || "",
-    url: "https://github.com/hairift/Bento/releases/tag/" + data.tag_name,
-    apk:
-      data.assets?.filter(
-        (x) =>
-          x.name.endsWith(".apk") &&
-          x.browser_download_url.startsWith(
-            "https://github.com/hairift/Bento/releases/download/",
-          ),
-      ) || [],
+    versi,
+    prarilis: Boolean(data.prerelease),
+    catatan: typeof data.body === "string" ? data.body : "",
+    url: repo + "tag/" + tag,
+    apk,
   };
+}
+
+// Dahulukan rilis stabil. Prarilis hanya ditawarkan untuk pemeriksaan manual.
+export async function rilis(minta = fetch) {
+  const opsi = { credentials: "omit", signal: batasWaktu(15000), cache: "no-store" };
+  const utama = await minta(daftarRilis + "/latest", opsi);
+  if (utama.ok) return bacaRilis(await utama.json());
+  if (utama.status !== 404)
+    throw Error("GitHub tidak dapat dihubungi (" + utama.status + ")");
+  const cadangan = await minta(daftarRilis + "?per_page=20", opsi);
+  if (!cadangan.ok) throw Error("GitHub menjawab HTTP " + cadangan.status);
+  const data = await cadangan.json();
+  if (!Array.isArray(data)) throw Error("Daftar rilis tidak valid.");
+  for (const entri of data) {
+    if (!entri?.prerelease || entri.draft || !tagValid.test(entri.tag_name)) continue;
+    const hasil = bacaRilis(entri);
+    if (hasil.apk.length) return hasil;
+  }
+  return null;
 }

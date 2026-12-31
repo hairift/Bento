@@ -24,7 +24,7 @@ export function daftarLagu(html) {
     lagu.push({ url: u.href, judul: entri.title });
   }
   if (!lagu.length) throw Error("Tidak ada audio MP3 publik.");
-  return { judul: album.current.title, jumlah: lagu.length, opsi: {}, lagu };
+  return { judul: album.current.title, jumlah: lagu.length, total: album.trackinfo.length, opsi: {}, lagu };
 }
 export async function bandcamp(url, signal) {
   const r = await fetch(url, { signal, redirect: "error" });

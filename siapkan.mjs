@@ -6,6 +6,8 @@ import { Resvg } from "@resvg/resvg-js";
 const cari = createRequire(import.meta.url).resolve;
 const tujuan = "web/vendor/";
 mkdirSync(tujuan, { recursive: true });
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+writeFileSync(tujuan + "versi.mjs", "export default " + JSON.stringify(version) + ";\n");
 writeFileSync(tujuan + "profil.json", JSON.stringify(situs));
 writeFileSync(tujuan + "layanan.json", JSON.stringify(tujuanUji));
 for (const [nama, asal] of Object.entries({

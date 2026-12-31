@@ -736,3 +736,16 @@ html:not([lang="id"]) .kotak {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+
+#rilis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#rilis summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#rilis code {
+  overflow-wrap: anywhere;
+}

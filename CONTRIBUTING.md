@@ -95,3 +95,9 @@ Gunakan emulator kosong khusus pengujian bernama `BentoVerifikasi31` atau `Bento
 ### Pemeriksaan nama pengguna
 
 Jalankan server lokal dengan `PORT=4174`. Perintah `python uji/nama.py` memakai respons simulasi. Opsi `--jaringan` mengirim nama contoh bento ke 22 situs dan memperbarui gambar di galeri. Uji ini memerlukan Chromium dari Playwright.
+
+### Pemeriksaan rilis
+
+Jalankan server dengan `PORT=4174`. Jalankan `python uji/rilis.py` untuk memeriksa tampilan versi, tombol APK, SHA-256 dan lebar dialog menggunakan respons simulasi. Opsi `--jaringan` memeriksa prarilis publik 0.5.1 dari versi pengembangan 0.5.2 dan hanya relevan selama belum ada rilis lebih baru.
+
+Pada emulator khusus pengujian, `BENTO_UJI_INPUT=1` menambahkan ketukan dan pengetikan pada kolom tautan sebelum tes navigasi. Periksa tangkapan masukan secara visual untuk memastikan teks masuk. Resolusi yang didukung adalah 1080 × 2340 pada 420 dpi dan 720 × 1560 pada 280 dpi.

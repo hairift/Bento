@@ -167,11 +167,11 @@ async function ekstrak(url, foto) {
     situs === "Bandcamp" &&
     /^\/(album|track)\//.test(new URL(url).pathname)
   ) {
-    const { judul, jumlah, opsi } = await bandcamp(
+    const { judul, jumlah, total, opsi } = await bandcamp(
       url,
       AbortSignal.timeout(20000),
     );
-    return { judul, jumlah, opsi, langsung: true };
+    return { judul, jumlah, total, opsi, langsung: true };
   }
   if (info) return informasi(url, await (await bacaSumber(info)).json());
   if (["Threads", "TeraBox"].includes(situs)) {
