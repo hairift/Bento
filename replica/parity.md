@@ -46,3 +46,5 @@ Jalankan `python parity.py replica/features.csv --markdown` dengan skrip replica
 ## Catatan pengujian perangkat
 
 Dua varian berhasil dipasang pada emulator API 36. Pengujian dengan RAM emulator 1,5 GB menunjukkan proses awal lambat dan layar hitam, sehingga perangkat bermemori rendah belum dapat direkomendasikan. Tanda tangan debug v2 diverifikasi dengan apksigner. ABI yang dikemas pada varian lengkap adalah arm64-v8a, armeabi-v7a, x86, dan x86_64. Build sumber saat ini menargetkan API 36 dengan minimum API 29. Hasil ini tidak menjamin setiap kombinasi perangkat dapat menjalankannya.
+
+Pada uji ulang paket lengkap akhir dengan konfigurasi emulator standar, pemasangan berhasil tetapi pembukaan pertama melewati batas waktu dan menampilkan layar hitam. Setelah keluar dan membuka ulang aplikasi, Beranda tampil dan ketukan ke halaman Alat berhasil. Penyebab awal belum dipastikan. Pengujian unduhan dengan perbandingan SHA-256 dilakukan pada iterasi sebelum penambahan kunci tampilan.

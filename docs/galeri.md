@@ -1,6 +1,6 @@
 # Galeri tampilan Bento
 
-Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Tangkapan Android diambil sebelum penambahan kontrol mutu, kunci dan pilihan jamak. Tampilan aplikasi saat ini bisa sedikit berbeda.
+Android direkam dari emulator API 36 berukuran 1080 × 2340. Foto web utama direkam dengan Chromium berukuran 1440 × 900. Cuplikan transisi memakai lebar 1050 piksel dan waktu animasi dihentikan pada 470 milidetik. Data contoh berasal dari video sintetis. Beranda dan halaman Alat Android diambil dari APK terakhir. Tangkapan Android lainnya diambil sebelum penambahan kontrol mutu, kunci dan pilihan jamak. Tampilan aplikasi saat ini bisa sedikit berbeda.
 
 | Tampilan | Web lokal | APK Android |
 | --- | --- | --- |
