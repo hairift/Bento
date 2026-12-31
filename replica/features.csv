@@ -51,7 +51,7 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Kedua varian lulus empat putaran API 31. ANR pada API 36 saat input. Versi lama sempat mengalami layar hitam. ARM belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian 0.5.1 lulus dua putaran API 31. ANR pada API 36 saat input di 0.5.0. Versi lama sempat mengalami layar hitam. ARM belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan

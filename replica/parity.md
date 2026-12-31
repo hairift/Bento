@@ -36,6 +36,12 @@ Acuan fitur Mori adalah [dokumentasi 4.10.0](https://github.com/coflyn/Mori). Ko
 - Dua uji jaringan dengan nama contoh yang sama masing-masing mengembalikan 12 halaman dengan status 200, dua halaman tidak ditemukan, tiga pengalihan, dua pembatasan akses dan tiga hasil yang belum diketahui. Beberapa situs menampilkan halaman umum dengan status 200 saat nama tidak terdaftar. Halaman yang tidak ditemukan juga belum tentu bisa didaftarkan.
 - Lihat [tampilan pemeriksaan](../docs/web/pemeriksaan-nama.png). Pengguna dapat membuka tautan secara manual tanpa menjalankan pemeriksaan serentak.
 
+### Android 0.5.1
+
+Kedua APK debug terpasang sebagai pembaruan di emulator Android 12 (API 31 x86_64). Masing-masing lulus dua putaran navigasi, tujuh sampel tampilan per APK. Tidak ada bingkai hitam atau ANR yang teramati dalam pengujian ini. API 36 dan perangkat fisik belum diuji ulang pada versi ini.
+
+Pada Ringan, tombol pemeriksaan memproses 22 tautan. Untuk nama bento, 14 halaman merespons 200, lima mengalihkan, dua tidak ditemukan dan satu belum diketahui. Hasil dapat berbeda menurut perangkat, jaringan dan kebijakan situs. Lihat [layar awal](../docs/android/nama-051.png) dan [hasil lanjutan](../docs/android/nama-lanjutan-051.png).
+
 ## Android 0.5.0
 
 Pada percobaan pertama, APK Ringan belum mencapai Beranda dalam waktu tunggu pengujian. Saat Muat ulang ditekan, Android mencatat ANR setelah menunggu sentuhan 5.004 ms. Sistem juga mencatat ANR layanan lain. Perubahan selanjutnya mempertahankan WebView saat batas waktu terlewati dan memisahkan penanganan sentuhan dari pemuatan ulang.
