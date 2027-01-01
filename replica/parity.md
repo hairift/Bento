@@ -2,13 +2,17 @@
 
 Dari 66 kemampuan pada [matriks fitur](features.csv), 35 tersedia, 30 sebagian dan satu belum tersedia. Skor replica-diff menjadi **75,8 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
-Perubahan 0.6.0 mencakup foto TikTok, konversi gambar, pemilih berkas dan mesin unduh Android. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji tambahan 0.6.0](../docs/layanan.md#uji-tambahan-060).
+Versi 0.7.1 menambahkan pembaca album Bandcamp untuk Android setelah pemulihan jaringan dan galeri RedNote di 0.7.0. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji layanan 0.7.1](../docs/layanan.md#android-lengkap-071).
 
 ## Pemeriksaan Android 0.7.1
 
 Sebanyak 9 dari 18 contoh menghasilkan media terbaca pada emulator API 31. [Rincian tiap pengujian](../docs/layanan.md#android-lengkap-071). Hasil ini terpisah dari persentase fitur.
 
 Kedua varian 0.7.1 lulus satu putaran input, Alat, Beranda, keluar dan kembali di API 31 tanpa ANR proses Bento atau bingkai hitam pada titik pemeriksaan. Uji notifikasi memicu dua respons HTTP 503, dilanjutkan respons 206 tanpa perintah pengguna. Saat tombol Batalkan ditekan, tugas berubah menjadi Dibatalkan dan tidak ada berkas hasil. Setelah proses instrumentasi dihentikan dan aplikasi dibuka lagi, entri uji terlihat Dijeda. Ketahanan status setelah proses dihentikan masih perlu diperbaiki.
+
+Pada emulator Android 16 API 36 x86_64, kedua APK juga lulus satu putaran membuka keyboard, navigasi dan kembali tanpa catatan ANR atau crash pada proses Bento dan tanpa bingkai hitam pada sampel. TotalTime aktivitas Lengkap 18.341 ms dan Ringan 4.575 ms saat emulator sibuk. Waktu ini tidak mengukur kesiapan seluruh isi WebView. Google Play Services dan Play Store mengalami ANR pada emulator tersebut.
+
+Saat ADB mengirim teks tepat setelah mengetuk kolom, kata bento menjadi beento pada Lengkap dan ebento pada Ringan. Setelah keyboard siap, UI Automator membaca kembali https://example.org/Musik-123.mp3 secara persis pada kedua varian. Penyebab input awal belum terisolasi. Pengujian perangkat ARM fisik masih diperlukan.
 
 ## Pemeriksaan Android 0.7.0
 
