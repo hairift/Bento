@@ -2,17 +2,17 @@ area,feature,priority,original,clone,notes
 Platform,TikTok,must,yes,partial,Video dan foto JPEG teruji pada Android dan komputer
 Platform,Instagram,must,yes,partial,Video dengan audio pada satu tautan berbagi. Contoh kedua ditolak HTTP 401
 Platform,YouTube,must,yes,partial,WebM 634 detik dengan AV1 dan Opus memakai yt-dlp 2026.12.12
-Platform,Twitter atau X,must,yes,partial,MP4 324 detik dengan H.264 dan AAC
+Platform,Twitter atau X,must,yes,partial,MP4 324 detik di komputer. Video NASA terbaca di Android API 31
 Platform,Spotify,must,yes,partial,Katalog satu lagu saja
 Platform,Apple Music,must,yes,partial,Katalog 21 lagu saja
-Platform,SoundCloud,must,yes,partial,M4A 143 detik teruji
+Platform,SoundCloud,must,yes,partial,M4A 143 detik di komputer. Audio terbaca di Android API 31
 Platform,Pinterest,must,yes,partial,MP4 57 detik teruji
-Platform,Facebook,must,yes,partial,MP4 44 detik teruji
+Platform,Facebook,must,yes,partial,MP4 44 detik di komputer. Video CNN terbaca di Android. Contoh utama gagal
 Platform,Threads,must,yes,partial,JPG 21102 byte terunduh. Bisa berupa pratinjau
 Platform,Bandcamp,must,yes,partial,Dua MP3 album CC0 terbaca di Android 0.7.1 dan komputer. Tidak semua album menyediakan MP3 publik
 Platform,Pixiv,must,yes,partial,Enam PNG asli dari posting publik dan PDF enam halaman. Ugoira MP4 belum diuji
 Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
-Platform,Douyin,must,yes,partial,Video halaman berbagi teruji di komputer dengan audio AAC dan tanda air
+Platform,Douyin,must,yes,partial,Video halaman berbagi 4076253 byte di Android dan komputer
 Platform,RedNote,must,yes,partial,Galeri web dan CLI menghasilkan 13 WebP serta PDF 13 halaman. Android menghasilkan 13 JPEG. Video belum teruji
 Platform,Weibo,must,yes,partial,Foto 1334 x 750 dari posting terverifikasi dua kali. Video belum terverifikasi
 Platform,Reddit,must,yes,partial,JPG 5500 x 5500 melalui sematan posting. HLS diuji dengan contoh buatan
@@ -51,13 +51,13 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Kedua varian 0.7.1 diuji pada API 31 dan API 36. Uji transfer dilakukan pada API 31. Input cepat di API 36 belum konsisten. ARM fisik belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian 0.8.0 diuji pada API 31 dan API 36. Uji transfer dilakukan pada API 31. Input cepat di API 36 belum konsisten. ARM fisik belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
 Aplikasi,Diagnostik seluruh layanan,must,yes,yes,Web melaporkan status HTTP nyata untuk 18 situs melalui server lokal. Android memakai permintaan native
 Aplikasi,Sebelas bahasa dan RTL,must,yes,partial,Sebelas pilihan bahasa pada navigasi dan alat utama. Sebagian pesan tetap berbahasa Indonesia
-Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,Prarilis 0.5.1 terdeteksi di web dan tautan APK diuji. Belum ada uji pembaruan produksi pada perangkat
+Aplikasi,Pembaruan APK dan catatan lokal,must,yes,partial,Prarilis 0.8.0 terdeteksi di web dan tautan APK diuji. Belum ada uji pembaruan produksi pada perangkat
 Aplikasi,Tanpa akun iklan dan pelacakan aplikasi,must,yes,yes,Layanan lokal tanpa akun
 CLI,Unduh URL dan MP3,must,yes,yes,Unduhan URL diuji. MP3 memakai FFmpeg
 CLI,Album ke PDF dengan -p,must,yes,yes,CLI menggabungkan satu album Pixiv dari enam halaman. Karusel lainnya belum diuji

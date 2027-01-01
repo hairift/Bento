@@ -8,6 +8,10 @@ Pada emulator Android 12 API 31, 12 dari 18 contoh menghasilkan media terbaca de
 
 Setelah dua respons 503, transfer uji dilanjutkan otomatis. Pembatalan dari notifikasi tetap tercatat setelah aplikasi dibuka ulang. Sebanyak 65 tes Node dan tes pemulihan JVM lulus. Pemeriksa pembaruan web mengenali prarilis 0.8.0 langsung dari GitHub.
 
+Pada emulator API 31 dan 36, kedua varian lulus satu putaran navigasi tanpa ANR atau crash proses Bento dan tanpa bingkai hitam pada sampel. Uji pertama API 36 kehilangan fokus karena dialog ANR Pixel Launcher dan System UI. Saat uji diulang, waktu pembukaan aktivitas tercatat 4.468 ms untuk Lengkap dan 5.257 ms untuk Ringan. Angka ini tidak mengukur kesiapan seluruh halaman.
+
+Pada kedua varian API 36, input otomatis ADB segera setelah fokus menghasilkan `beento` saat mengirim `bento`. Pada Lengkap, tautan uji terbaca utuh setelah keyboard siap. Periksa tautan sebelum menekan Analisis. Pengujian 18 layanan dilakukan pada API 31.
+
 Penanda dibaca kini disimpan per entri. Uji Chromium memverifikasi pilihan jamak, penyimpanan setelah muat ulang dan unduhan yang baru selesai. Saat migrasi, riwayat lama dianggap belum dibaca. Pembersihan mencakup dokumen dalam folder pilihan jika izin baca masih ada, folder tersedia dan penyedia mengonfirmasi hasil kosong. Kartu SD fisik belum diuji.
 
 Di komputer, video Douyin menghasilkan MP4 H.264 dengan audio AAC, 720 × 1280, durasi 19,735 detik dan ukuran 4.076.253 byte. Hasil di komputer tidak dihitung sebagai keberhasilan Android.
