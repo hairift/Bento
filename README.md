@@ -9,7 +9,7 @@
 | Pilih varian | Ukuran | Kegunaan |
 | --- | ---: | --- |
 | [Unduh Lengkap 0.10.0](https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-lengkap-debug.apk) | 210 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
-| [Unduh Ringan 0.10.0](https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
+| [Unduh Ringan 0.10.0](https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-ringan-debug.apk) | 4,6 MB | Menyimpan berkas dari tautan langsung |
 
 Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.10.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.10.0/SHA256SUMS-0.10.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.10.0/LISENSI-KOMPONEN-0.10.0.txt)
 

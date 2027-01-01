@@ -36,6 +36,8 @@ Pada emulator x86_64 1080 × 2340, APK Lengkap awal mengalami ANR saat menyentuh
 
 Pada pengujian akhir dengan BENTO_UJI_INPUT=1, kedua varian menerima teks bento dengan tepat. Masing-masing lulus satu putaran membuka keyboard, Alat, Beranda, keluar dan kembali tanpa ANR atau crash proses Bento dan tanpa layar hitam pada sampel. Waktu pembukaan aktivitas adalah 6.547 ms untuk Lengkap dan 8.175 ms untuk Ringan. Waktu ini tidak mengukur kesiapan seluruh isi. Gangguan sistem termasuk ANR Pixel Launcher terjadi pada pengujian awal. Perangkat ARM fisik belum diuji.
 
+Pada APK akhir 0.10.0 di API 36, pengujian Weibo dari Beranda menghasilkan foto 174.376 byte. Uji terpisah melalui dialog penerimaan tautan berkas menghasilkan satu MP3 CC0 dengan ukuran 39.868 byte. Keduanya terbaca oleh Android. Pengujian ini tidak mencakup unduhan musik dari katalog atau transfer melalui situs pihak ketiga.
+
 [Bukti input Lengkap](android/input-lengkap-api36.png) · [Bukti input Ringan](android/input-ringan-api36.png)
 
 ## Android Lengkap 0.9.0
