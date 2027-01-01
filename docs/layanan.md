@@ -1,5 +1,37 @@
 # Hasil uji 18 layanan
 
+## Android Lengkap 0.9.0
+
+**14 dari 18** contoh menghasilkan berkas yang terbaca pada emulator Android 12 API 31 x86_64. Uji memakai Beranda dan satu kali tekan Unduh ketika pilihan tersedia, tanpa menekan Coba lagi. Pemulihan jaringan otomatis tetap aktif. Pemeriksaan mencakup dimensi gambar atau aliran audio dan video, tanpa memutar seluruh berkas. Hasil satu contoh tidak menjamin seluruh unggahan dapat diakses.
+
+| Layanan | Hasil | Berkas terbaca | Jumlah byte |
+| --- | --- | ---: | ---: |
+| TikTok | Terbaca | 1 | 783.065 |
+| Instagram | Terbaca | 1 | 763.442 |
+| YouTube | Terbaca | 1 | 1.980.660 |
+| Twitter | Terbaca | 1 | 1.386.503 |
+| SoundCloud | Terbaca | 1 | 1.744.152 |
+| Pinterest | Terbaca | 1 | 3.236.861 |
+| Facebook | Terbaca | 1 | 1.481.322 |
+| Bandcamp | Terbaca | 2 | 9.009.943 |
+| Pixiv | Terbaca | 6 | 503.926 |
+| Bilibili | Terbaca | 1 | 38.026.157 |
+| Douyin | Terbaca | 1 | 4.076.253 |
+| RedNote | Terbaca | 13 | 5.496.295 |
+| Reddit | Terbaca | 1 | 2.699.234 |
+| Spotify | Hanya katalog | - | - |
+| Apple | Hanya katalog | - | - |
+| Weibo | Gagal saat analisis | - | - |
+| Threads | Terbaca | 1 | 92.249 |
+| TeraBox | Gagal saat analisis | - | - |
+
+- X memakai [video NASA](https://twitter.com/NASA/status/1592772202289430528) dan Facebook memakai [video CNN](https://www.facebook.com/cnn/videos/10155529876156509/). Tautan Facebook pertama versi sebelumnya berbeda.
+- Foto Threads berukuran 2560 × 1440. Hash SHA-256 gambar yang diperiksa cocok dengan foto tunggal pada sematan resmi. Hasil ini hanya mencakup foto.
+- Data contoh Weibo tidak menghasilkan foto di Android. TeraBox tidak memberikan tautan unduhan yang dapat digunakan pada contoh uji. Pembaca data kedua layanan lulus uji masukan buatan.
+- Informasi Spotify dan Apple Music dapat diekspor sebagai teks. Untuk mendengarkan secara luring, ikuti panduan [Spotify](https://support.spotify.com/us/article/listen-offline/) atau [Apple Music](https://support.apple.com/en-us/118288).
+- Kedua varian lulus satu putaran input dan navigasi API 31 tanpa ANR atau crash pada log proses Bento maupun layar hitam pada sampel. Waktu pembukaan aktivitas Lengkap 575 ms dan Ringan 392 ms.
+- Semua 68 tes Node lulus. Uji pembaruan CLI dari arsip 0.8.0 ke 0.9.0 menggunakan respons GitHub simulasi dan pemasangan npm terpisah.
+
 ## Android Lengkap 0.8.0
 
 Pada emulator Android 12 API 31 x86_64, **12 dari 18** contoh menghasilkan media terbaca. Pengujian menjalankan Beranda di APK Lengkap, memilih kualitas rendah bila tersedia dan menekan Unduh satu kali. Tidak ada percobaan ulang manual. Bento bisa memulihkan koneksi secara otomatis. Android memeriksa dimensi gambar atau keberadaan aliran media tanpa memutar seluruh berkas. Satu contoh tidak mewakili semua tautan di platform itu.
