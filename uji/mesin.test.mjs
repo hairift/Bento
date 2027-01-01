@@ -9,7 +9,7 @@ test("Berkas selesai identik dan nomor tidak dipakai ulang", async () => {
   const direktori = mkdtempSync(join(tmpdir(), "uji-bento-"));
   process.env.BENTO_DIR = direktori;
   const { tambah, aksi, berkas, folder, tutup, baca } =
-    await import("../mesin.mjs");
+    await import("../src/mesin.mjs");
   const asli = Buffer.alloc(64000, 7);
   let server = createServer((req, res) => {
     res.writeHead(200, {

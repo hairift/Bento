@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 0.9.0
+
+- Kenali foto tunggal di sematan Threads dan tautan media publik dari halaman berbagi TeraBox.
+- Periksa foto Weibo melalui data unggahan publik di Android.
+- Simpan informasi lagu Spotify dan Apple Music ke berkas teks di web atau Android.
+- Jalankan CLI dengan `node src/cli.mjs`. Perintah `npm start` dan `bento` tetap sama.
+
 ## 0.5.2 - Pengembangan
 
 - Memperbaiki nomor versi di bilah samping dan pengaturan agar keduanya mengikuti versi paket.
@@ -55,4 +62,4 @@
 - Menambahkan antrean, galeri, riwayat, favorit dan alat media.
 - Menggunakan SQLite untuk berbagi riwayat antara web dan terminal.
 
-Belum diterbitkan. Lihat [matriks fitur](replica/features.csv) untuk batas setiap fungsi.
+Catatan pengembangan awal.

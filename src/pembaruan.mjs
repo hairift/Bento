@@ -45,7 +45,7 @@ export async function pasangPaket(paket, isi, pasang) {
 }
 export async function perbarui() {
   const { version } = JSON.parse(
-    await readFile(new URL("./package.json", import.meta.url), "utf8"),
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
   );
   const r = await fetch(
     "https://api.github.com/repos/hairift/Bento/releases/latest",

@@ -4,7 +4,7 @@ Gunakan nama variabel, dokumentasi dan komentar berbahasa Indonesia. Pertahankan
 
 ## Lingkungan
 
-Gunakan Node.js 22.13+, npm, yt-dlp dan FFmpeg dari PATH. Jalankan `npm ci` dari akar proyek. Skrip `siapkan.mjs` menyiapkan ikon, font, pustaka PDF dan ikon Android. Folder vendor dihasilkan ulang dari lockfile.
+Gunakan Node.js 22.13+, npm, yt-dlp dan FFmpeg dari PATH. Jalankan `npm ci` dari akar proyek. Skrip `src/siapkan.mjs` menyiapkan ikon, font, pustaka PDF dan ikon Android. Folder vendor dihasilkan ulang dari lockfile.
 
 ## Android dari PowerShell
 
@@ -25,11 +25,11 @@ Jalankan `npm test`. Uji mesin membuka server loopback sementara dan membandingk
 ## Struktur
 
 - `web/` berisi tampilan, navigasi, tema, logika nama dan alat.
-- `server.mjs` menangani HTTP lokal, streaming dengan byte range dan konversi.
-- `mesin.mjs` mengatur SQLite, proses eksternal dan antrean.
-- `cli.mjs` membaca argumen dan perintah interaktif.
+- `src/server.mjs` menangani HTTP lokal, streaming dengan byte range dan konversi.
+- `src/mesin.mjs` mengatur SQLite, proses eksternal dan antrean.
+- `src/cli.mjs` membaca argumen dan perintah interaktif.
 - `android/src/main/` berisi WebView, penghubung Java, notifikasi dan layanan unduh. Folder ringan dan lengkap memilih mesin saat kompilasi.
-- `replica/` berisi inventaris pekerjaan dan hasil perbandingan.
+- `uji/` berisi pengujian otomatis dan catatan verifikasi.
 
 Jangan masukkan kunci, cookie, tautan privat, berkas media pribadi atau kode sumber proyek acuan ke dalam commit.
 

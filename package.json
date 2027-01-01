@@ -1,10 +1,10 @@
 {
   "name": "@hairift/bento",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Pengunduh dan pengolah media lokal",
   "files": [
-    "*.mjs",
-    "rednote.py",
+    "src/*.mjs",
+    "src/rednote.py",
     "web/*.mjs",
     "web/*.html",
     "web/*.svg",
@@ -14,8 +14,8 @@
     "PRIVACY.md"
   ],
   "scripts": {
-    "start": "node server.mjs",
-    "postinstall": "node siapkan.mjs",
+    "start": "node src/server.mjs",
+    "postinstall": "node src/siapkan.mjs",
     "test": "node --test uji/*.test.mjs"
   },
   "repository": {
@@ -41,7 +41,7 @@
     "prettier": "^3.10.3"
   },
   "bin": {
-    "bento": "cli.mjs"
+    "bento": "src/cli.mjs"
   },
   "engines": {
     "node": ">=22.13"

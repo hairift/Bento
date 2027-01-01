@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createServer } from "node:http";
-import { unduhKumpulan, fotoPublik } from "../kumpulan.mjs";
+import { unduhKumpulan, fotoPublik } from "../src/kumpulan.mjs";
 test("Foto dari domain lain tidak dialihkan ke pengunduh paralel", () => {
   const foto = "https://pbs.twimg.com/gambar.jpg";
   assert.ok(fotoPublik([foto, "https://i.pinimg.com/contoh.png"]));

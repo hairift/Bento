@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-import { susunFoto } from "./web/rednote.mjs";
+import { susunFoto } from "../web/rednote.mjs";
 export { susunFoto };
 
 const sementara = new Map();

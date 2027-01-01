@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { denganSesi } from "../sesi.mjs";
+import { denganSesi } from "../src/sesi.mjs";
 test("Sesi tidak digunakan pada domain lain atau tanpa pilihan eksplisit", async () => {
   for (const url of [
     "https://reddit.com.example.org",

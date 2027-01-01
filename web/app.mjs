@@ -1,3 +1,4 @@
+import { bacaThreads, fotoWeibo } from "./sematan.mjs";
 import { halamanDouyin, videoDouyin } from "./douyin.mjs";
 import { albumBandcamp } from "./bandcamp.mjs";
 import { alamatRedNote, bacaRedNote } from "./rednote.mjs";
@@ -220,6 +221,29 @@ kolom.onkeydown = (e) => {
     $("#masuk").requestSubmit();
   }
 };
+function simpanKatalog(data, url) {
+  const sumber = new URL(url);
+  const lagu = sumber.searchParams.get("i");
+  sumber.hash = "";
+  sumber.search = "";
+  if (penyedia(url) === "Apple" && /^\d+$/.test(lagu)) sumber.searchParams.set("i", lagu);
+  const isi = [data.judul, sumber.href, "", ...(data.lagu || []).map((nama, i) => (i + 1) + ". " + nama)].join("\n");
+  const berkas = new Blob([isi], {type: "text/plain;charset=utf-8"});
+  const nama = "Bento-" + penyedia(url) + ".txt";
+  if (ponsel) {
+    const pembaca = new FileReader();
+    pembaca.onload = () => Android.simpan(nama, pembaca.result.split(",")[1]);
+    pembaca.onerror = () => pesan("Info lagu gagal disimpan.");
+    pembaca.readAsDataURL(berkas);
+  } else {
+    const a = document.createElement("a");
+    a.download = nama;
+    a.href = URL.createObjectURL(berkas);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+}
+
 window.bagikan = (s) => {
   if (dialog.open) dialog.close();
   pindah(0);
@@ -292,7 +316,24 @@ $("#masuk").onsubmit = async (e) => {
             data = ringkas(await api("analisis", { url, foto }));
           }
         } else if (ponsel && ["Threads", "TeraBox"].includes(penyedia(url))) {
-          data = sumberPublik((await api("baca", { url })).html, url);
+          const halaman = await api("baca", { url });
+          data = penyedia(url) === "Threads" && await bacaThreads(halaman.url,
+            async url => (await api("baca", {url})).html);
+          if (!data) data = sumberPublik(halaman.html, url);
+        } else if (ponsel && !ringan && penyedia(url) === "Weibo" &&
+            /^\/(?:detail|status)\/\d+\/?$/.test(new URL(url).pathname)) {
+          const id = new URL(url).pathname.split("/")[2];
+          try {
+            const hasil = await api("baca", {url:"https://weibo.com/ajax/statuses/show?id=" + id + "&isGetLongText=true"});
+            data = fotoWeibo(url, JSON.parse(hasil.html));
+          } catch {}
+          if (!data) {
+            try {
+              data = sumberPublik((await api("baca", {url})).html, url);
+            } catch {
+              data = ringkas(await api("analisis", {url, foto}));
+            }
+          }
         } else {
           try {
             data = await api("analisis", { url, foto });
@@ -324,6 +365,10 @@ $("#masuk").onsubmit = async (e) => {
             '</div><a target="_blank" rel="noopener" href="' +
             aman(url) +
             '">Buka sumber</a>';
+          const ekspor = document.createElement("button");
+          ekspor.textContent = "Simpan info lagu";
+          ekspor.onclick = () => simpanKatalog(data, url);
+          el.querySelector(".isi").append(ekspor);
           return;
         }
         el.innerHTML =

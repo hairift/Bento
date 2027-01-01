@@ -1,10 +1,10 @@
-import { agenSeluler } from "./web/douyin.mjs";
+import { agenSeluler } from "../web/douyin.mjs";
 import { open, stat, rename, rm } from "node:fs/promises";
 import { createReadStream, createWriteStream } from "node:fs";
 import { join, basename } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createHash } from "node:crypto";
-import { ukuran } from "./web/inti.mjs";
+import { ukuran } from "../web/inti.mjs";
 
 const ekstensi = {
   "image/png": "png",

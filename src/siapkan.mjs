@@ -1,5 +1,5 @@
-import { situs } from "./web/profil.mjs";
-import { tujuanUji } from "./web/diagnostik.mjs";
+import { situs } from "../web/profil.mjs";
+import { tujuanUji } from "../web/diagnostik.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";

@@ -9,8 +9,8 @@ import { PDFDocument } from "pdf-lib";
 test("Dua foto dari server lokal menjadi PDF dua halaman", async () => {
   let lokasi = mkdtempSync(join(tmpdir(), "foto-bento-"));
   process.env.BENTO_DIR = lokasi;
-  const { tambah, tutup } = await import("../mesin.mjs");
-  const { gabung } = await import("../album.mjs");
+  const { tambah, tutup } = await import("../src/mesin.mjs");
+  const { gabung } = await import("../src/album.mjs");
   let foto = readFileSync("android/src/main/res/drawable/bento.png");
   let server = createServer((req, res) => {
     res.setHeader("Content-Type", "image/png");

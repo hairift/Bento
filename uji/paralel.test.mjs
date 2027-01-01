@@ -33,7 +33,7 @@ test("CLI -p mengunduh tiga foto serentak, melaporkan kemajuan dan membuat tiga 
     );
     const hasil = await promisify(execFile)(
       process.execPath,
-      ["cli.mjs", ...foto, "-p"],
+      ["src/cli.mjs", ...foto, "-p"],
       {
         env: { ...process.env, BENTO_DIR: folder },
         timeout: 45000,
@@ -50,7 +50,7 @@ test("CLI -p mengunduh tiga foto serentak, melaporkan kemajuan dan membuat tiga 
     const dokumen = await PDFDocument.load(await readFile(join(akar, pdf[0])));
     assert.equal(dokumen.getPageCount(), 3);
     const perintah = (...nomor) =>
-      promisify(execFile)(process.execPath, ["cli.mjs", "/pdf", ...nomor], {
+      promisify(execFile)(process.execPath, ["src/cli.mjs", "/pdf", ...nomor], {
         env: { ...process.env, BENTO_DIR: folder },
         windowsHide: true,
       });

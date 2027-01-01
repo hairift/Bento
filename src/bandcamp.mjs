@@ -1,5 +1,5 @@
 import { unduhKumpulan } from "./kumpulan.mjs";
-import { daftarLagu } from "./web/bandcamp.mjs";
+import { daftarLagu } from "../web/bandcamp.mjs";
 export { daftarLagu };
 export async function bandcamp(url, signal) {
   const r = await fetch(url, { signal, redirect: "error" });

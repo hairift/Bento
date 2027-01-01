@@ -1,7 +1,7 @@
 import { copyFile, chmod, mkdtemp, rm } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { tmpdir } from "node:os";
-import { penyedia } from "./web/penyedia.mjs";
+import { penyedia } from "../web/penyedia.mjs";
 
 // Gunakan berkas sesi yang disediakan pemilik untuk satu layanan saja.
 // Mesin dapat menulis ulang cookie sehingga berkas sumber perlu dipisahkan.

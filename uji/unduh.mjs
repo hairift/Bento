@@ -9,7 +9,7 @@ if (!process.env.BENTO_DIR)
   throw Error("Atur BENTO_DIR ke direktori uji terpisah");
 mkdirSync(process.env.BENTO_DIR, { recursive: true });
 const { analisis, tambah, aksi, folder, berkas, tutup } =
-  await import("../mesin.mjs");
+  await import("../src/mesin.mjs");
 const laporan = {};
 const antre = Object.keys(contoh).filter(
   (k) => process.argv.length === 2 || process.argv.slice(2).includes(k),

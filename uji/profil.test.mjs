@@ -50,7 +50,7 @@ test("Statistik profil hanya berasal dari pengguna yang diminta", async () => {
 test("Konfigurasi CLI bertahan dan batas yang salah ditolak", () => {
   const folder = mkdtempSync(join(tmpdir(), "bento-cli-"));
   const jalankan = (...opsi) =>
-    spawnSync(process.execPath, ["cli.mjs", "/config", ...opsi], {
+    spawnSync(process.execPath, ["src/cli.mjs", "/config", ...opsi], {
       encoding: "utf8",
       env: { ...process.env, BENTO_DIR: folder },
     });

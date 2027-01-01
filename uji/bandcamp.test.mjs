@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daftarLagu } from "../bandcamp.mjs";
+import { daftarLagu } from "../src/bandcamp.mjs";
 test("Bandcamp hanya menyertakan lagu yang dibagikan lewat CDN resmi", () => {
   const lagu = [
     "https://t4.bcbits.com/lagu",

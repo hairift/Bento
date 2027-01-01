@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // Pengujian integrasi dengan dua arsip asli dan respons GitHub simulasi.
 // Semua pemasangan memakai prefix npm sementara. Tidak menyentuh CLI global pengguna.
 import { execFile } from "node:child_process";
@@ -43,7 +44,7 @@ try {
   );
   const awal = await versi();
   const { perbarui } = await import(
-    pathToFileURL(join(paket, "pembaruan.mjs"))
+    pathToFileURL(join(paket, existsSync(join(paket, "src/pembaruan.mjs")) ? "src/pembaruan.mjs" : "pembaruan.mjs"))
   );
   const target = JSON.parse(
     await readFile(new URL("../package.json", import.meta.url), "utf8"),
@@ -79,7 +80,7 @@ try {
   assert.equal(await versi(), target);
   const hasil = await jalankan(
     process.execPath,
-    [join(paket, "cli.mjs"), "/stats"],
+    [join(paket, "src/cli.mjs"), "/stats"],
     { windowsHide: true },
   );
   assert.match(hasil.stdout, /0 entri, 0 selesai/);

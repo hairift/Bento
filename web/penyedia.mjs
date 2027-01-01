@@ -1,3 +1,4 @@
+import { berkasTeraBox } from "./sematan.mjs";
 import { batasWaktu } from "./kompatibilitas.mjs";
 import { berkasPublik, mediaTerstruktur } from "./media-publik.mjs";
 export const layanan = {
@@ -106,6 +107,10 @@ export function metadata(html) {
   return nilai;
 }
 export function sumberPublik(html, url) {
+  if (penyedia(url) === "TeraBox") {
+    const data = berkasTeraBox(html);
+    if (data) return data;
+  }
   let nilai = metadata(html);
   const judul =
     nilai["og:title"] || html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];

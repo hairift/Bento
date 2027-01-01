@@ -1,5 +1,6 @@
-import { agenSeluler, halamanDouyin, videoDouyin } from "./web/douyin.mjs";
-import { albumTikTok, cekTikTok } from "./web/tiktok.mjs";
+import { bacaThreads } from "../web/sematan.mjs";
+import { agenSeluler, halamanDouyin, videoDouyin } from "../web/douyin.mjs";
+import { albumTikTok, cekTikTok } from "../web/tiktok.mjs";
 
 const albumSementara = new Map();
 async function bacaTikTok(url) {
@@ -38,8 +39,8 @@ import {
   bacaSematan,
   albumPixiv,
   halamanPixiv,
-} from "./web/posting.mjs";
-import { berkasPublik } from "./web/media-publik.mjs";
+} from "../web/posting.mjs";
+import { berkasPublik } from "../web/media-publik.mjs";
 import { fotoPublik, unduhKumpulan } from "./kumpulan.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { langsung, salin } from "./langsung.mjs";
@@ -48,13 +49,14 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { mkdirSync, existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { randomUUID, createHash } from "node:crypto";
-import { tautan, format, namaBerkas, ringkas } from "./web/inti.mjs";
+import { tautan, format, namaBerkas, ringkas } from "../web/inti.mjs";
 import { denganSesi } from "./sesi.mjs";
 import { bandcamp, unduhAlbum } from "./bandcamp.mjs";
-import { penyedia, katalog, informasi, sumberPublik } from "./web/penyedia.mjs";
+import { penyedia, katalog, informasi, sumberPublik } from "../web/penyedia.mjs";
 function programLokal(nama) {
   const lokasi = join(
     import.meta.dirname,
+    "..",
     ".venv",
     process.platform === "win32" ? "Scripts" : "bin",
     nama + (process.platform === "win32" ? ".exe" : ""),
@@ -235,6 +237,13 @@ async function ekstrak(url, foto) {
         sumber: r.url,
         langsung: true,
       };
+    }
+    if (situs === "Threads") {
+      const foto = await bacaThreads(r.url, async u => (await bacaSumber(u)).text());
+      if (foto) {
+        await r.body.cancel();
+        return foto;
+      }
     }
     return sumberPublik(await r.text(), url);
   }

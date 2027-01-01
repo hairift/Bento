@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { lebihBaru, pilihPaket, pasangPaket } from "../pembaruan.mjs";
+import { lebihBaru, pilihPaket, pasangPaket } from "../src/pembaruan.mjs";
 test("Pembaruan CLI menolak versi lebih lama dan alamat di luar rilis", () => {
   assert.equal(lebihBaru("0.10.0", "0.9.9"), true);
   assert.equal(lebihBaru("0.2.9", "0.3.0"), false);

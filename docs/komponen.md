@@ -1,7 +1,5 @@
 # Komponen dan distribusi
 
-Bento menggunakan inventaris publik [Mori](https://github.com/coflyn/Mori) sebagai acuan perilaku. Versi lokal yang diperiksa adalah 4.10.0. Lisensi acuan adalah GPLv3. Tidak ada berkas sumber, logo, terjemahan atau tangkapan layar acuan yang disalin ke distribusi Bento.
-
 Lisensi MIT pada akar repositori mencakup kontribusi asli Bento. Ini bukan jaminan bebas kewajiban terhadap komponen lain. Periksa dan sertakan semua pemberitahuan yang berlaku untuk artefak yang benar-benar didistribusikan.
 
 | Komponen | Kegunaan | Referensi |

@@ -3,7 +3,7 @@ import { gabung } from "./album.mjs";
 import { createInterface } from "node:readline/promises";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { rilis } from "./web/penyedia.mjs";
+import { rilis } from "../web/penyedia.mjs";
 import { DatabaseSync } from "node:sqlite";
 import {
   analisis,
@@ -14,7 +14,7 @@ import {
   folder,
   berkas,
 } from "./mesin.mjs";
-import { tautan } from "./web/inti.mjs";
+import { tautan } from "../web/inti.mjs";
 const db = new DatabaseSync(join(folder, ".bento.sqlite"));
 db.exec(
   "PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS cli(k TEXT PRIMARY KEY, v TEXT)",

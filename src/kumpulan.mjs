@@ -1,5 +1,5 @@
 import { salin } from "./langsung.mjs";
-import { namaBerkas } from "./web/inti.mjs";
+import { namaBerkas } from "../web/inti.mjs";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";

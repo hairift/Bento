@@ -1,5 +1,5 @@
-import { ukur } from "./web/diagnostik.mjs";
-import { cekProfil, rincianProfil } from "./web/profil.mjs";
+import { ukur } from "../web/diagnostik.mjs";
+import { cekProfil, rincianProfil } from "../web/profil.mjs";
 import { gabung } from "./album.mjs";
 import { createServer } from "node:http";
 import {
@@ -114,7 +114,7 @@ createServer(async (req, res) => {
       res.setHeader("Content-Type", "application/json");
       return res.end(JSON.stringify(hasil || {}));
     }
-    let lokasi = join(import.meta.dirname, "web", p === "/" ? "index.html" : p);
+    let lokasi = join(import.meta.dirname, "..", "web", p === "/" ? "index.html" : p);
     if (p.startsWith("/media/")) {
       let item = daftar.find((i) => i.id === p.split("/")[2]);
       let file = item && berkas(item).find((b) => b.alamat === p);

@@ -1,4 +1,4 @@
-import { analisis, tutup } from "../mesin.mjs";
+import { analisis, tutup } from "../src/mesin.mjs";
 import { writeFileSync } from "node:fs";
 import { contoh } from "./contoh.mjs";
 const antre = Object.entries(contoh).filter(

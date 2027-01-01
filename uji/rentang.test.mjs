@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { transfer, bagian } from "../rentang.mjs";
+import { transfer, bagian } from "../src/rentang.mjs";
 const ukuran = 10 * 1024 * 1024;
 test("Ambang 10 MiB dan pembagian tiga bagian tanpa celah", () => {
   assert.deepEqual(bagian(ukuran), [[0, ukuran - 1]]);

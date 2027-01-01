@@ -462,7 +462,9 @@ public class Utama extends Activity {
             int kode=sambungan.getResponseCode();
             if(kode>=300&&kode<400&&langkah<5&&sambungan.getHeaderField("Location")!=null){
                 java.net.URL lanjut=new java.net.URL(tujuan,sambungan.getHeaderField("Location"));
-                String domain=tiktok?"([a-z0-9-]+[.])*tiktok[.]com":"([a-z0-9-]+[.])*threads[.](com|net)";
+                String domain=host.matches("([a-z0-9-]+[.])*(terabox|teraboxapp|1024tera|teraboxlink)[.]com")
+                    ?"([a-z0-9-]+[.])*(terabox|teraboxapp|1024tera|teraboxlink)[.]com"
+                    :tiktok?"([a-z0-9-]+[.])*tiktok[.]com":"([a-z0-9-]+[.])*threads[.](com|net)";
                 if(host.matches(domain)&&lanjut.getHost().matches(domain)){
                     sambungan.disconnect();
                     return bacaPublik(lanjut,langkah+1);

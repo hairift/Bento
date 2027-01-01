@@ -12,7 +12,7 @@ import { once } from "node:events";
 test("Antrean menahan tugas ke-21 sampai slot tersedia", async () => {
   const folder = await mkdtemp(join(tmpdir(), "bento-batas-"));
   process.env.BENTO_DIR = folder;
-  const { tambah, tutup } = await import("../mesin.mjs");
+  const { tambah, tutup } = await import("../src/mesin.mjs");
   let puncak = 0,
     aktif = 0;
   const balasan = [];
@@ -87,7 +87,7 @@ test("CLI memulihkan transfer setelah proses pemilik berhenti", async () => {
     [
       "--input-type=module",
       "-e",
-      'import {tambah} from "./mesin.mjs";tambah({url:process.argv[1],judul:"pulih"})',
+      'import {tambah} from "./src/mesin.mjs";tambah({url:process.argv[1],judul:"pulih"})',
       url,
     ],
     { env, stdio: "ignore", windowsHide: true },
@@ -107,7 +107,7 @@ test("CLI memulihkan transfer setelah proses pemilik berhenti", async () => {
     const berhenti = once(anak, "exit");
     anak.kill();
     await berhenti;
-    await promisify(execFile)(process.execPath, ["cli.mjs", "/resume", "1"], {
+    await promisify(execFile)(process.execPath, ["src/cli.mjs", "/resume", "1"], {
       env,
       timeout: 30000,
       windowsHide: true,

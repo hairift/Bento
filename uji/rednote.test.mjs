@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { susunFoto, galeriRedNote } from "../rednote.mjs";
+import { susunFoto, galeriRedNote } from "../src/rednote.mjs";
 
 test("RedNote mengurutkan galeri dan menghapus salinan pada ujung karusel", () => {
   const halaman = [0, 1, 2].map((nomor) => ({
