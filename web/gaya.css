@@ -806,3 +806,10 @@ html:not([lang="id"]) .kotak {
   #alat { gap:16px; }
   #alat .pilih-media { gap:10px; }
 }
+
+.sumber-luar { display: grid; gap: 16px; padding: 12px 0 4px; overflow-wrap: anywhere; }
+.sumber-luar p { margin: 0; line-height: 1.55; }
+.sumber-luar input { width: 100%; margin-top: 8px; }
+.sumber-luar button, #hasil .pilih-sumber { min-height: 46px; }
+#hasil .pilih-sumber { display: block; margin-top: 12px; padding: 10px 14px; background: var(--muda); color: var(--aksen); }
+#hasil .baris:has(.pilih-sumber) { display: grid; grid-template-columns: minmax(0,1fr); }

@@ -28,6 +28,7 @@ final class Mesin {
     static void batal(String id){YoutubeDL.getInstance().destroyProcessById(id);}
     static String analisis(Context c,JSONObject data)throws Exception{
         siap(c);
+        if (data.optBoolean("galeriWeibo")) return GaleriWeibo.baca(c, Unduhan.url(data));
         YoutubeDLRequest minta=new YoutubeDLRequest(Unduhan.url(data));
         minta.addOption("-J").addOption("--flat-playlist").addOption("--socket-timeout","20");
         String mentah=YoutubeDL.getInstance().execute(minta).getOut();
@@ -52,13 +53,16 @@ final class Mesin {
         if(halaman!=null){
             java.util.regex.Matcher karya=java.util.regex.Pattern.compile("/artworks/([0-9]+)/?$").matcher(jalur);
             boolean tiktok=android.net.Uri.parse(Unduhan.url(x)).getHost().matches("([a-z0-9-]+[.])*tiktok[.]com");
+            boolean weibo=GaleriWeibo.cocok(Unduhan.url(x));
             boolean rednote=android.net.Uri.parse(Unduhan.url(x)).getHost().matches("(www[.])?(rednote|xiaohongshu)[.]com")
                 && jalur.matches("/(discovery/item|explore)/[a-f0-9]{24}/?");
-            if((rednote?halaman.length()>150:tiktok?halaman.length()>50:!karya.find()) || halaman.length()==0)throw new java.io.IOException("Karya tidak valid");
+            if((rednote?halaman.length()>150:(tiktok||weibo)?halaman.length()>50:!karya.find()) || halaman.length()==0)throw new java.io.IOException("Karya tidak valid");
             int jumlah=halaman.length();
             for(int i=0;i<jumlah;i++){
                 String alamat=halaman.getString(i);
-                if(rednote){
+                if(weibo){
+                    if(!GaleriWeibo.foto(alamat))throw new java.io.IOException("Alamat foto Weibo tidak sesuai");
+                }else if(rednote){
                     java.net.URL sumber=new java.net.URL(alamat);
                     if(!"https".equals(sumber.getProtocol())||sumber.getPort()!=-1||sumber.getUserInfo()!=null||
                        !sumber.getHost().matches("sns-[a-z0-9-]+[.](rednotecdn|xhscdn)[.]com"))

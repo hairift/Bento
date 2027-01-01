@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 0.10.0
+
+- Tambahkan mesin foto Weibo di APK Lengkap dengan pembatasan domain dan pemeriksaan jumlah foto.
+- Pilih sumber luar dari kartu Spotify, Apple Music atau pesan gagal TeraBox. Tautan disalin tanpa parameter pelacakan. Pengguna memutuskan apakah akan menempelkannya di situs.
+- Konfirmasi sumber dan nama berkas sebelum mengantrekan tautan unduh publik dari peramban.
+- Kurangi perubahan ukuran kolom tautan saat jumlah baris tetap.
+
 ## 0.9.0
 
 - Kenali foto tunggal di sematan Threads dan tautan media publik dari halaman berbagi TeraBox.

@@ -13,14 +13,14 @@ with sync_playwright() as mesin:
                 return rute.fulfill(status=404, json={})
             aset = []
             for varian in ["lengkap", "ringan"]:
-                nama = f"Bento-0.9.1-{varian}-debug.apk"
+                nama = f"Bento-0.10.1-{varian}-debug.apk"
                 aset.append(dict(
                     name=nama, state="uploaded", size=4100000,
                     digest="sha256:"+"e"*64,
-                    browser_download_url="https://github.com/hairift/Bento/releases/download/v0.9.1/"+nama,
+                    browser_download_url="https://github.com/hairift/Bento/releases/download/v0.10.1/"+nama,
                 ))
             rute.fulfill(json=[dict(
-                tag_name="v0.9.1", prerelease=True, assets=aset, body="<img src=x>"
+                tag_name="v0.10.1", prerelease=True, assets=aset, body="<img src=x>"
             )])
         tab.route("https://api.github.com/repos/hairift/Bento/releases*", tiruan)
         tab.route("https://api.github.com/repos/hairift/Bento/releases/latest", tiruan)
@@ -38,11 +38,11 @@ with sync_playwright() as mesin:
     print(judul, tab.locator("#rilis p").first.inner_text())
     assert tab.locator("#rilis img").count() == 0
     if langsung:
-        assert "0.9.0" in judul
+        assert "0.10.0" in judul
         assert "sudah memakai versi ini" in tab.locator("#rilis p").first.inner_text()
         tautan = tab.locator("#rilis a.utama").evaluate_all("daftar => daftar.map(a => a.href)")
         assert set(tautan) == {
-            f"https://github.com/hairift/Bento/releases/download/v0.9.0/Bento-0.9.0-{varian}-debug.apk"
+            f"https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-{varian}-debug.apk"
             for varian in ("ringan", "lengkap")
         }
     else:

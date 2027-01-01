@@ -90,6 +90,17 @@ public final class Peramban extends Activity {
         dasar.addView(web,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(dasar);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.setDownloadListener((url,agen,disposisi,tipe,ukuran)->{
+            Uri u=Uri.parse(url);
+            if(!publik(u) || !u.getHost().matches("(?i)[a-z0-9.-]+[.][a-z]{2,}") || u.getPort()!=-1 || url.length()>8192 || url.contains("\\") ||
+                (tipe!=null && !tipe.matches("(?i)(audio|video|image)/.*|application/(pdf|octet-stream)"))){
+                Toast.makeText(this,"Pilih berkas media HTTPS yang bisa diunduh langsung.",Toast.LENGTH_LONG).show();
+                return;
+            }
+            setResult(RESULT_OK,new Intent().putExtra("media",url).putExtra("berkas",true));
+            finish();
+        });
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -108,6 +119,12 @@ public final class Peramban extends Activity {
             }
             @Override public void onPageFinished(WebView v,String url){alamat.setText(url);}
         });
+        String tujuan=getIntent().getStringExtra("tujuan");
+        if(tujuan!=null){
+            alamat.setText(tujuan);
+            buka();
+            Toast.makeText(this,"Tautan disalin. Tempel hanya jika kamu setuju membagikannya.",Toast.LENGTH_LONG).show();
+        }
     }
     @Override public void onDestroy(){
         ((ViewGroup)web.getParent()).removeView(web);

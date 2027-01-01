@@ -8,6 +8,8 @@ Gunakan Node.js 22.13+, npm, yt-dlp dan FFmpeg dari PATH. Jalankan `npm ci` dari
 
 ## Android dari PowerShell
 
+Untuk varian Lengkap, siapkan Python 3.11 dan pip. Jika perlu, atur BENTO_PYTHON ke lokasi Python. Gradle mengunduh paket sumber Python yang tercatat di android/galeri.txt pada build pertama lalu memeriksa SHA-256.
+
 Pasang JDK 17, Android SDK Platform 36 dan Build Tools 36. Tentukan ANDROID_HOME. Setelah npm ci, jalankan
 
 ```powershell

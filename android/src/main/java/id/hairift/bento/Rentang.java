@@ -54,6 +54,8 @@ final class Rentang {
             java.util.regex.Matcher asal=java.util.regex.Pattern.compile("/([0-9]+)_p[0-9]+[.]").matcher(alamat.getPath());
             if(asal.find())k.setRequestProperty("Referer","https://www.pixiv.net/artworks/"+asal.group(1));
         }
+        if (alamat.getHost().endsWith(".sinaimg.cn") || alamat.getHost().endsWith(".weibocdn.com"))
+            k.setRequestProperty("Referer","https://weibo.com/");
         if ("aweme.snssdk.com".equals(alamat.getHost())){
             k.setRequestProperty("Referer","https://www.iesdouyin.com/");
             k.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");

@@ -12,8 +12,8 @@ android {
   testInstrumentationRunner 'id.hairift.bento.UjiLayanan'
   minSdk 29
   targetSdk 36
-  versionCode 12
-  versionName '0.9.0'
+  versionCode 13
+  versionName '0.10.0'
  }
  sourceSets.main.assets.srcDirs = ['../web']
  packaging { jniLibs.useLegacyPackaging = true }
@@ -27,7 +27,13 @@ dependencies {
 
 def folderMesin = layout.buildDirectory.dir('mesin/res')
 android.sourceSets.lengkap.res.srcDir(folderMesin)
+def siapkanGaleri = tasks.register('siapkanGaleri', Exec) {
+    inputs.files('galeri.py', 'galeri.txt')
+    outputs.file(folderMesin.map { it.file('raw/galeri') })
+    commandLine(System.getenv('BENTO_PYTHON') ?: (System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'), 'galeri.py')
+}
 def siapkanMesin = tasks.register('siapkanMesin') {
+    dependsOn(siapkanGaleri)
     doLast {
         def berkas = folderMesin.get().file('raw/ytdlp').asFile
         def cocok = { file ->

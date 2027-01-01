@@ -8,14 +8,14 @@
 
 | Pilih varian | Ukuran | Kegunaan |
 | --- | ---: | --- |
-| [Unduh Lengkap 0.9.0](https://github.com/hairift/Bento/releases/download/v0.9.0/Bento-0.9.0-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
-| [Unduh Ringan 0.9.0](https://github.com/hairift/Bento/releases/download/v0.9.0/Bento-0.9.0-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
+| [Unduh Lengkap 0.10.0](https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-lengkap-debug.apk) | 210 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
+| [Unduh Ringan 0.10.0](https://github.com/hairift/Bento/releases/download/v0.10.0/Bento-0.10.0-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
 
-Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.9.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.9.0/SHA256SUMS-0.9.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.9.0/LISENSI-KOMPONEN-0.9.0.txt)
+Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.10.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.10.0/SHA256SUMS-0.10.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.10.0/LISENSI-KOMPONEN-0.10.0.txt)
 
 [Lihat dialog konversi gambar](docs/web/konversi-060.png)
 
-**Status pengujian.** Bento 0.9.0 memeriksa foto utama di sematan Threads dan dapat menyimpan informasi lagu sebagai teks. Spotify dan Apple Music belum menyediakan unduhan audio melalui Bento. Akses bergantung pada jenis unggahan dan izin. [Uji 18 layanan](docs/layanan.md).
+**Status pengujian.** Bento 0.10.0 menyertakan pembaca foto Weibo di APK Lengkap. Untuk Spotify, Apple Music dan TeraBox, pilih sumber luar jika tersedia. Situs pihak ketiga bisa meminta verifikasi. Katalog dan pratinjau tidak dihitung sebagai berkas penuh. Akses bergantung pada jenis unggahan dan izin. [Uji 18 layanan](docs/layanan.md).
 
 Gunakan menu Cek pembaruan untuk melihat prarilis saat belum ada versi stabil.
 

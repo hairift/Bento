@@ -90,9 +90,15 @@ public final class UjiLayanan extends Instrumentation {
             }
             JSONArray sebelum=new JSONArray(Unduhan.daftar(c));
             String lama=sebelum.length()>0?sebelum.getJSONObject(0).getString("id"):"";
-            baca("window.bagikan("+JSONObject.quote(url)+")");
+            boolean kiriman = "berkas".equals(opsi.getString("uji"));
+            if(kiriman){
+                if(!"true".equals(baca("window.terimaBerkas("+JSONObject.quote(url)+");!!document.querySelector('#unduhLuar')")))
+                    throw new IllegalStateException();
+                baca("document.querySelector('#unduhLuar').click()");
+                hasil.putString("jenis","berkas");
+            }else baca("window.bagikan("+JSONObject.quote(url)+")");
             akhir=SystemClock.elapsedRealtime()+180000;
-            while(SystemClock.elapsedRealtime()<akhir){
+            while(!kiriman && SystemClock.elapsedRealtime()<akhir){
                 Thread.sleep(600);
                 String status=baca("(()=>{const e=document.querySelector('#hasil .baris');if(!e)return '';"+
                     "if(e.classList.contains('kendala'))return 'gagal';"+

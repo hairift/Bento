@@ -387,7 +387,8 @@ public class Utama extends Activity {
     @Override protected void onActivityResult(int kode,int hasil,Intent data){
         super.onActivityResult(kode,hasil,data);
         if(kode==10&&hasil==RESULT_OK&&data!=null&&siap&&layar!=null){
-            layar.evaluateJavascript("bagikan("+JSONObject.quote(data.getStringExtra("media"))+")",null);
+            String metode=data.getBooleanExtra("berkas",false)?"terimaBerkas":"bagikan";
+            layar.evaluateJavascript(metode+"("+JSONObject.quote(data.getStringExtra("media"))+")",null);
         }
         if(kode==9&&hasil==RESULT_OK&&data!=null&&data.getData()!=null){
             try{
@@ -555,6 +556,21 @@ public class Utama extends Activity {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(lihat);
         }catch(Exception e){pesan("Tidak ada aplikasi yang dapat membuka berkas ini.");}
+    }
+    @JavascriptInterface public void bukaPenyedia(String host,String tautan){
+        if (ringan() || tautan.length()>2048 || !tautan.startsWith("https://")) return;
+        String tujuan;
+        switch(host){
+            case "spotidown.app": case "spotimate.app": case "aplmate.com":
+                tujuan="https://"+host+"/";
+                break;
+            case "sechno.com": tujuan="https://sechno.com/tools/terabox-downloader-online"; break;
+            default: return;
+        }
+        runOnUiThread(()->{
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Tautan Bento",tautan));
+            startActivityForResult(new Intent(this,Peramban.class).putExtra("tujuan",tujuan),10);
+        });
     }
     @JavascriptInterface public void peramban(){
         runOnUiThread(()->startActivityForResult(new Intent(this,Peramban.class),10));

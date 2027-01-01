@@ -213,14 +213,73 @@ $("#tempel").onclick = async () => {
     pesan("Izinkan akses papan klip atau tempel secara manual.");
   }
 };
-kolom.oninput = () =>
-  (kolom.rows = Math.min(4, kolom.value.split("\n").length));
+kolom.oninput = () => {
+  const baris = Math.min(4, kolom.value.split("\n").length);
+  if (kolom.rows !== baris) kolom.rows = baris;
+};
 kolom.onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     $("#masuk").requestSubmit();
   }
 };
+function pilihanSumber(el, url) {
+  const situs = penyedia(url);
+  const daftar = {
+    Spotify: ["spotidown.app", "spotimate.app"],
+    Apple: ["aplmate.com"],
+    TeraBox: ["sechno.com"],
+  }[situs];
+  if (!daftar || !ponsel?.bukaPenyedia || ringan) return;
+  const pilihan = document.createElement("button");
+  pilihan.type = "button";
+  pilihan.className = "pilih-sumber";
+  pilihan.textContent = "Pilih sumber unduhan";
+  pilihan.onclick = () => {
+    buka("Pilih sumber unduhan", '<div class="sumber-luar"><p>Gunakan hanya untuk media milikmu atau yang boleh kamu unduh.</p>' +
+      '<p>Bento akan menyalin tautan dan membuka situs pihak ketiga. Tempel di sana jika kamu setuju membagikannya. Jangan kirim tautan privat, kata sandi, atau kode akses.</p>' +
+      daftar.map(host => '<button type="button" class="utama">' + host + '</button>').join("") +
+      '<small>Jika situs menyediakan berkas publik, pilih unduh di sana dan konfirmasi penyimpanan di Bento. Beberapa situs meminta verifikasi.</small></div>');
+    document.querySelectorAll(".sumber-luar button").forEach((tombol,i) => {
+      tombol.onclick = () => {
+        const u = new URL(url);
+        if (u.username || u.password || u.protocol !== "https:") return pesan("Gunakan tautan HTTPS publik.");
+        if (situs === "TeraBox" && !/^\/s\/[a-zA-Z0-9_-]+\/?$/.test(u.pathname)) return pesan("Gunakan tautan berbagi publik /s/.");
+        const id = u.searchParams.get("i");
+        u.hash = u.search = "";
+        if (situs === "Apple" && /^\d+$/.test(id)) u.searchParams.set("i",id);
+        ponsel.bukaPenyedia(daftar[i],u.href);
+        dialog.close();
+      };
+    });
+  };
+  el.querySelector(".isi").append(pilihan);
+}
+
+window.terimaBerkas = (url) => {
+  const alamat = new URL(url);
+  if (alamat.protocol !== "https:" || alamat.username || alamat.password) return;
+  buka("Simpan media", '<div class="sumber-luar"><p>Sumber berkas<br><b>' + aman(alamat.hostname) +
+    '</b></p><label>Nama berkas<input id="namaLuar" maxlength="90" value="Media Bento"></label>' +
+    '<small>Hanya unduh media yang diizinkan. Tautan publik dapat kedaluwarsa.</small>' +
+    '<button class="utama" id="unduhLuar">Simpan di Bento</button></div>');
+  $("#unduhLuar").onclick = async e => {
+    const tombol = e.currentTarget;
+    tombol.disabled = true;
+    const judul = $("#namaLuar").value.trim() || "Media Bento";
+    try {
+      await api("tambah", {url, sumber:url, judul, kualitas:"auto",
+        nama:namaBerkas("{title}",judul,url,"auto",1), batas:pilihan.batas || 3});
+      dialog.close();
+      pindah(1);
+      segar();
+    } catch (galat) {
+      pesan(keterangan(galat.message));
+      tombol.disabled = false;
+    }
+  };
+};
+
 function simpanKatalog(data, url) {
   const sumber = new URL(url);
   const lagu = sumber.searchParams.get("i");
@@ -321,9 +380,10 @@ $("#masuk").onsubmit = async (e) => {
             async url => (await api("baca", {url})).html);
           if (!data) data = sumberPublik(halaman.html, url);
         } else if (ponsel && !ringan && penyedia(url) === "Weibo" &&
-            /^\/(?:detail|status)\/\d+\/?$/.test(new URL(url).pathname)) {
+            /^\/(?:detail|status|\d+)\/[A-Za-z0-9]+\/?$/.test(new URL(url).pathname)) {
+          try { data = await api("analisis", {url, galeriWeibo:true}); } catch {}
           const id = new URL(url).pathname.split("/")[2];
-          try {
+          if (!data && /^\d+$/.test(id)) try {
             const hasil = await api("baca", {url:"https://weibo.com/ajax/statuses/show?id=" + id + "&isGetLongText=true"});
             data = fotoWeibo(url, JSON.parse(hasil.html));
           } catch {}
@@ -358,7 +418,7 @@ $("#masuk").onsubmit = async (e) => {
           el.innerHTML =
             '<div class="isi"><b>' +
             aman(data.judul) +
-            "</b><small>Informasi katalog · unduhan audio tidak disediakan</small>" +
+            "</b><small>Informasi katalog · audio tidak disertakan</small>" +
             (data.lagu || [])
               .map((l) => "<small>" + aman(l) + "</small>")
               .join("") +
@@ -369,6 +429,7 @@ $("#masuk").onsubmit = async (e) => {
           ekspor.textContent = "Simpan info lagu";
           ekspor.onclick = () => simpanKatalog(data, url);
           el.querySelector(".isi").append(ekspor);
+          pilihanSumber(el,url);
           return;
         }
         el.innerHTML =
@@ -461,6 +522,7 @@ $("#masuk").onsubmit = async (e) => {
           '</small></div><div><button>Hapus</button><button>Coba lagi</button></div>';
         el.querySelector("button").onclick = () => el.remove();
         el.querySelector("button:last-child").onclick = () => periksa(foto);
+        pilihanSumber(el,url);
       }
       gambar();
     }
