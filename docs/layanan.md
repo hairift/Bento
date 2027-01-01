@@ -1,5 +1,36 @@
 # Hasil uji 18 layanan
 
+## Android Lengkap 0.8.0
+
+Pada emulator Android 12 API 31 x86_64, **12 dari 18** contoh menghasilkan media terbaca. Pengujian menjalankan Beranda di APK Lengkap, memilih kualitas rendah bila tersedia dan menekan Unduh satu kali. Tidak ada percobaan ulang manual. Bento bisa memulihkan koneksi secara otomatis. Android memeriksa dimensi gambar atau keberadaan aliran media tanpa memutar seluruh berkas. Satu contoh tidak mewakili semua tautan di platform itu.
+
+| Layanan | Hasil | Berkas terbaca | Jumlah byte |
+| --- | --- | ---: | ---: |
+| TikTok | Terbaca | 1 | 783.065 |
+| Instagram | Terbaca | 1 | 763.442 |
+| YouTube | Terbaca | 1 | 1.980.660 |
+| Twitter | Terbaca | 1 | 1.386.503 |
+| Spotify | Hanya katalog | - | - |
+| Apple | Hanya katalog | - | - |
+| SoundCloud | Terbaca | 1 | 1.744.152 |
+| Pinterest | Terbaca | 1 | 3.236.861 |
+| Facebook | Gagal saat analisis | - | - |
+| Bandcamp | Terbaca | 2 | 9.009.943 |
+| Pixiv | Terbaca | 6 | 503.926 |
+| Bilibili | Terbaca | 1 | 38.026.157 |
+| Douyin | Terbaca | 1 | 4.076.253 |
+| RedNote | Terbaca | 13 | 5.496.295 |
+| Weibo | Gagal saat analisis | - | - |
+| Reddit | Terbaca | 1 | 2.699.234 |
+| Threads | Pratinjau | 1 | 92.249 |
+| TeraBox | Gagal saat analisis | - | - |
+
+- Uji tambahan [video CNN di Facebook](https://www.facebook.com/cnn/videos/10155529876156509/) menghasilkan satu berkas terbaca 1.481.322 byte. Tautan Facebook awal tetap tercatat gagal. Jika contoh tambahan disertakan, ada **13 layanan** dengan setidaknya satu hasil terbaca.
+- X memakai [video NASA](https://twitter.com/NASA/status/1592772202289430528). Tautan lama mengarah ke layanan yang mengembalikan HTTP 500 di komputer. Hasil X tidak sebanding langsung dengan 0.7.1.
+- SoundCloud sempat gagal saat mesin dijalankan terpisah. Unduhan dalam aplikasi berhasil pada putaran ini. Douyin menghasilkan video dengan ukuran sama seperti pengujian di komputer.
+- Weibo menghasilkan foto 174.376 byte di komputer dengan gallery-dl. Jalur itu belum tersedia di Android. Contoh TeraBox meminta verifikasi. Spotify dan Apple Music hanya menampilkan katalog.
+- Uji notifikasi terpisah menghasilkan dua respons 503 lalu 206. Pembatalan tidak meninggalkan berkas hasil. Status Dibatalkan tetap terlihat setelah aplikasi dimulai ulang.
+
 ## Android Lengkap 0.7.1
 
 Android 12 API 31, emulator x86_64. Dari 18 tautan uji, 9 menghasilkan media yang bisa dibaca Android. Pengujian memakai formulir Beranda, satu kali menekan Unduh saat pilihan tersedia, dan kualitas video terendah yang ditawarkan untuk menghemat kuota uji. Tidak ada penekanan tombol Coba lagi. Pemulihan otomatis tetap aktif selama pengujian. Kolom berkas berisi jumlah gambar atau media dengan aliran audio atau video yang dikenali Android. Pengujian tidak memutar berkas sampai akhir.

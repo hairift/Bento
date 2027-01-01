@@ -4,6 +4,10 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 35 tersedia, 30 sebagian d
 
 ## Perubahan 0.8.0
 
+Pada emulator Android 12 API 31, 12 dari 18 contoh menghasilkan media terbaca dengan satu kali tekan Unduh. Contoh tambahan Facebook berhasil sehingga ada **13 layanan** dengan setidaknya satu unduhan terbaca. X menggunakan contoh baru. Weibo dan TeraBox gagal di Android. [Lihat hasil per layanan](https://github.com/hairift/Bento/blob/main/docs/layanan.md#android-lengkap-080).
+
+Setelah dua respons 503, transfer uji dilanjutkan otomatis. Pembatalan dari notifikasi tetap tercatat setelah aplikasi dibuka ulang. Sebanyak 65 tes Node dan tes pemulihan JVM lulus. Pemeriksa pembaruan web mengenali prarilis 0.8.0 langsung dari GitHub.
+
 Penanda dibaca kini disimpan per entri. Uji Chromium memverifikasi pilihan jamak, penyimpanan setelah muat ulang dan unduhan yang baru selesai. Saat migrasi, riwayat lama dianggap belum dibaca. Pembersihan mencakup dokumen dalam folder pilihan jika izin baca masih ada, folder tersedia dan penyedia mengonfirmasi hasil kosong. Kartu SD fisik belum diuji.
 
 Di komputer, video Douyin menghasilkan MP4 H.264 dengan audio AAC, 720 × 1280, durasi 19,735 detik dan ukuran 4.076.253 byte. Hasil di komputer tidak dihitung sebagai keberhasilan Android.

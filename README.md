@@ -15,7 +15,7 @@ Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. 
 
 [Lihat dialog konversi gambar](docs/web/konversi-060.png)
 
-**Status pengujian.** Versi 0.8.0 menambahkan pembaca video Douyin dan filter riwayat yang belum dibaca. Akses bergantung pada layanan dan jenis unggahan. [Uji 18 layanan](docs/layanan.md) · [Perbandingan fitur](replica/parity.md).
+**Status pengujian.** Versi 0.8.0 menambahkan pembaca video Douyin dan filter riwayat yang belum dibaca. Di Android 12, 12 dari 18 contoh menghasilkan media terbaca. Satu video Facebook tambahan berhasil. Akses bergantung pada jenis unggahan dan izin. [Uji 18 layanan](docs/layanan.md) · [Perbandingan fitur](replica/parity.md).
 
 Gunakan menu Cek pembaruan untuk melihat prarilis saat belum ada versi stabil.
 
