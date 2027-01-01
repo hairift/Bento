@@ -458,7 +458,7 @@ public class Utama extends Activity {
         sambungan.setReadTimeout(15000);
         sambungan.setInstanceFollowRedirects(false);
         try{
-            if(tiktok||host.matches("(www[.])?(rednote|xiaohongshu)[.]com"))sambungan.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+            if(tiktok||host.equals("www.iesdouyin.com")||host.matches("(www[.])?(rednote|xiaohongshu)[.]com"))sambungan.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
             int kode=sambungan.getResponseCode();
             if(kode>=300&&kode<400&&langkah<5&&sambungan.getHeaderField("Location")!=null){
                 java.net.URL lanjut=new java.net.URL(tujuan,sambungan.getHeaderField("Location"));

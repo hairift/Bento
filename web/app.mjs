@@ -1,3 +1,4 @@
+import { halamanDouyin, videoDouyin } from "./douyin.mjs";
 import { albumBandcamp } from "./bandcamp.mjs";
 import { alamatRedNote, bacaRedNote } from "./rednote.mjs";
 import { albumTikTok } from "./tiktok.mjs";
@@ -273,6 +274,11 @@ $("#masuk").onsubmit = async (e) => {
           } catch {
             data = ringkas(await api("analisis", {url, foto}));
           }
+        } else if (ponsel && !ringan && halamanDouyin(url)) {
+          try {
+            data = videoDouyin(url, (await api("baca", {url: halamanDouyin(url)})).html);
+          } catch {}
+          if (!data) data = ringkas(await api("analisis", {url, foto}));
         } else if (ponsel && !ringan && alamatRedNote(url)) {
           try { data = bacaRedNote(url, await api("baca", {url})); } catch {}
           if (!data) data = ringkas(await api("analisis", {url, foto}));
@@ -425,6 +431,9 @@ function tipe(n) {
         ? "PDF"
         : "Video";
 }
+function belumDibaca(x) {
+  return x.status === "Selesai" && localStorage.getItem("baca:" + x.id) !== "1";
+}
 function daftarHtml() {
   let hasil = daftar.filter(
     (x) =>
@@ -435,7 +444,7 @@ function daftarHtml() {
       (halaman !== 2 || x.berkas?.length) &&
       x.judul.toLowerCase().includes(cari.toLowerCase()) &&
       (filter === "Semua" ||
-        (filter === "Favorit"
+        (filter === "Belum dibaca" ? belumDibaca(x) : filter === "Favorit"
           ? x.favorit
           : x.status === filter ||
             x.berkas?.some((b) => tipe(b.nama) === filter))),
@@ -478,6 +487,7 @@ function daftarHtml() {
         aman(new URL(x.url).hostname) +
         " · " +
         aman(artikan(x.status)) +
+        (halaman === 4 && belumDibaca(x) ? " · Belum dibaca" : "") +
         " " +
         ukuran(x.berkas?.reduce((a, b) => a + b.ukuran, 0)) +
         " · " +
@@ -534,7 +544,7 @@ async function segar() {
       "%";
     const terbaru = daftar.filter(
       (x) =>
-        x.status === "Selesai" && x.waktu > Number(localStorage.dibaca || 0),
+        belumDibaca(x),
     );
     $('nav [data-ke="4"]').classList.toggle(
       "baru",
@@ -567,7 +577,7 @@ function pindah(n, terbuka = false) {
   if (!terbuka && tahan(n, () => pindah(n, true))) return;
   halaman = n;
   if (n === 0) setTimeout(tempelOtomatis, 250);
-  if (n === 4) localStorage.dibaca = Date.now();
+
   $("#mengambang").hidden = true;
   filter = "Semua";
   cari = "";
@@ -735,7 +745,7 @@ function pindah(n, terbuka = false) {
         '<input type="search" placeholder="Cari judul…" aria-label="Cari"><div class="filter">' +
         (n === 1
           ? ["Semua", "Mengunduh", "Dijeda", "Gagal", "Selesai"]
-          : ["Semua", "Video", "Musik", "Foto", "PDF", "Favorit"]
+          : ["Semua", "Video", "Musik", "Foto", "PDF", "Favorit", ...(n === 4 ? ["Belum dibaca"] : [])]
         )
           .map(
             (f) =>
@@ -752,7 +762,7 @@ function pindah(n, terbuka = false) {
         (n === 4 ? '<p id="stat"></p>' : "");
     if (n === 4)
       badan.innerHTML +=
-        '<div class="filter"><button id="pilih">Pilih semua</button><button id="hapus">Hapus pilihan</button><button id="bersih">Bersihkan yang hilang</button></div>';
+        '<div class="filter"><button id="pilih">Pilih semua</button><button id="baca">Tandai dibaca</button><button id="belum">Tandai belum dibaca</button><button id="hapus">Hapus pilihan</button><button id="bersih">Bersihkan yang hilang</button></div>';
     badan.innerHTML += '<div id="daftar"></div>';
     if (n === 4) {
       $("#pilih").onclick = () => {
@@ -774,6 +784,18 @@ function pindah(n, terbuka = false) {
         for (let id of ids) await api("aksi", { id, perintah: "hapus" });
         segar();
       };
+      function tandai(dibaca) {
+        const pilihan = new Set([...document.querySelectorAll(".centang:checked")].map(x => x.value));
+        const selesai = daftar.filter(x => pilihan.has(String(x.id)) && x.status === "Selesai");
+        if (!selesai.length) return pesan("Pilih unduhan yang sudah selesai.");
+        for (const x of selesai) {
+          if (dibaca) localStorage.setItem("baca:" + x.id, "1");
+          else localStorage.removeItem("baca:" + x.id);
+        }
+        segar();
+      }
+      $("#baca").onclick = () => tandai(true);
+      $("#belum").onclick = () => tandai(false);
       $("#hapus").onclick = () =>
         lepas(
           [...document.querySelectorAll(".centang:checked")].map(

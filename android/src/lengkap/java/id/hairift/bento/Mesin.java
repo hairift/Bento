@@ -34,7 +34,7 @@ final class Mesin {
         JSONObject media=new JSONObject(mentah);
         String alamat=Unduhan.url(data);
         String host=android.net.Uri.parse(alamat).getHost();
-        if(host!=null && host.matches("([a-z0-9-]+[.])*(tiktok[.]com|instagram[.]com|youtube[.]com|youtu[.]be)") &&
+        if(host!=null && host.matches("([a-z0-9-]+[.])*(tiktok[.]com|instagram[.]com|youtube[.]com|youtu[.]be|soundcloud[.]com|x[.]com|twitter[.]com)") &&
             !media.has("entries") && media.optJSONArray("formats")!=null && mentah.length()<1000000)
             hasilBaru.put(alamat,android.os.SystemClock.elapsedRealtime()+"\n"+mentah);
         JSONObject hasil=new JSONObject();

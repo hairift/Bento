@@ -12,7 +12,7 @@ Platform,Threads,must,yes,partial,JPG 21102 byte terunduh. Bisa berupa pratinjau
 Platform,Bandcamp,must,yes,partial,Dua MP3 album CC0 terbaca di Android 0.7.1 dan komputer. Tidak semua album menyediakan MP3 publik
 Platform,Pixiv,must,yes,partial,Enam PNG asli dari posting publik dan PDF enam halaman. Ugoira MP4 belum diuji
 Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
-Platform,Douyin,must,yes,partial,Sumber meminta sesi baru
+Platform,Douyin,must,yes,partial,Video halaman berbagi teruji di komputer dengan audio AAC dan tanda air
 Platform,RedNote,must,yes,partial,Galeri web dan CLI menghasilkan 13 WebP serta PDF 13 halaman. Android menghasilkan 13 JPEG. Video belum teruji
 Platform,Weibo,must,yes,partial,Foto 1334 x 750 dari posting terverifikasi dua kali. Video belum terverifikasi
 Platform,Reddit,must,yes,partial,JPG 5500 x 5500 melalui sematan posting. HLS diuji dengan contoh buatan
@@ -39,7 +39,7 @@ Koleksi,Pemutar dan ketuk ganda,must,yes,yes,Pemutar bawaan web dan Android. Vid
 Koleksi,Ekspor karusel langsung ke PDF,must,yes,yes,Galeri web menggabungkan karusel Pixiv enam halaman dan RedNote 13 halaman. Android belum diuji pada keduanya
 Koleksi,PIN dan biometrik per bagian,must,yes,partial,PIN web diuji. Biometrik Android belum diuji
 Koleksi,Riwayat favorit dan statistik,must,yes,yes,Favorit dan jumlah status
-Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Pembersihan web dan pemeriksaan MediaStore Android. Penyimpanan eksternal dikecualikan
+Koleksi,Penanda belum dibaca hapus jamak dan pembersihan,must,yes,partial,Filter per entri dan penandaan jamak diuji di web. Pemeriksaan folder eksternal belum diuji pada kartu fisik
 Alat,Kompres video,must,yes,partial,Resolusi bitrate preset dan opsi tanpa suara. Akselerasi khusus belum diuji
 Alat,Ekstrak audio,must,yes,yes,MP3 diuji di web dan opsi WAV tersedia
 Alat,Konversi dan skala gambar,must,yes,yes,Format lebar dan mutu tersedia

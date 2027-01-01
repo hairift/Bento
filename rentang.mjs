@@ -1,3 +1,4 @@
+import { agenSeluler } from "./web/douyin.mjs";
 import { open, stat, rename, rm } from "node:fs/promises";
 import { createReadStream, createWriteStream } from "node:fs";
 import { join, basename } from "node:path";
@@ -45,6 +46,8 @@ export async function transfer(item, folder, aktif) {
       method,
       headers: {
         "Accept-Encoding": "identity",
+        ...(new URL(url).hostname === "aweme.snssdk.com" ?
+          {Referer:"https://www.iesdouyin.com/","User-Agent":agenSeluler} : {}),
         ...(item.asal ? { Referer: item.asal } : {}),
         ...headers,
       },

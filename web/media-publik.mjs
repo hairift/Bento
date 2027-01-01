@@ -20,6 +20,8 @@ export function berkasPublik(situs, alamat) {
     const u = new URL(alamat);
     if (u.protocol !== "https:" || u.username || u.password || u.port)
       return false;
+    if (situs === "Douyin" && u.hostname === "aweme.snssdk.com")
+      return u.pathname === "/aweme/v1/playwm/" && !!u.searchParams.get("video_id");
     return Boolean(
       domain[situs]?.some(
         (d) => u.hostname === d || u.hostname.endsWith("." + d),

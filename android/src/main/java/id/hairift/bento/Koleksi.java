@@ -7,6 +7,7 @@ import android.graphics.ImageDecoder;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.provider.MediaStore;
+import android.provider.DocumentsContract;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -15,6 +16,22 @@ import org.json.JSONObject;
 
 final class Koleksi {
     private Koleksi(){}
+
+    private static boolean hilangDariPohon(Context konteks,Uri alamat){
+        if(!DocumentsContract.isTreeUri(alamat)||!DocumentsContract.isDocumentUri(konteks,alamat))return false;
+        android.content.ContentResolver pembaca=konteks.getContentResolver();
+        String akar=DocumentsContract.getTreeDocumentId(alamat);
+        Uri pohon=DocumentsContract.buildTreeDocumentUri(alamat.getAuthority(),akar);
+        if(pembaca.getPersistedUriPermissions().stream().noneMatch(p->p.isReadPermission()&&pohon.equals(p.getUri())))return false;
+        String[] kolom={DocumentsContract.Document.COLUMN_DOCUMENT_ID};
+        try(Cursor folder=pembaca.query(DocumentsContract.buildDocumentUriUsingTree(pohon,akar),kolom,null,null,null)){
+            if(folder==null||!folder.moveToFirst()||!akar.equals(folder.getString(0)))return false;
+        }
+        try(Cursor entri=pembaca.query(alamat,kolom,null,null,null)){
+            return entri!=null&&!entri.moveToFirst()&&!entri.getExtras().getBoolean(DocumentsContract.EXTRA_LOADING)
+                && !entri.getExtras().containsKey(DocumentsContract.EXTRA_ERROR);
+        }
+    }
 
     // Jangan anggap kartu yang dilepas atau izin yang dicabut sebagai penghapusan.
     static String hilang(Context konteks) throws Exception {
@@ -28,8 +45,9 @@ final class Koleksi {
             for(int n=0;kosong && n<berkas.length();n++){
                 Uri alamat=Uri.parse(berkas.getJSONObject(n).getString("alamat"));
                 if(!MediaStore.AUTHORITY.equals(alamat.getAuthority())){
-                    kosong=false;
-                    break;
+                    try{kosong=hilangDariPohon(konteks,alamat);}
+                    catch(RuntimeException e){kosong=false;}
+                    continue;
                 }
                 try(Cursor baris=konteks.getContentResolver().query(alamat,new String[]{"_id"},null,null,null)){
                     kosong=baris!=null && !baris.moveToFirst();

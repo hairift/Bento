@@ -1,3 +1,4 @@
+import { agenSeluler, halamanDouyin, videoDouyin } from "./web/douyin.mjs";
 import { albumTikTok, cekTikTok } from "./web/tiktok.mjs";
 
 const albumSementara = new Map();
@@ -149,6 +150,16 @@ export async function analisis(url, foto = false) {
   if (situs === "TikTok" && !url.includes("/video/")) {
     const album = await bacaTikTok(url).catch(() => null);
     if (album) return album;
+  }
+  if (!foto && situs === "Douyin" && halamanDouyin(url)) {
+    try {
+      const halaman = await fetch(halamanDouyin(url), { redirect: "error",
+        headers: {"User-Agent": agenSeluler}, signal: AbortSignal.timeout(20000) });
+      if (halaman.ok) {
+        const video = videoDouyin(url, await halaman.text());
+        if (video) return video;
+      }
+    } catch {}
   }
   const halamanRedNote =
     situs === "RedNote" &&

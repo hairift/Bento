@@ -104,7 +104,11 @@ public class Unduhan extends Service {
                 break;
             }
         }
-        catat(c);
+        // Selesaikan pencatatan pembatalan pada pekerja sebelum pengamat membaca status.
+        if("batal".equals(item.optString("perintah")) || "jeda".equals(item.optString("perintah"))){
+            if(!basis(c).edit().putString("daftar",data.toString()).commit())
+                throw new IOException("Status unduhan belum tersimpan.");
+        }else catat(c);
         if(mulai)c.startForegroundService(new Intent(c,Unduhan.class));
     }
     static void langsung(JSONObject x,File dir,String nama,Kemajuan kemajuan)throws Exception{

@@ -1,6 +1,14 @@
-# Perbandingan Bento 0.7.1 dan Mori 4.10.0
+# Perbandingan Bento 0.8.0 dan Mori 4.10.0
 
 Dari 66 kemampuan pada [matriks fitur](features.csv), 35 tersedia, 30 sebagian dan satu belum tersedia. Skor replica-diff menjadi **75,8 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
+
+## Perubahan 0.8.0
+
+Penanda dibaca kini disimpan per entri. Uji Chromium memverifikasi pilihan jamak, penyimpanan setelah muat ulang dan unduhan yang baru selesai. Saat migrasi, riwayat lama dianggap belum dibaca. Pembersihan mencakup dokumen dalam folder pilihan jika izin baca masih ada, folder tersedia dan penyedia mengonfirmasi hasil kosong. Kartu SD fisik belum diuji.
+
+Di komputer, video Douyin menghasilkan MP4 H.264 dengan audio AAC, 720 × 1280, durasi 19,735 detik dan ukuran 4.076.253 byte. Hasil di komputer tidak dihitung sebagai keberhasilan Android.
+
+## Catatan versi sebelumnya
 
 Versi 0.7.1 menambahkan pembaca album Bandcamp untuk Android setelah pemulihan jaringan dan galeri RedNote di 0.7.0. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji layanan 0.7.1](../docs/layanan.md#android-lengkap-071).
 
