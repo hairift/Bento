@@ -2,6 +2,29 @@
 
 ## Android Lengkap 0.7.1
 
+Android 12 API 31, emulator x86_64. Dari 18 tautan uji, 9 menghasilkan media yang bisa dibaca Android. Pengujian memakai formulir Beranda, satu kali menekan Unduh saat pilihan tersedia, dan kualitas video terendah yang ditawarkan untuk menghemat kuota uji. Tidak ada penekanan tombol Coba lagi. Pemulihan otomatis tetap aktif selama pengujian. Kolom berkas berisi jumlah gambar atau media dengan aliran audio atau video yang dikenali Android. Pengujian tidak memutar berkas sampai akhir.
+
+| Layanan | Hasil | Berkas terbaca | Jumlah byte |
+| --- | --- | ---: | ---: |
+| TikTok | Terbaca | 1 | 783.065 |
+| Instagram | Terbaca | 1 | 763.442 |
+| YouTube | Terbaca | 1 | 1.980.660 |
+| X / Twitter | Gagal saat analisis | - | - |
+| Spotify | Hanya katalog | - | - |
+| Apple Music | Hanya katalog | - | - |
+| SoundCloud | Gagal saat analisis | - | - |
+| Pinterest | Terbaca | 1 | 3.236.861 |
+| Facebook | Gagal saat analisis | - | - |
+| Bandcamp | Terbaca | 2 | 9.009.943 |
+| Pixiv | Terbaca | 6 | 503.926 |
+| Bilibili | Terbaca | 1 | 38.026.157 |
+| Douyin | Gagal saat analisis | - | - |
+| RedNote | Terbaca | 13 | 5.496.295 |
+| Weibo | Gagal saat analisis | - | - |
+| Reddit | Terbaca | 1 | 2.699.234 |
+| Threads | Pratinjau | 1 | 92.249 |
+| TeraBox | Gagal saat analisis | - | - |
+
 Album Bandcamp yang sebelumnya gagal kini menghasilkan dua MP3 dalam satu permintaan. Android membaca kedua berkas dengan ukuran gabungan 9.009.943 byte.
 
 ## Android Lengkap 0.7.0

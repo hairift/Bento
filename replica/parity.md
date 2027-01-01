@@ -4,6 +4,12 @@ Dari 66 kemampuan pada [matriks fitur](features.csv), 35 tersedia, 30 sebagian d
 
 Perubahan 0.6.0 mencakup foto TikTok, konversi gambar, pemilih berkas dan mesin unduh Android. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji tambahan 0.6.0](../docs/layanan.md#uji-tambahan-060).
 
+## Pemeriksaan Android 0.7.1
+
+Sebanyak 9 dari 18 contoh menghasilkan media terbaca pada emulator API 31. [Rincian tiap pengujian](../docs/layanan.md#android-lengkap-071). Hasil ini terpisah dari persentase fitur.
+
+Kedua varian 0.7.1 lulus satu putaran input, Alat, Beranda, keluar dan kembali di API 31 tanpa ANR proses Bento atau bingkai hitam pada titik pemeriksaan. Uji notifikasi memicu dua respons HTTP 503, dilanjutkan respons 206 tanpa perintah pengguna. Saat tombol Batalkan ditekan, tugas berubah menjadi Dibatalkan dan tidak ada berkas hasil. Setelah proses instrumentasi dihentikan dan aplikasi dibuka lagi, entri uji terlihat Dijeda. Ketahanan status setelah proses dihentikan masih perlu diperbaiki.
+
 ## Pemeriksaan Android 0.7.0
 
 [Hasil 18 layanan](../docs/layanan.md#android-lengkap-070) mencatat pengujian Android terpisah dari web. Uji notifikasi memakai server loopback dan WAV sintetis. Dua respons HTTP 503 diikuti permintaan otomatis yang mendapat HTTP 206. Aksi Batalkan dari notifikasi mengubah status menjadi Dibatalkan sebelum berkas diterbitkan.

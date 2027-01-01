@@ -31,7 +31,7 @@ Unduhan,Tiga koneksi untuk berkas besar,must,yes,yes,Rentang byte web dan CLI te
 Unduhan,Jeda lanjut batal dan pemulihan,must,yes,yes,Pemulihan CLI dan bagian album yang hilang teruji. Jeda lanjut batal dan pemulihan proses Ringan teruji dengan WAV sintetis
 Unduhan,Gelembung kemajuan,must,yes,yes,Cincin dan angka kemajuan rata-rata
 Unduhan,Bagikan Android,must,yes,yes,Lembar cepat dengan judul dan kualitas. SHA-256 sama pada versi 0.2.0. Lembar terbuka di 0.3.0
-Unduhan,Notifikasi dan batal,must,yes,yes,Aksi Batalkan pada notifikasi Android API 31 menghentikan transfer WAV setelah pemulihan HTTP 503 dan tidak menerbitkan berkas
+Unduhan,Notifikasi dan batal,must,yes,yes,Aksi Batalkan pada notifikasi Android API 31 menghentikan transfer WAV setelah pemulihan HTTP 503 dan tidak menerbitkan berkas. Setelah proses uji berakhir status terlihat Dijeda
 Unduhan,Banyak URL dan ulangi yang gagal,must,yes,yes,Analisis per URL dan tombol coba lagi
 Unduhan,Latar belakang dan wake lock,must,yes,yes,Layanan depan dan PARTIAL_WAKE_LOCK teramati saat layar mati. Transfer Ringan selesai dan SHA-256 cocok
 Koleksi,Galeri dan filter,must,yes,yes,Video musik foto dan PDF dari riwayat
@@ -51,7 +51,7 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Kedua varian 0.6.0 diuji pada API 36. Uji transfer 0.7.0 pada API 31. ARM fisik belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian 0.6.0 diuji pada API 36. Uji transfer dan navigasi 0.7.1 pada API 31. ARM fisik belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan
