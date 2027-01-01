@@ -1,6 +1,20 @@
-# Perbandingan Bento 0.5.2 dan Mori 4.10.0
+# Perbandingan Bento 0.6.0 dan Mori 4.10.0
 
-Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff naik dari 70,5 menjadi **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
+Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff tetap **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
+
+Perubahan 0.6.0 mencakup foto TikTok, konversi gambar, pemilih berkas dan mesin unduh Android. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji tambahan 0.6.0](../docs/layanan.md#uji-tambahan-060).
+
+## Pemeriksaan Android 0.6.0
+
+Kedua APK terpasang sebagai pembaruan di emulator Android 16 API 36 x86_64, 720 x 1560. Saat percobaan pertama, dialog sistem untuk ANR System UI mengambil fokus dan pemeriksaan Beranda melewati batas waktu. Setelah memilih tunggu, pengujian dilanjutkan pada proses yang sama. Lengkap dan Ringan masing-masing lulus satu putaran mengetik, membuka Alat, kembali ke Beranda, keluar dan membuka aplikasi lagi. Log proses Bento tidak mencatat ANR atau crash selama putaran tersebut. Tidak terdeteksi bingkai hitam pada titik pemeriksaan. Ini belum membuktikan stabilitas pada setiap perangkat atau saat beban tinggi.
+
+Di Lengkap, pemilih berkas Android membuka PNG 300 x 650. Hasil WebP 12.322 byte dapat dibaca ulang pada dimensi yang sama. Tautan pendek foto TikTok menghasilkan JPEG 135.114 byte, sama ukurannya dengan hasil komputer. FFprobe membaca JPEG 816 x 1448. Setelah kegagalan SSL dan beberapa percobaan ulang, video TikTok 30 detik berhasil diunduh (HEVC 720 x 1280 dan AAC, 1.280.584 byte). Tautan Instagram pertama menghasilkan MP4 VP9 1080 x 1920 dan AAC selama 27,15 detik (8.096.887 byte). SHA-256 mesin yang terpasang cocok dengan versi 2026.12.12.
+
+| Input Lengkap | Input Ringan | Konversi di Lengkap |
+| --- | --- | --- |
+| ![Input Lengkap](../docs/android060/lengkap.png) | ![Input Ringan](../docs/android060/ringan.png) | ![Konversi](../docs/android060/konversi.png) |
+
+## Matriks fitur
 
 | Area | Skor | Hasil dan batas uji |
 | --- | ---: | --- |

@@ -13,7 +13,9 @@
 
 Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.6.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.6.0/SHA256SUMS-0.6.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.6.0/LISENSI-KOMPONEN-0.6.0.txt)
 
-**Status pengujian.** Prarilis 0.6.0 memperbarui mesin APK Lengkap, pemilihan berkas, konversi gambar dan penanganan album TikTok. ANR pernah terjadi di API 36. Pengujian perangkat ARM fisik belum dilakukan. [Hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md).
+[Lihat dialog konversi gambar](docs/web/konversi-060.png)
+
+**Status pengujian.** Prarilis 0.6.0 memperbarui mesin APK Lengkap, pemilihan berkas, konversi gambar dan penanganan album TikTok. Kedua varian lulus satu putaran navigasi di emulator API 36 setelah gangguan System UI pada percobaan pertama. Pengujian perangkat ARM fisik belum dilakukan. [Hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md).
 
 Gunakan menu Cek pembaruan untuk melihat prarilis saat belum ada versi stabil.
 

@@ -1,6 +1,6 @@
 area,feature,priority,original,clone,notes
-Platform,TikTok,must,yes,partial,MP4 dengan audio 27 detik diuji. Foto belum diuji
-Platform,Instagram,must,yes,partial,MP4 8 detik tanpa aliran audio
+Platform,TikTok,must,yes,partial,Video dengan audio dan tautan pendek ke foto JPEG diuji di komputer
+Platform,Instagram,must,yes,partial,Video dengan audio pada satu tautan berbagi. Contoh kedua ditolak HTTP 401
 Platform,YouTube,must,yes,partial,WebM 634 detik dengan AV1 dan Opus memakai yt-dlp 2026.12.12
 Platform,Twitter atau X,must,yes,partial,MP4 324 detik dengan H.264 dan AAC
 Platform,Spotify,must,yes,partial,Katalog satu lagu saja

@@ -1,5 +1,32 @@
 # Hasil uji 18 layanan
 
+## Uji tambahan 0.6.0
+
+Dari 18 contoh di komputer, 11 menghasilkan media yang dapat dibaca setelah percobaan ulang, satu menghasilkan pratinjau, dua hanya memberi katalog dan empat gagal. Hasil ini terpisah dari riwayat pengujian di bawah. Pengujian memakai mesin yang digunakan web dan CLI. Tidak ada tautan pribadi atau berkas pengguna dalam repositori.
+
+| Layanan | Hasil putaran ini | Ukuran total (byte) |
+| --- | --- | ---: |
+| TikTok | Video dengan audio. Uji terpisah tautan pendek foto menghasilkan JPEG 816 x 1448 (135.114 byte) | 783.065 |
+| Instagram | Video dengan audio. Contoh kedua ditolak HTTP 401 | 763.451 |
+| YouTube | Shorts 72,201 detik. HTTP 403 pada percobaan pertama, berhasil saat diulang | 1.980.632 |
+| Spotify | Katalog | - |
+| Apple Music | Katalog | - |
+| X / Twitter | HTTP 403 saat meminta metadata | - |
+| SoundCloud | Terbaca | 1.744.161 |
+| Pinterest | Terbaca | 3.236.862 |
+| Facebook | Video tidak tersedia tanpa masuk pada contoh uji | - |
+| Bandcamp | Terbaca | 9.009.943 |
+| Pixiv | Gambar sumber | 503.926 |
+| Douyin | Memerlukan sesi baru | - |
+| Bilibili | Terbaca | 38.026.166 |
+| RedNote | Gambar sumber | 4.808.298 |
+| Reddit | Gambar sumber | 2.699.234 |
+| Threads | JPEG 2560 x 1440 dari metadata pratinjau | 92.249 |
+| TeraBox | Tautan media publik tidak tersedia | - |
+| Weibo | Gambar sumber | 174.376 |
+
+## Riwayat hingga 0.5.2
+
 Bukti gabungan dari 0.3.0 hingga 0.5.2 mencakup sembilan contoh audio atau video, empat contoh gambar dari posting, satu JPG yang mungkin berupa pratinjau, dua katalog dan dua layanan yang masih terhambat. Pengujian 0.4.0 mengulang transfer Pixiv dan Reddit melalui mesin web dan CLI serta antarmuka Chromium. Hasil audio dan video berasal dari pengujian 0.3.0 dengan uji tambahan album Bandcamp di 0.5.2. Setiap baris berlaku untuk contoh yang diuji. Tabel ini tidak menunjukkan hasil transfer Android.
 
 | Layanan | Hasil uji | Bukti atau batas |
@@ -22,10 +49,6 @@ Bukti gabungan dari 0.3.0 hingga 0.5.2 mencakup sembilan contoh audio atau video
 | Weibo | JPG | [Posting foto](https://m.weibo.cn/detail/4323047042991618) dari [contoh uji gallery-dl](https://github.com/mikf/gallery-dl/blob/master/test/results/weibo.py) menghasilkan satu foto dari jalur /large/ berukuran 1.334 x 750, 174.376 byte. SHA-256 cocok pada dua percobaan. Contoh video hanya menghasilkan JPG 770.260 byte. Contoh GIF mengembalikan ikon media hilang 8.308 byte. Mesin web dan CLI sekarang menolak ikon tersebut. |
 | Reddit | JPG | [Posting Apollo 11](https://www.reddit.com/r/spaceporn/comments/15shqjg/) menghasilkan gambar sumber 5.500 x 5.500 piksel, 2.699.234 byte. Pemilihan HLS diuji dengan data buatan. |
 | TeraBox | Terhambat | [Contoh berbagi](https://terabox.com/s/1afaHP7g_Yd1Dn0qLNM8AhQ) meminta verifikasi. [Pemutar video contoh](https://terabox.com/s/1AXq5MscFBUpwsLBfG5dKhA) hanya memuat 10 dari 40 detik. [API resmi](https://www.terabox.com/integrations/docs/chinese) memerlukan kredensial aplikasi. |
-
-## Uji tambahan 0.6.0
-
-Pada komputer, satu tautan pendek TikTok foto menghasilkan JPEG 816 x 1448 (135.114 byte). Tautan video TikTok, YouTube Shorts dan satu dari dua contoh Instagram menghasilkan video yang dapat dibaca. Contoh Instagram kedua mengembalikan HTTP 401. Gambar Threads 2560 x 1440 berasal dari metadata pratinjau. Spotify dan Apple Music menghasilkan informasi katalog. Tautan pribadi dan berkas uji tidak disertakan.
 
 ## Diagnostik 0.5.0
 

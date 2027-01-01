@@ -1,5 +1,6 @@
 """Uji rilis di Chromium. Jalankan server Bento pada port 4174."""
 import sys
+import os
 from playwright.sync_api import sync_playwright
 
 langsung = "--jaringan" in sys.argv
@@ -23,7 +24,7 @@ with sync_playwright() as mesin:
             )])
         tab.route("https://api.github.com/repos/hairift/Bento/releases*", tiruan)
         tab.route("https://api.github.com/repos/hairift/Bento/releases/latest", tiruan)
-    tab.goto("http://127.0.0.1:4174/")
+    tab.goto(os.getenv("BENTO_WEB", "http://127.0.0.1:4174/"), timeout=90000)
     tautan = tab.locator("#masuk textarea")
     assert tautan.get_attribute("inputmode") == "url"
     assert tautan.get_attribute("autocorrect") == "off"
@@ -37,8 +38,13 @@ with sync_playwright() as mesin:
     print(judul, tab.locator("#rilis p").first.inner_text())
     assert tab.locator("#rilis img").count() == 0
     if langsung:
-        assert "0.5.1" in judul
-        assert tab.locator("#rilis a.utama").count() == 0
+        assert "0.6.0" in judul
+        assert "sudah memakai versi ini" in tab.locator("#rilis p").first.inner_text()
+        tautan = tab.locator("#rilis a.utama").evaluate_all("daftar => daftar.map(a => a.href)")
+        assert set(tautan) == {
+            f"https://github.com/hairift/Bento/releases/download/v0.6.0/Bento-0.6.0-{varian}-debug.apk"
+            for varian in ("ringan", "lengkap")
+        }
     else:
         assert "Prarilis" in judul
         assert tab.locator("#rilis a.utama").count() == 2
