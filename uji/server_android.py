@@ -21,9 +21,14 @@ versi = '"' + sidik + '"'
 
 
 class ServerUji(BaseHTTPRequestHandler):
+    # Uji pemulihan koneksi sebelum aksi Batalkan pada notifikasi.
+    gangguan = 2
     def do_GET(self):
         if not re.fullmatch(r"/nada[0-9]{1,3}\.wav", urlsplit(self.path).path):
             return self.send_error(404)
+        if self.path == "/nada707.wav" and ServerUji.gangguan:
+            ServerUji.gangguan -= 1
+            return self.send_error(503)
         total = len(isi)
         mulai, akhir = 0, total-1
         rentang = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))

@@ -1,5 +1,48 @@
 # Hasil uji 18 layanan
 
+## Android Lengkap 0.7.1
+
+Album Bandcamp yang sebelumnya gagal kini menghasilkan dua MP3 dalam satu permintaan. Android membaca kedua berkas dengan ukuran gabungan 9.009.943 byte.
+
+## Android Lengkap 0.7.0
+
+Emulator Android 12 API 31 x86_64. Dari 18 contoh, delapan menghasilkan berkas yang terbaca, dua menampilkan katalog dan delapan gagal saat analisis. Satu contoh per layanan. Hasil berlaku untuk tautan dan waktu uji tersebut. Angka ini berbeda dari pengujian mesin komputer.
+
+Pengujian membuka formulir Beranda dan memilih kualitas video paling rendah yang tersedia untuk menghemat kuota uji. Setelah satu kali menekan Unduh, pengujian memeriksa hasil di penyimpanan Android melalui MediaExtractor atau BitmapFactory. Pemulihan otomatis boleh berjalan. Hasil ini tidak mengukur pemutaran penuh atau seluruh pilihan resolusi.
+
+| Layanan | Hasil | Berkas terbaca | Jumlah byte |
+| --- | --- | ---: | ---: |
+| TikTok | Terbaca | 1 | 783.065 |
+| Instagram | Terbaca | 1 | 763.442 |
+| YouTube | Terbaca | 1 | 1.980.660 |
+| X / Twitter | Gagal saat analisis | - | - |
+| Spotify | Hanya katalog | - | - |
+| Apple Music | Hanya katalog | - | - |
+| SoundCloud | Gagal saat analisis | - | - |
+| Pinterest | Terbaca | 1 | 3.236.861 |
+| Facebook | Gagal saat analisis | - | - |
+| Bandcamp | Gagal saat analisis | - | - |
+| Pixiv | Terbaca | 6 | 503.926 |
+| Bilibili | Terbaca | 1 | 38.026.157 |
+| Douyin | Gagal saat analisis | - | - |
+| RedNote | Terbaca | 13 | 5.496.295 |
+| Weibo | Gagal saat analisis | - | - |
+| Reddit | Terbaca | 1 | 2.699.234 |
+| Threads | Gagal saat analisis | - | - |
+| TeraBox | Gagal saat analisis | - | - |
+
+### Cara mengulang uji
+
+Pasang APK Lengkap serta APK uji dari tugas Gradle assembleLengkapDebugAndroidTest pada emulator BentoVerifikasi31 atau BentoVerifikasi36. Tentukan ANDROID_SERIAL, lalu jalankan perintah berikut dari direktori proyek.
+
+```sh
+node uji/layanan-android.mjs
+node uji/layanan-android.mjs TikTok Pixiv
+python uji/notifikasi.py
+```
+
+Gunakan tautan uji publik yang diizinkan. Contoh bawaan ada di uji/contoh.mjs. Ganti dengan variabel BENTO_UJI_TIKTOK, BENTO_UJI_INSTAGRAM atau nama layanan lain dalam huruf kapital. TeraBox membutuhkan BENTO_TERABOX. Pengujian notifikasi memakai WAV sintetis melalui loopback. APK uji tidak disertakan dalam distribusi aplikasi.
+
 ## Uji tambahan 0.6.0
 
 Dari 18 contoh di komputer, 11 menghasilkan media yang dapat dibaca setelah percobaan ulang, satu menghasilkan pratinjau, dua hanya memberi katalog dan empat gagal. Hasil ini terpisah dari riwayat pengujian di bawah. Pengujian memakai mesin yang digunakan web dan CLI. Tidak ada tautan pribadi atau berkas pengguna dalam repositori.

@@ -1,5 +1,5 @@
 area,feature,priority,original,clone,notes
-Platform,TikTok,must,yes,partial,Video dengan audio dan tautan pendek ke foto JPEG diuji di komputer
+Platform,TikTok,must,yes,partial,Video dan foto JPEG teruji pada Android dan komputer
 Platform,Instagram,must,yes,partial,Video dengan audio pada satu tautan berbagi. Contoh kedua ditolak HTTP 401
 Platform,YouTube,must,yes,partial,WebM 634 detik dengan AV1 dan Opus memakai yt-dlp 2026.12.12
 Platform,Twitter atau X,must,yes,partial,MP4 324 detik dengan H.264 dan AAC
@@ -9,11 +9,11 @@ Platform,SoundCloud,must,yes,partial,M4A 143 detik teruji
 Platform,Pinterest,must,yes,partial,MP4 57 detik teruji
 Platform,Facebook,must,yes,partial,MP4 44 detik teruji
 Platform,Threads,must,yes,partial,JPG 21102 byte terunduh. Bisa berupa pratinjau
-Platform,Bandcamp,must,yes,partial,Lagu tunggal dan dua lagu album CC0 teruji dengan FFprobe di komputer. Android belum diverifikasi
+Platform,Bandcamp,must,yes,partial,Dua MP3 album CC0 terbaca di Android 0.7.1 dan komputer. Tidak semua album menyediakan MP3 publik
 Platform,Pixiv,must,yes,partial,Enam PNG asli dari posting publik dan PDF enam halaman. Ugoira MP4 belum diuji
 Platform,Bilibili,must,yes,partial,MP4 554 detik teruji
 Platform,Douyin,must,yes,partial,Sumber meminta sesi baru
-Platform,RedNote,must,yes,partial,Galeri web dan CLI menghasilkan 13 WebP serta PDF 13 halaman. Android dan video belum teruji
+Platform,RedNote,must,yes,partial,Galeri web dan CLI menghasilkan 13 WebP serta PDF 13 halaman. Android menghasilkan 13 JPEG. Video belum teruji
 Platform,Weibo,must,yes,partial,Foto 1334 x 750 dari posting terverifikasi dua kali. Video belum terverifikasi
 Platform,Reddit,must,yes,partial,JPG 5500 x 5500 melalui sematan posting. HLS diuji dengan contoh buatan
 Platform,TeraBox,must,yes,partial,Pemutar publik menyajikan cuplikan 10 detik dari 40 detik pada contoh
@@ -31,7 +31,7 @@ Unduhan,Tiga koneksi untuk berkas besar,must,yes,yes,Rentang byte web dan CLI te
 Unduhan,Jeda lanjut batal dan pemulihan,must,yes,yes,Pemulihan CLI dan bagian album yang hilang teruji. Jeda lanjut batal dan pemulihan proses Ringan teruji dengan WAV sintetis
 Unduhan,Gelembung kemajuan,must,yes,yes,Cincin dan angka kemajuan rata-rata
 Unduhan,Bagikan Android,must,yes,yes,Lembar cepat dengan judul dan kualitas. SHA-256 sama pada versi 0.2.0. Lembar terbuka di 0.3.0
-Unduhan,Notifikasi dan batal,must,yes,partial,Notifikasi dan satu aksi terlihat di dumpsys saat layar mati. Tombol batal notifikasi belum diuji
+Unduhan,Notifikasi dan batal,must,yes,yes,Aksi Batalkan pada notifikasi Android API 31 menghentikan transfer WAV setelah pemulihan HTTP 503 dan tidak menerbitkan berkas
 Unduhan,Banyak URL dan ulangi yang gagal,must,yes,yes,Analisis per URL dan tombol coba lagi
 Unduhan,Latar belakang dan wake lock,must,yes,yes,Layanan depan dan PARTIAL_WAKE_LOCK teramati saat layar mati. Transfer Ringan selesai dan SHA-256 cocok
 Koleksi,Galeri dan filter,must,yes,yes,Video musik foto dan PDF dari riwayat
@@ -51,7 +51,7 @@ Alat,Deteksi aliran di browser dan pemblokiran pelacak,must,yes,partial,Peramban
 Alat,Pengecekan nama pengguna,must,yes,partial,Pemeriksaan paralel 22 situs dan tautan manual. Status HTTP tidak memastikan ketersediaan akun
 Alat,Pencarian adegan anime,must,yes,yes,Chromium mengirim gambar sintetis. HTTP 200 dan lima kandidat. Uji unit untuk episode dan rentang waktu
 Alat,Profil TikTok,must,yes,partial,Pencarian profil publik diuji. Statistik dan avatar bergantung pada sumber. Avatar diuji dengan simulasi
-Aplikasi,Android,must,yes,partial,Kedua varian 0.5.1 lulus dua putaran API 31. ANR pada API 36 saat input dan perubahan fokus di 0.5.2. Versi lama sempat mengalami layar hitam. ARM belum diuji
+Aplikasi,Android,must,yes,partial,Kedua varian 0.6.0 diuji pada API 36. Uji transfer 0.7.0 pada API 31. ARM fisik belum diuji
 Aplikasi,iOS,must,yes,no,Belum ada paket iOS
 Aplikasi,Tema terang gelap dan delapan palet,must,yes,yes,Delapan palet mengatur tombol dan permukaan dalam dua tema. Enam belas kombinasi teruji
 Aplikasi,Navigasi klasik dan kaca,must,yes,yes,Navigasi solid dan kaca di pengaturan

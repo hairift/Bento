@@ -8,14 +8,14 @@
 
 | Pilih varian | Ukuran | Kegunaan |
 | --- | ---: | --- |
-| [Unduh Lengkap 0.7.0](https://github.com/hairift/Bento/releases/download/v0.7.0/Bento-0.7.0-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
-| [Unduh Ringan 0.7.0](https://github.com/hairift/Bento/releases/download/v0.7.0/Bento-0.7.0-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
+| [Unduh Lengkap 0.7.1](https://github.com/hairift/Bento/releases/download/v0.7.1/Bento-0.7.1-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
+| [Unduh Ringan 0.7.1](https://github.com/hairift/Bento/releases/download/v0.7.1/Bento-0.7.1-ringan-debug.apk) | 4,6 MB | Menyimpan berkas dari tautan langsung |
 
-Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.7.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.7.0/SHA256SUMS-0.7.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.7.0/LISENSI-KOMPONEN-0.7.0.txt)
+Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.7.1) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.7.1/LISENSI-KOMPONEN-0.7.1.txt)
 
 [Lihat dialog konversi gambar](docs/web/konversi-060.png)
 
-**Status pengujian.** Versi 0.7.0 menambahkan pemulihan koneksi otomatis dan pembaca album RedNote di Android. Akses bergantung pada layanan dan jenis unggahan. [Uji 18 layanan](docs/layanan.md) · [Perbandingan fitur](replica/parity.md).
+**Status pengujian.** Versi 0.7.1 menambahkan pemulihan koneksi otomatis dan pembaca album RedNote serta Bandcamp di Android. Akses bergantung pada layanan dan jenis unggahan. [Uji 18 layanan](docs/layanan.md) · [Perbandingan fitur](replica/parity.md).
 
 Gunakan menu Cek pembaruan untuk melihat prarilis saat belum ada versi stabil.
 

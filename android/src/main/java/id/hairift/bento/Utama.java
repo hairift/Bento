@@ -448,7 +448,9 @@ public class Utama extends Activity {
         boolean katalog=host.equals("www.pixiv.net")&&tujuan.getPath().matches("/ajax/illust/[0-9]+(/pages)?")||host.equals("www.tiktok.com")&&tujuan.getPath().equals("/oembed")||host.equals("open.spotify.com")&&tujuan.getPath().equals("/oembed")||
             host.equals("itunes.apple.com")&&tujuan.getPath().equals("/lookup");
         boolean tiktok=host.matches("(www[.]|vm[.]|vt[.]|m[.])?tiktok[.]com")&&!katalog;
-        boolean halaman=tiktok||host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(reddit[.]com|redd[.]it|pixiv[.]net|douyin[.]com|iesdouyin[.]com|xiaohongshu[.]com|xhslink[.](com|cn)|rednote[.]com|weibo[.](com|cn)|threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
+        boolean album=host.matches("[a-z0-9-]+[.]bandcamp[.]com") &&
+            tujuan.getPath().matches("/(album|track)/[a-z0-9-]+/?");
+        boolean halaman=album||tiktok||host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(reddit[.]com|redd[.]it|pixiv[.]net|douyin[.]com|iesdouyin[.]com|xiaohongshu[.]com|xhslink[.](com|cn)|rednote[.]com|weibo[.](com|cn)|threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
         if(!tujuan.getProtocol().equals("https")||tujuan.getUserInfo()!=null||
             tujuan.getPort()!=-1||(!katalog&&!halaman))throw new IOException("Alamat tidak didukung.");
         java.net.HttpURLConnection sambungan=(java.net.HttpURLConnection)tujuan.openConnection();

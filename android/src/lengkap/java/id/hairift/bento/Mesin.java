@@ -43,6 +43,11 @@ final class Mesin {
     }
     static void unduh(Context c,JSONObject x,File dir,String nama,Kemajuan kemajuan)throws Exception{
         String jalur=android.net.Uri.parse(Unduhan.url(x)).getPath();
+        org.json.JSONArray lagu=x.optJSONArray("audioBandcamp");
+        if(lagu!=null){
+            unduhAlbum(x,dir,nama,kemajuan,lagu);
+            return;
+        }
         org.json.JSONArray halaman=x.optJSONArray("halaman");
         if(halaman!=null){
             java.util.regex.Matcher karya=java.util.regex.Pattern.compile("/artworks/([0-9]+)/?$").matcher(jalur);
@@ -114,6 +119,30 @@ final class Mesin {
             }
         }finally{
             if(info!=null)info.delete();
+        }
+    }
+    private static void unduhAlbum(JSONObject x,File dir,String nama,Kemajuan kemajuan,org.json.JSONArray lagu)throws Exception{
+        java.net.URL asal=new java.net.URL(Unduhan.url(x));
+        int jumlah=lagu.length();
+        if(!"https".equals(asal.getProtocol())||asal.getPort()!=-1||asal.getUserInfo()!=null||
+            !asal.getHost().matches("[a-z0-9-]+[.]bandcamp[.]com")||
+            !asal.getPath().matches("/(album|track)/[a-z0-9-]+/?")||jumlah==0||jumlah>150)
+            throw new java.io.IOException("Tautan Bandcamp tidak sesuai.");
+        for(int i=0;i<jumlah;i++){
+            java.net.URL sumber=new java.net.URL(lagu.getString(i));
+            if(!"https".equals(sumber.getProtocol())||sumber.getPort()!=-1||sumber.getUserInfo()!=null||
+                !sumber.getHost().matches("[a-z0-9-]+[.]bcbits[.]com")||!sumber.getPath().startsWith("/stream/"))
+                throw new java.io.IOException("Alamat audio Bandcamp tidak sesuai.");
+            File tujuan=new File(dir,String.format(java.util.Locale.ROOT,"%03d-%s.mp3",i+1,nama));
+            if(tujuan.length()>0)continue;
+            if(!"Mengunduh".equals(x.optString("status")))return;
+            final int nomor=i;
+            String jenis=Rentang.ambil(x.getString("id"),sumber.toString(),dir,(p,teks)->
+                kemajuan.lapor((nomor*100f+p)/jumlah,"Lagu "+(nomor+1)+"/"+jumlah+" "+teks));
+            if(!jenis.equals("audio/mpeg")&&!jenis.equals("audio/mp3"))
+                throw new java.io.IOException("Format audio Bandcamp tidak sesuai.");
+            if(!new File(dir,"unduhan.part").renameTo(tujuan))
+                throw new java.io.IOException("Lagu gagal disimpan.");
         }
     }
     private static void transfer(JSONObject x,File dir,String nama,Kemajuan kemajuan,String id,String alamat,File info)throws Exception{

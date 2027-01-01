@@ -37,6 +37,41 @@ public final class UjiLayanan extends Instrumentation {
         opsi=data;
         start();
     }
+    private void ujiNotifikasi(Context c,Bundle hasil)throws Exception{
+        String nama="nada707";
+        JSONObject tugas=new JSONObject().put("url","http://127.0.0.1:8346/"+nama+".wav")
+            .put("nama",nama).put("judul",nama).put("kualitas","auto");
+        Unduhan.ubah(c,"tambah",tugas);
+        String id=tugas.getString("id");
+        long akhir=SystemClock.elapsedRealtime()+90000;
+        boolean terkirim=false;
+        while(SystemClock.elapsedRealtime()<akhir){
+            Thread.sleep(350);
+            JSONObject item=new JSONArray(Unduhan.daftar(c)).getJSONObject(0);
+            if(!id.equals(item.getString("id")))throw new IllegalStateException();
+            if("Dibatalkan".equals(item.optString("status")) && terkirim){
+                hasil.putString("status","Dibatalkan");
+                hasil.putInt("berkas",item.getJSONArray("berkas").length());
+                return;
+            }
+            if("Gagal".equals(item.optString("status")))throw new IllegalStateException();
+            if(terkirim || item.optDouble("persen",0)<=0)continue;
+            for(android.service.notification.StatusBarNotification entri:
+                    c.getSystemService(NotificationManager.class).getActiveNotifications()){
+                Notification n=entri.getNotification();
+                if(entri.getId()!=1||n.actions==null)continue;
+                for(Notification.Action aksi:n.actions){
+                    if(!"Batalkan".contentEquals(aksi.title))continue;
+                    hasil.putString("kemajuan",item.optString("pesan"));
+                    aksi.actionIntent.send();
+                    terkirim=true;
+                    break;
+                }
+            }
+        }
+        throw new TimeoutException();
+    }
+
     @Override public void onStart(){
         Bundle hasil=new Bundle();
         try{
@@ -48,6 +83,10 @@ public final class UjiLayanan extends Instrumentation {
             while(!"true".equals(baca("typeof window.bagikan==='function'"))){
                 if(SystemClock.elapsedRealtime()>akhir)throw new TimeoutException();
                 Thread.sleep(500);
+            }
+            if("notifikasi".equals(opsi.getString("uji"))){
+                ujiNotifikasi(c,hasil);
+                return;
             }
             JSONArray sebelum=new JSONArray(Unduhan.daftar(c));
             String lama=sebelum.length()>0?sebelum.getJSONObject(0).getString("id"):"";

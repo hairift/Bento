@@ -1,8 +1,12 @@
-# Perbandingan Bento 0.6.0 dan Mori 4.10.0
+# Perbandingan Bento 0.7.1 dan Mori 4.10.0
 
-Dari 66 kemampuan pada [matriks fitur](features.csv), 34 tersedia, 31 sebagian dan satu belum tersedia. Skor replica-diff tetap **75,0 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
+Dari 66 kemampuan pada [matriks fitur](features.csv), 35 tersedia, 30 sebagian dan satu belum tersedia. Skor replica-diff menjadi **75,8 dari 100**. Setiap baris parsial bernilai setengah. Angka ini mengukur cakupan fitur. Tingkat keberhasilan unduhan perlu diperiksa secara terpisah.
 
 Perubahan 0.6.0 mencakup foto TikTok, konversi gambar, pemilih berkas dan mesin unduh Android. Status parsial platform dipertahankan karena hasil berbeda menurut jenis unggahan, izin akses dan perangkat. [Uji tambahan 0.6.0](../docs/layanan.md#uji-tambahan-060).
+
+## Pemeriksaan Android 0.7.0
+
+[Hasil 18 layanan](../docs/layanan.md#android-lengkap-070) mencatat pengujian Android terpisah dari web. Uji notifikasi memakai server loopback dan WAV sintetis. Dua respons HTTP 503 diikuti permintaan otomatis yang mendapat HTTP 206. Aksi Batalkan dari notifikasi mengubah status menjadi Dibatalkan sebelum berkas diterbitkan.
 
 ## Pemeriksaan Android 0.6.0
 
@@ -22,7 +26,7 @@ Di Lengkap, pemilih berkas Android membuka PNG 300 x 650. Hasil WebP 12.322 byte
 | Aplikasi | 68,8 | Android debug dan web lokal. Sebelas bahasa untuk kontrol utama. Terjemahan belum menyeluruh dan iOS belum tersedia. |
 | Koleksi | 83,3 | PDF dari dua karusel teruji di web. Biometrik Android belum diuji. |
 | Alat | 81,8 | Pemeriksaan halaman profil serentak dengan konfirmasi manual, statistik TikTok bergantung sumber dan deteksi aliran terbatas. |
-| Unduhan | 88,2 | Antrean album dan pemulihan CLI diuji. Ringan berhasil melanjutkan transfer setelah proses dihentikan dan menyelesaikannya saat layar mati. Kartu SD fisik dan tombol batal di notifikasi belum diuji. |
+| Unduhan | 91,2 | Antrean album dan pemulihan CLI diuji. Ringan berhasil melanjutkan transfer setelah proses dihentikan dan menyelesaikannya saat layar mati. Aksi Batalkan dari notifikasi teruji pada API 31. Kartu SD fisik belum diuji. |
 | CLI | 100,0 | Pembaruan lokal teruji dengan respons GitHub simulasi. Prarilis 0.5.1 sudah tersedia. Instalasi otomatis memerlukan rilis stabil. |
 
 ## Perbandingan dua arah

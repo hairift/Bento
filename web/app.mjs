@@ -1,3 +1,4 @@
+import { albumBandcamp } from "./bandcamp.mjs";
 import { alamatRedNote, bacaRedNote } from "./rednote.mjs";
 import { albumTikTok } from "./tiktok.mjs";
 import { keterangan } from "./galat.mjs";
@@ -266,6 +267,12 @@ $("#masuk").onsubmit = async (e) => {
         } else if (ponsel && !ringan && penyedia(url) === "TikTok" && !url.includes("/video/")) {
           try { data = albumTikTok(await api("baca", { url })); } catch {}
           if (!data) data = ringkas(await api("analisis", { url, foto }));
+        } else if (ponsel && !ringan && penyedia(url) === "Bandcamp") {
+          try {
+            data = albumBandcamp(url, (await api("baca", {url})).html);
+          } catch {
+            data = ringkas(await api("analisis", {url, foto}));
+          }
         } else if (ponsel && !ringan && alamatRedNote(url)) {
           try { data = bacaRedNote(url, await api("baca", {url})); } catch {}
           if (!data) data = ringkas(await api("analisis", {url, foto}));
@@ -375,6 +382,7 @@ $("#masuk").onsubmit = async (e) => {
               url: data.sumber && ponsel ? data.sumber : url,
               sumber: data.sumber,
               halaman: data.halaman,
+              audioBandcamp: data.audioBandcamp,
               foto: data.foto,
               judul,
               kualitas,
