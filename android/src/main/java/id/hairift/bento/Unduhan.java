@@ -199,7 +199,7 @@ public class Unduhan extends Service {
             .setContentTitle("Bento").setContentText(teks).setOnlyAlertOnce(true)
             .setProgress(100,persen,persen<=0);
         if(id!=null)b.addAction(new Notification.Action.Builder(null,"Batalkan",PendingIntent.getService(this,id.hashCode(),
-            new Intent(this,Unduhan.class).putExtra("batal",id),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
+            new Intent(this,Unduhan.class).setAction("id.hairift.bento.BATAL."+id).putExtra("batal",id),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         return b.build();
     }
     @Override public int onStartCommand(Intent maksud,int tanda,int nomor){
@@ -221,13 +221,16 @@ public class Unduhan extends Service {
             for(int i=data.length()-1;i>=0;i--){
                 JSONObject x=data.getJSONObject(i);
                 if(!x.getString("status").equals("Menunggu")||aktif.size()>=x.optInt("batas",3))continue;
-                x.put("status","Mengunduh").put("pesan","");
+                x.put("status","Mengunduh").put("pesan","").put("gerak",System.currentTimeMillis());
                 aktif.add(x.getString("id"));
                 pekerja.execute(()->unduh(x));
             }
             catat(this);
             if(aktif.isEmpty())stopSelf(nomor);
         }
+    }
+    private static synchronized boolean berjalan(JSONObject x){
+        return "Mengunduh".equals(x.optString("status"));
     }
     private void unduh(JSONObject x){
         String id=x.optString("id");
@@ -248,12 +251,16 @@ public class Unduhan extends Service {
                 return "Mengunduh".equals(x.optString("status"));
             };
             if(!kemajuan.lapor(0f,"Menyiapkan unduhan"))return;
-            Mesin.unduh(this,x,dir,nama,kemajuan);
+            Pemulihan.jalankan(()->{
+                Mesin.unduh(this,x,dir,nama,kemajuan);
+                return null;
+            },()->berjalan(x),n->kemajuan.lapor((float)x.optDouble("persen",0),
+                "Menyambung kembali ("+n+"/3)"));
             if(!x.optString("status").equals("Mengunduh"))return;
             File[] hasil=Objects.requireNonNull(dir.listFiles());
             Arrays.sort(hasil,Comparator.comparing(File::getName));
             for(File f:hasil){
-                if(!f.isFile()||f.getName().endsWith(".part")||f.getName().endsWith(".ytdl"))continue;
+                if(!f.isFile()||f.length()==0||f.getName().matches(".*(?:[.]part(?:-Frag[0-9]+)?|[.]ytdl|[.]temp[.][^.]+)$"))continue;
                 Uri alamat=terbit(this,f,f.getName());
                 synchronized(Unduhan.class){
                     x.getJSONArray("berkas").put(new JSONObject().put("nama",f.getName()).put("ukuran",f.length()).put("alamat",alamat.toString()));
@@ -262,7 +269,7 @@ public class Unduhan extends Service {
             }
             synchronized(Unduhan.class){
                 if(x.getJSONArray("berkas").length()==0)throw new IOException("Tidak ada berkas");
-                x.put("status","Selesai").put("pesan","");
+                x.put("status","Selesai").put("persen",100).put("pesan","");
             }
         }catch(Exception e){
             synchronized(Unduhan.class){

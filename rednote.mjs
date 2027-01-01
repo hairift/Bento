@@ -2,38 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-export function susunFoto(data) {
-  if (!Array.isArray(data.foto) || !data.foto.length || data.foto.length > 150)
-    throw Error("Galeri RedNote tidak valid.");
-  const foto = new Map();
-  for (const baris of data.foto) {
-    const nomor =
-      data.foto.length === 1
-        ? 0
-        : /^\d+$/.test(baris.nomor)
-          ? Number(baris.nomor)
-          : -1;
-    const alamat = new URL(baris.url);
-    if (
-      nomor < 0 ||
-      nomor >= 150 ||
-      alamat.protocol !== "https:" ||
-      alamat.username ||
-      alamat.password ||
-      alamat.port ||
-      !/^sns-[a-z0-9-]+\.(rednotecdn|xhscdn)\.com$/.test(alamat.hostname)
-    )
-      throw Error("Alamat gambar RedNote tidak sesuai.");
-    const lama = foto.get(nomor);
-    if (lama && new URL(lama).pathname !== alamat.pathname)
-      throw Error("Ada dua gambar berbeda dengan nomor yang sama.");
-    foto.set(nomor, alamat.href);
-  }
-  return Array.from({ length: foto.size }, (_, i) => {
-    if (!foto.has(i)) throw Error("Nomor halaman RedNote tidak lengkap.");
-    return foto.get(i);
-  });
-}
+import { susunFoto } from "./web/rednote.mjs";
+export { susunFoto };
 
 const sementara = new Map();
 export async function galeriRedNote(url, python) {

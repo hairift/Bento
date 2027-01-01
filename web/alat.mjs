@@ -1,3 +1,4 @@
+import { ukuran } from "./inti.mjs";
 import { keterangan } from "./galat.mjs";
 import { cariAdegan } from "./adegan.mjs";
 import { padatkan } from "./pdf.mjs";
@@ -90,7 +91,7 @@ function siapkanPilihan(form, indeks) {
     const file = daftar[0];
     kotak.querySelector("strong").textContent = daftar.length > 1 ? daftar.length + " gambar" : file?.name || "Pilih berkas";
     kotak.querySelector("small").textContent = file ?
-      (daftar.reduce((a,b)=>a+b.size,0)/1048576).toLocaleString("id-ID",{maximumFractionDigits:2}) + " MB" :
+      ukuran(daftar.reduce((a,b)=>a+b.size,0)) || "0 B" :
       indeks === 3 ? "Boleh lebih dari satu gambar" : "Dari perangkat ini";
     kotak.querySelector("b").textContent = file ? "Ganti" : "Pilih";
     if (file?.type.startsWith("image/")) {

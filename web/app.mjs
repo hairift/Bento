@@ -1,3 +1,4 @@
+import { alamatRedNote, bacaRedNote } from "./rednote.mjs";
 import { albumTikTok } from "./tiktok.mjs";
 import { keterangan } from "./galat.mjs";
 import versiAplikasi from "./vendor/versi.mjs";
@@ -265,6 +266,9 @@ $("#masuk").onsubmit = async (e) => {
         } else if (ponsel && !ringan && penyedia(url) === "TikTok" && !url.includes("/video/")) {
           try { data = albumTikTok(await api("baca", { url })); } catch {}
           if (!data) data = ringkas(await api("analisis", { url, foto }));
+        } else if (ponsel && !ringan && alamatRedNote(url)) {
+          try { data = bacaRedNote(url, await api("baca", {url})); } catch {}
+          if (!data) data = ringkas(await api("analisis", {url, foto}));
         } else if (ponsel && !ringan && sematan(url)) {
           try {
             data = bacaSematan(

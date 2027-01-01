@@ -9,10 +9,11 @@ android {
  }
  defaultConfig {
   applicationId 'id.hairift.bento'
+  testInstrumentationRunner 'id.hairift.bento.UjiLayanan'
   minSdk 29
   targetSdk 36
-  versionCode 8
-  versionName '0.6.0'
+  versionCode 9
+  versionName '0.7.0'
  }
  sourceSets.main.assets.srcDirs = ['../web']
  packaging { jniLibs.useLegacyPackaging = true }

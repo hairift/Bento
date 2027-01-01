@@ -65,6 +65,8 @@ final class Rentang {
     }
 
     private String tipe(HttpURLConnection k) throws IOException {
+        int kode=k.getResponseCode();
+        if(kode!=200 && kode!=206)throw new IOException("HTTP "+kode);
         String jenis = k.getContentType();
         if (jenis!=null) jenis=jenis.split(";")[0].trim().toLowerCase(Locale.ROOT);
         if (jenis==null || !jenis.matches("video/.+|audio/.+|image/.+|application/pdf"))

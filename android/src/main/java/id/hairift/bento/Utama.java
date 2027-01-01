@@ -79,9 +79,23 @@ public class Utama extends Activity {
     private boolean dimulai;
     private boolean aktif;
     private boolean tertunda;
+    // Beberapa perangkat memulihkan aktivitas tanpa mengirim perubahan fokus awal.
+    // Jangan bergantung pada satu peristiwa itu untuk menyiapkan WebView.
+    private boolean lewatTenggatFokus;
+    private boolean bolehMulai(){
+        return aktif && !isFinishing() && !isDestroyed() &&
+            (hasWindowFocus() || (lewatTenggatFokus && bingkai.isAttachedToWindow()));
+    }
+    private final Runnable periksaPemulihan=()->{
+        if(!aktif || this.siap || isFinishing() || isDestroyed())return;
+        lewatTenggatFokus=true;
+        this.bingkai.requestLayout();
+        this.bingkai.postInvalidateOnAnimation();
+        rencanakan();
+    };
     private void lanjutkan(){
         if(layar!=null)return;
-        if(!aktif||!hasWindowFocus()||isFinishing()||isDestroyed()){
+        if(!bolehMulai()){
             tertunda=true;
             return;
         }
@@ -94,7 +108,7 @@ public class Utama extends Activity {
     private int lancar;
     private void rencanakan(){
         bingkai.removeCallbacks(periksaFokus);
-        if(!aktif||!hasWindowFocus()||isFinishing()||isDestroyed())return;
+        if(!bolehMulai())return;
         if(tertunda){bingkai.post(this::lanjutkan);return;}
         if(dimulai)return;
         mulaiMenunggu=SystemClock.uptimeMillis();
@@ -106,7 +120,7 @@ public class Utama extends Activity {
         bingkai.postDelayed(periksaFokus,250);
     }
     private void periksaKesiapan(){
-        if(dimulai||!aktif||!hasWindowFocus()||isDestroyed()||isFinishing())return;
+        if(dimulai||!bolehMulai())return;
         long kini=SystemClock.uptimeMillis();
         lancar=kini-target>150?0:lancar+1;
         boolean virtual=Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.equals("goldfish");
@@ -337,6 +351,8 @@ public class Utama extends Activity {
     }
     @Override protected void onPause(){
         aktif=false;
+        lewatTenggatFokus=false;
+        bingkai.removeCallbacks(periksaPemulihan);
         bingkai.removeCallbacks(periksaFokus);
         super.onPause();
     }
@@ -349,6 +365,7 @@ public class Utama extends Activity {
     @Override protected void onResume(){
         super.onResume();
         aktif=true;
+        bingkai.postDelayed(periksaPemulihan,3000);
         if(layar!=null){if(dijeda)layar.onResume();dijeda=false;gambarUlang();}
         rencanakan();
     }
@@ -439,7 +456,7 @@ public class Utama extends Activity {
         sambungan.setReadTimeout(15000);
         sambungan.setInstanceFollowRedirects(false);
         try{
-            if(tiktok)sambungan.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+            if(tiktok||host.matches("(www[.])?(rednote|xiaohongshu)[.]com"))sambungan.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
             int kode=sambungan.getResponseCode();
             if(kode>=300&&kode<400&&langkah<5&&sambungan.getHeaderField("Location")!=null){
                 java.net.URL lanjut=new java.net.URL(tujuan,sambungan.getHeaderField("Location"));
@@ -508,9 +525,9 @@ public class Utama extends Activity {
                 else if(jalur.equals("cek-nama"))isi=cekNama(data);
                 else if(jalur.equals("hilang"))isi=Koleksi.hilang(this);
                 else if(jalur.equals("album"))Koleksi.gabung(this,data.getString("id"));
-                else if(jalur.equals("baca"))isi=bacaPublik(data);
+                else if(jalur.equals("baca"))isi=Pemulihan.jalankan(()->bacaPublik(data),()->layar==asal,n->{});
                 else if(jalur.equals("analisis")){
-                    isi=Mesin.analisis(this,data);
+                    isi=Pemulihan.jalankan(()->Mesin.analisis(this,data),()->layar==asal,n->{});
                 }else if(jalur.equals("daftar"))isi=Unduhan.daftar(this);
                 else {
                     Unduhan.ubah(this,jalur,data);
