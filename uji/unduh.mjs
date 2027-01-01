@@ -28,7 +28,7 @@ async function periksa() {
       if (
         info.jumlah > 1 && !albumContoh &&
         !(
-          ["Pixiv", "RedNote"].includes(nama) &&
+          ["Pixiv", "RedNote", "TikTok"].includes(nama) &&
           info.halaman?.length === info.jumlah &&
           info.jumlah <= 20
         )
@@ -110,7 +110,7 @@ async function periksa() {
           "93dfdee108f317e350f509c5aae872eca37e2c965ba962c863b2e09ec832883c";
       const asli =
         gambar &&
-        (fotoWeibo || (["Pixiv", "RedNote"].includes(nama) &&
+        (fotoWeibo || (["Pixiv", "RedNote", "TikTok"].includes(nama) &&
           info.halaman?.length === hasil.length) ||
           (nama === "Reddit" &&
             info.sumber?.startsWith("https://i.redd.it/"))) &&

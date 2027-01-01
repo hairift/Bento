@@ -11,8 +11,8 @@ android {
   applicationId 'id.hairift.bento'
   minSdk 29
   targetSdk 36
-  versionCode 7
-  versionName '0.5.2'
+  versionCode 8
+  versionName '0.6.0'
  }
  sourceSets.main.assets.srcDirs = ['../web']
  packaging { jniLibs.useLegacyPackaging = true }
@@ -22,4 +22,25 @@ dependencies {
  lengkapImplementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
  lengkapImplementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
 
+}
+
+def folderMesin = layout.buildDirectory.dir('mesin/res')
+android.sourceSets.lengkap.res.srcDir(folderMesin)
+def siapkanMesin = tasks.register('siapkanMesin') {
+    doLast {
+        def berkas = folderMesin.get().file('raw/ytdlp').asFile
+        def cocok = { file ->
+            file.exists() && java.security.MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString() ==
+                '64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf'
+        }
+        if (cocok(berkas)) return
+        berkas.parentFile.mkdirs()
+        def unduhan = new File(berkas.parentFile.parentFile.parentFile, 'yt-dlp.tmp')
+        new URI('https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp').toURL().withInputStream { unduhan.bytes = it.bytes }
+        if (!cocok(unduhan)) throw new GradleException('SHA-256 mesin unduh tidak cocok')
+        java.nio.file.Files.move(unduhan.toPath(), berkas.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+tasks.configureEach {
+    if (name.startsWith('preLengkap') && name.endsWith('Build')) dependsOn(siapkanMesin)
 }

@@ -23,6 +23,10 @@ Bukti gabungan dari 0.3.0 hingga 0.5.2 mencakup sembilan contoh audio atau video
 | Reddit | JPG | [Posting Apollo 11](https://www.reddit.com/r/spaceporn/comments/15shqjg/) menghasilkan gambar sumber 5.500 x 5.500 piksel, 2.699.234 byte. Pemilihan HLS diuji dengan data buatan. |
 | TeraBox | Terhambat | [Contoh berbagi](https://terabox.com/s/1afaHP7g_Yd1Dn0qLNM8AhQ) meminta verifikasi. [Pemutar video contoh](https://terabox.com/s/1AXq5MscFBUpwsLBfG5dKhA) hanya memuat 10 dari 40 detik. [API resmi](https://www.terabox.com/integrations/docs/chinese) memerlukan kredensial aplikasi. |
 
+## Uji tambahan 0.6.0
+
+Pada komputer, satu tautan pendek TikTok foto menghasilkan JPEG 816 x 1448 (135.114 byte). Tautan video TikTok, YouTube Shorts dan satu dari dua contoh Instagram menghasilkan video yang dapat dibaca. Contoh Instagram kedua mengembalikan HTTP 401. Gambar Threads 2560 x 1440 berasal dari metadata pratinjau. Spotify dan Apple Music menghasilkan informasi katalog. Tautan pribadi dan berkas uji tidak disertakan.
+
 ## Diagnostik 0.5.0
 
 Pada Chromium, ke-18 situs mengembalikan status HTTP. Empat menjawab HTTP 200 dan 14 mengalihkan permintaan. Pada uji ulang, 17 merespons dan YouTube tidak terjangkau. Pemeriksaan ini memakai HEAD ke alamat tetap tanpa mengikuti pengalihan. Bento tidak mengirim tautan media atau sesi akun saat menjalankan diagnostik. Hasil memeriksa jaringan saja. Kemampuan mengunduh media harus diuji terpisah seperti di tabel.

@@ -1,3 +1,36 @@
+import { albumTikTok, cekTikTok } from "./web/tiktok.mjs";
+
+const albumSementara = new Map();
+async function bacaTikTok(url) {
+  const asal = url;
+  const sebelumnya = albumSementara.get(asal);
+  if (sebelumnya?.hingga > Date.now()) return sebelumnya.album;
+  const signal = AbortSignal.timeout(15000);
+  for (let i = 0; i <= 5 && cekTikTok(url); i++) {
+    const r = await fetch(url, { signal, redirect: "manual", headers: {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+    }});
+    if (r.status >= 300 && r.status < 400 && r.headers.has("location")) {
+      await r.body?.cancel();
+      url = new URL(r.headers.get("location"), url).href;
+      continue;
+    }
+    if (!r.ok) throw Error("HTTP " + r.status);
+    const blok = [];
+    let ukuran = 0;
+    for await (const bagian of r.body) {
+      ukuran += bagian.length;
+      if (ukuran > 4000000) throw Error("Halaman terlalu besar.");
+      blok.push(bagian);
+    }
+    const album = albumTikTok({url, html: Buffer.concat(blok).toString()});
+    if (album) {
+      if (albumSementara.size >= 32) albumSementara.delete(albumSementara.keys().next().value);
+      albumSementara.set(asal,{album, hingga: Date.now() + 60000});
+    }
+    return album;
+  }
+}
 import { galeriRedNote } from "./rednote.mjs";
 import {
   sematan,
@@ -113,6 +146,10 @@ async function bacaPixiv(url) {
 export async function analisis(url, foto = false) {
   cek(url);
   const situs = penyedia(url);
+  if (situs === "TikTok" && !url.includes("/video/")) {
+    const album = await bacaTikTok(url).catch(() => null);
+    if (album) return album;
+  }
   const halamanRedNote =
     situs === "RedNote" &&
     (foto || /^(www\.)?rednote\.com$/.test(new URL(url).hostname));
@@ -365,8 +402,10 @@ async function unduh(item) {
       /^\/(album|track)\//.test(new URL(item.url).pathname)
     )
       await unduhAlbum(item, lokasi, aktif, catatBagian);
-    else if (item.foto && penyedia(item.url) === "RedNote") {
-      const { halaman } = await rednote(item.url);
+    else if (item.foto && (penyedia(item.url) === "RedNote" || albumSementara.has(item.url))) {
+      const album = await (penyedia(item.url) === "TikTok" ? bacaTikTok : rednote)(item.url);
+      if (!album) throw Error("Album tidak tersedia.");
+      const { halaman } = album;
       if (item.status !== "Mengunduh") return;
       await unduhKumpulan(
         item,

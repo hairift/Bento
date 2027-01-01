@@ -1,3 +1,5 @@
+import { albumTikTok } from "./tiktok.mjs";
+import { keterangan } from "./galat.mjs";
 import versiAplikasi from "./vendor/versi.mjs";
 import { idAcak } from "./kompatibilitas.mjs";
 import { diagnostik } from "./diagnostik.mjs";
@@ -248,6 +250,7 @@ $("#masuk").onsubmit = async (e) => {
     el.className = "baris";
     $("#hasil").append(el);
     async function periksa(foto = false) {
+      el.classList.remove("kendala");
       el.textContent = "Memeriksa " + new URL(url).hostname + "…";
       try {
         let data;
@@ -259,6 +262,9 @@ $("#masuk").onsubmit = async (e) => {
             [alamat, alamat + "/pages"].map((url) => api("baca", { url })),
           );
           data = albumPixiv(url, info, daftar);
+        } else if (ponsel && !ringan && penyedia(url) === "TikTok" && !url.includes("/video/")) {
+          try { data = albumTikTok(await api("baca", { url })); } catch {}
+          if (!data) data = ringkas(await api("analisis", { url, foto }));
         } else if (ponsel && !ringan && sematan(url)) {
           try {
             data = bacaSematan(
@@ -314,7 +320,7 @@ $("#masuk").onsubmit = async (e) => {
           '"><small>' +
           aman(new URL(url).hostname) +
           " · " +
-          (data.total > data.jumlah
+          (data.pratinjau ? "Gambar pratinjau" : data.total > data.jumlah
             ? data.jumlah + " dari " + data.total + " lagu tersedia"
             : data.jumlah + " media") +
           '</small></div><select aria-label="Kualitas"><option value="auto">Terbaik</option>' +
@@ -385,13 +391,13 @@ $("#masuk").onsubmit = async (e) => {
           }
         };
       } catch (e) {
+        el.classList.add("kendala");
         el.innerHTML =
-          '<div class="isi">' +
-          aman(new URL(url).hostname) +
-          "<small>" +
-          aman(e.message.slice(-220)) +
-          "</small></div><button>Coba lagi</button>";
-        el.lastChild.onclick = () => periksa(foto);
+          '<div class="isi"><strong>' + aman(penyedia(url) || new URL(url).hostname) +
+          '</strong><small>' + aman(keterangan(e.message)) +
+          '</small></div><div><button>Hapus</button><button>Coba lagi</button></div>';
+        el.querySelector("button").onclick = () => el.remove();
+        el.querySelector("button:last-child").onclick = () => periksa(foto);
       }
       gambar();
     }
@@ -472,7 +478,7 @@ function daftarHtml() {
         aman(
           aktif && x.gerak && Date.now() - x.gerak > 30000
             ? "Tidak ada kemajuan selama 30 detik"
-            : x.pesan,
+            : x.status === "Gagal" ? keterangan(x.pesan) : x.pesan,
         ) +
         "</small></div>" +
         (selesai

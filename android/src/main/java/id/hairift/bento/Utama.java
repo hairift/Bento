@@ -244,7 +244,7 @@ public class Utama extends Activity {
         opsi.setJavaScriptEnabled(true);
         opsi.setDomStorageEnabled(true);
         opsi.setAllowFileAccess(false);
-        opsi.setAllowContentAccess(false);
+        opsi.setAllowContentAccess(true);
         layar.setWebViewClient(new WebViewClient(){
             @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail info){
                 if(v!=layar)return true;
@@ -285,7 +285,14 @@ public class Utama extends Activity {
                 Intent pilih=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,opsi.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
-                startActivityForResult(pilih,7);
+                String[] jenis=opsi.getAcceptTypes();
+                if(jenis.length==1){
+                    if(".pdf".equals(jenis[0]))pilih.setType("application/pdf");
+                    else if(jenis[0].matches("(image|video|audio)/[*]|application/pdf"))pilih.setType(jenis[0]);
+                }
+                pilih.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try{startActivityForResult(pilih,7);}
+                catch(android.content.ActivityNotFoundException e){pemilih=null;hasil.onReceiveValue(null);}
                 return true;
             }
         });
@@ -331,13 +338,18 @@ public class Utama extends Activity {
     @Override protected void onPause(){
         aktif=false;
         bingkai.removeCallbacks(periksaFokus);
-        if(layar!=null)layar.onPause();
         super.onPause();
+    }
+    // Jangan menunggu Chromium saat fokus berpindah ke pemilih berkas.
+    private boolean dijeda;
+    @Override protected void onStop(){
+        super.onStop();
+        if(layar!=null&&!dijeda){layar.onPause();dijeda=true;}
     }
     @Override protected void onResume(){
         super.onResume();
         aktif=true;
-        if(layar!=null){layar.onResume();gambarUlang();}
+        if(layar!=null){if(dijeda)layar.onResume();dijeda=false;gambarUlang();}
         rencanakan();
     }
     @Override protected void onDestroy(){
@@ -370,12 +382,13 @@ public class Utama extends Activity {
             }catch(SecurityException e){pesan("Izin folder tidak dapat disimpan.");}
         }
         if(kode==7 && pemilih!=null){
-            List<Uri> daftar=new ArrayList<>();
+            java.util.Set<Uri> daftar=new java.util.LinkedHashSet<>();
             if(hasil==RESULT_OK && data!=null){
                 if(data.getData()!=null)daftar.add(data.getData());
                 ClipData klip=data.getClipData();
                 if(klip!=null)for(int i=0;i<klip.getItemCount();i++)daftar.add(klip.getItemAt(i).getUri());
             }
+            daftar.removeIf(uri->uri==null||!"content".equals(uri.getScheme()));
             pemilih.onReceiveValue(daftar.isEmpty()?null:daftar.toArray(new Uri[0]));
             pemilih=null;
         }
@@ -411,11 +424,14 @@ public class Utama extends Activity {
         runOnUiThread(()->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Bento",teks)));
     }
     private String bacaPublik(JSONObject data)throws Exception{
-        java.net.URL tujuan=new java.net.URL(data.getString("url"));
+        return bacaPublik(new java.net.URL(data.getString("url")),0);
+    }
+    private String bacaPublik(java.net.URL tujuan,int langkah)throws Exception{
         String host=tujuan.getHost().toLowerCase(Locale.ROOT);
         boolean katalog=host.equals("www.pixiv.net")&&tujuan.getPath().matches("/ajax/illust/[0-9]+(/pages)?")||host.equals("www.tiktok.com")&&tujuan.getPath().equals("/oembed")||host.equals("open.spotify.com")&&tujuan.getPath().equals("/oembed")||
             host.equals("itunes.apple.com")&&tujuan.getPath().equals("/lookup");
-        boolean halaman=host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(reddit[.]com|redd[.]it|pixiv[.]net|douyin[.]com|iesdouyin[.]com|xiaohongshu[.]com|xhslink[.](com|cn)|rednote[.]com|weibo[.](com|cn)|threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
+        boolean tiktok=host.matches("(www[.]|vm[.]|vt[.]|m[.])?tiktok[.]com")&&!katalog;
+        boolean halaman=tiktok||host.equals("www.tiktok.com")&&tujuan.getPath().matches("/@[a-zA-Z0-9_.]{2,24}")||host.matches("([a-z0-9-]+[.])*(reddit[.]com|redd[.]it|pixiv[.]net|douyin[.]com|iesdouyin[.]com|xiaohongshu[.]com|xhslink[.](com|cn)|rednote[.]com|weibo[.](com|cn)|threads[.](net|com)|terabox[.]com|teraboxapp[.]com|1024tera[.]com|teraboxlink[.]com)");
         if(!tujuan.getProtocol().equals("https")||tujuan.getUserInfo()!=null||
             tujuan.getPort()!=-1||(!katalog&&!halaman))throw new IOException("Alamat tidak didukung.");
         java.net.HttpURLConnection sambungan=(java.net.HttpURLConnection)tujuan.openConnection();
@@ -423,6 +439,16 @@ public class Utama extends Activity {
         sambungan.setReadTimeout(15000);
         sambungan.setInstanceFollowRedirects(false);
         try{
+            if(tiktok)sambungan.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+            int kode=sambungan.getResponseCode();
+            if(kode>=300&&kode<400&&langkah<5&&sambungan.getHeaderField("Location")!=null){
+                java.net.URL lanjut=new java.net.URL(tujuan,sambungan.getHeaderField("Location"));
+                String domain=tiktok?"([a-z0-9-]+[.])*tiktok[.]com":"([a-z0-9-]+[.])*threads[.](com|net)";
+                if(host.matches(domain)&&lanjut.getHost().matches(domain)){
+                    sambungan.disconnect();
+                    return bacaPublik(lanjut,langkah+1);
+                }
+            }
             if(sambungan.getResponseCode()!=200)throw new IOException("HTTP "+sambungan.getResponseCode());
             try(InputStream aliran=sambungan.getInputStream();ByteArrayOutputStream isi=new ByteArrayOutputStream()){
                 byte[] blok=new byte[8192];
@@ -431,7 +457,7 @@ public class Utama extends Activity {
                     isi.write(blok,0,n);
                 }
                 String teks=isi.toString("UTF-8");
-                return katalog?new JSONObject(teks).toString():new JSONObject().put("html",teks).toString();
+                return katalog?new JSONObject(teks).toString():new JSONObject().put("url",tujuan.toString()).put("html",teks).toString();
             }
         }finally{sambungan.disconnect();}
     }

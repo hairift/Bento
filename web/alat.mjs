@@ -1,3 +1,4 @@
+import { keterangan } from "./galat.mjs";
 import { cariAdegan } from "./adegan.mjs";
 import { padatkan } from "./pdf.mjs";
 import { alamatProfil, cekSemua, rincianProfil } from "./profil.mjs";
@@ -48,8 +49,63 @@ function simpan(isi, nama) {
       pembaca.onload = () => Android.simpan(nama, pembaca.result.split(",")[1]);
       pembaca.readAsDataURL(isi);
     };
+  $("#keluar").closest("dialog").addEventListener("close",()=> URL.revokeObjectURL(url),{once:true});
   $("#keluar").append(a);
 }
+async function bacaGambar(berkas) {
+  try {
+    const data = new Blob([await berkas.arrayBuffer()], {type: berkas.type});
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(data); } catch {}
+    }
+    const url = URL.createObjectURL(data);
+    try {
+      const gambar = new Image();
+      gambar.src = url;
+      await gambar.decode();
+      return gambar;
+    } finally { URL.revokeObjectURL(url); }
+  } catch {
+    throw Error("Gambar tidak terbaca. Pilih berkas JPEG, PNG, atau WebP dari penyimpanan perangkat.");
+  }
+}
+
+function siapkanPilihan(form, indeks) {
+  const pilih = form.querySelector("input");
+  const kotak = pilih.parentElement;
+  const mini = kotak.querySelector("img");
+  const mutu = form.querySelector("#mutu");
+  let alamat;
+  function bersihkan() {
+    if (alamat) URL.revokeObjectURL(alamat);
+    alamat = null;
+    mini.hidden = true;
+    mini.removeAttribute("src");
+  }
+  form.closest("dialog").addEventListener("close", bersihkan, {once:true});
+  pilih.onchange = () => {
+    bersihkan();
+    $("#keluar").replaceChildren();
+    const daftar = [...pilih.files];
+    const file = daftar[0];
+    kotak.querySelector("strong").textContent = daftar.length > 1 ? daftar.length + " gambar" : file?.name || "Pilih berkas";
+    kotak.querySelector("small").textContent = file ?
+      (daftar.reduce((a,b)=>a+b.size,0)/1048576).toLocaleString("id-ID",{maximumFractionDigits:2}) + " MB" :
+      indeks === 3 ? "Boleh lebih dari satu gambar" : "Dari perangkat ini";
+    kotak.querySelector("b").textContent = file ? "Ganti" : "Pilih";
+    if (file?.type.startsWith("image/")) {
+      alamat = URL.createObjectURL(file);
+      mini.onload = () => { if (alamat) mini.hidden = false; };
+      mini.src = alamat;
+    }
+  };
+  if (mutu) {
+    mutu.oninput = () => { $("#nilaiMutu").textContent = mutu.value + "%"; };
+    const format = form.querySelector("select");
+    format.onchange = () => { mutu.parentElement.hidden = format.value === "png"; };
+  }
+}
+
 export function bukaAlat(i) {
   let [judul, , opsi] = alat[i];
   if (i === 8 || i === 9) {
@@ -150,7 +206,7 @@ export function bukaAlat(i) {
   }
   buka(
     judul,
-    '<form id="alat" style="display:block;max-width:none;padding:0;box-shadow:none;margin:0"><input type="file" required accept="' +
+    '<form id="alat"><label class="pilih-media"><input type="file" required accept="' +
       [
         "video/*",
         "video/*",
@@ -163,7 +219,10 @@ export function bukaAlat(i) {
       ][i] +
       '" ' +
       (i === 3 ? "multiple" : "") +
-      ">" +
+      '><img hidden alt=""><i data-i="' + alat[i][1] + '"></i><span><strong>Pilih ' +
+      ([0,1,4].includes(i) ? "video" : [5,6].includes(i) ? "PDF" : "gambar") +
+      '</strong><small>' + (i === 3 ? "Boleh lebih dari satu gambar" : "Dari perangkat ini") +
+      '</small></span><b>Pilih</b></label>' +
       (opsi
         ? "<label>" +
           [
@@ -178,19 +237,20 @@ export function bukaAlat(i) {
           " <select>" +
           opsi
             .split(" ")
-            .map((x) => "<option>" + x + "</option>")
+            .map((x) => "<option value=\"" + x + "\">" + (/^(webp|png|jpeg|mp3|wav)$/.test(x) ? x.toUpperCase() : x) + "</option>")
             .join("") +
           "</select></label>"
         : "<p>Gambar akan dikirim ke trace.moe untuk dicocokkan.</p>") +
       (i === 0
         ? '<label>Bitrate (kbps)<input type="number" id="bitrate" min="128" max="50000" placeholder="Otomatis"></label><label>Preset <select id="preset"><option value="medium">Seimbang</option><option value="veryfast">Cepat</option><option value="slow">Hemat ruang</option></select></label><label><input type="checkbox"> Tanpa suara</label>'
         : i === 2
-          ? '<label>Lebar maksimal (px)<input type="number" min="1" max="8192" value="1920"></label><label>Mutu JPEG dan WebP<input id="mutu" type="range" min="5" max="100" value="85"></label>'
+          ? '<label>Lebar maksimal (px)<input type="number" min="1" max="8192" value="1920"></label><label><span id="nilaiMutu">85%</span>Mutu gambar<input id="mutu" type="range" min="5" max="100" value="85"></label>'
           : i === 6
             ? "<p>Gambar JPEG diperkecil bila memungkinkan. Teks dan tautan tetap tersedia.</p>"
             : "") +
-      '<button class="utama">Proses</button></form><div id="keluar"></div>',
+      '<button class="utama">' + judul + '</button></form><div role="status" id="keluar"></div>',
   );
+  siapkanPilihan($("#alat"),i);
   $("#alat").onsubmit = async (e) => {
     e.preventDefault();
     let form = e.currentTarget,
@@ -249,7 +309,7 @@ export function bukaAlat(i) {
           keluar.append(baris);
         }
       } else {
-        if (!window.PDFLib) await import("./vendor/pdf.js");
+        if (i !== 2 && !window.PDFLib) await import("./vendor/pdf.js");
         if (i === 6) {
           const hasil = await padatkan(file, nilai);
           keluar.textContent =
@@ -260,7 +320,7 @@ export function bukaAlat(i) {
           simpan(hasil, "Bento.pdf");
           return;
         }
-        let pdf = await window.PDFLib.PDFDocument.create();
+        let pdf = i === 2 ? null : await window.PDFLib.PDFDocument.create();
         async function halaman(c, mutu) {
           let foto = await pdf.embedJpg(
             await (await blob(c, "jpeg", mutu)).arrayBuffer(),
@@ -277,7 +337,7 @@ export function bukaAlat(i) {
         keluar.textContent = "";
         if (i === 2 || i === 3) {
           for (let f of semua) {
-            let gambar = await createImageBitmap(f),
+            let gambar = await bacaGambar(f),
               skala = Math.min(
                 1,
                 Number(form.querySelector("[type=number]")?.value || 8192) /
@@ -293,7 +353,7 @@ export function bukaAlat(i) {
               ctx.fillRect(0, 0, c.width, c.height);
             }
             ctx.drawImage(gambar, 0, 0, c.width, c.height);
-            gambar.close();
+            gambar.close?.();
             if (i === 2)
               simpan(
                 await blob(c, nilai, Number($("#mutu").value) / 100),
@@ -327,7 +387,7 @@ export function bukaAlat(i) {
           );
       }
     } catch (e) {
-      keluar.textContent = e.message;
+      keluar.textContent = keterangan(e.message);
     } finally {
       tombol.disabled = false;
     }

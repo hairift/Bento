@@ -126,6 +126,7 @@ export function sumberPublik(html, url) {
     judul: judul || penyedia(url),
     jumlah: 1,
     opsi: {},
+    ...(penyedia(url) === "Threads" && media === nilai["og:image"] ? { pratinjau: true } : {}),
     sumber: media,
     langsung: true,
   };

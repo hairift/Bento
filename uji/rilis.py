@@ -12,14 +12,14 @@ with sync_playwright() as mesin:
                 return rute.fulfill(status=404, json={})
             aset = []
             for varian in ["lengkap", "ringan"]:
-                nama = f"Bento-0.5.3-{varian}-debug.apk"
+                nama = f"Bento-0.6.1-{varian}-debug.apk"
                 aset.append(dict(
                     name=nama, state="uploaded", size=4100000,
                     digest="sha256:"+"e"*64,
-                    browser_download_url="https://github.com/hairift/Bento/releases/download/v0.5.3/"+nama,
+                    browser_download_url="https://github.com/hairift/Bento/releases/download/v0.6.1/"+nama,
                 ))
             rute.fulfill(json=[dict(
-                tag_name="v0.5.3", prerelease=True, assets=aset, body="<img src=x>"
+                tag_name="v0.6.1", prerelease=True, assets=aset, body="<img src=x>"
             )])
         tab.route("https://api.github.com/repos/hairift/Bento/releases*", tiruan)
         tab.route("https://api.github.com/repos/hairift/Bento/releases/latest", tiruan)

@@ -30,3 +30,7 @@ Lisensi MIT pada akar repositori mencakup kontribusi asli Bento. Ini bukan jamin
 ## Usulan About GitHub
 
 Pengunduh dan pengolah media berbahasa Indonesia untuk Android, web lokal, dan terminal. Kelola antrean, ubah format, dan buat PDF di perangkat sendiri.
+
+## Mesin APK Lengkap
+
+Gradle mengambil [yt-dlp 2026.12.12](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12) dan memeriksa SHA-256 sebelum pengemasan. Untuk perakitan tanpa jaringan, letakkan distribusi Python bernama yt-dlp di `android/build/mesin/res/raw/ytdlp` sebelum menjalankan Gradle. APK Ringan tidak memerlukannya.

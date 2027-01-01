@@ -2,20 +2,20 @@
 
 <h1 align="center">Bento</h1>
 <p align="center">Simpan media dari tautan dan olah berkas di perangkat sendiri.</p>
-<p align="center"><img alt="Versi 0.5.1 pratinjau" src="https://img.shields.io/badge/versi-0.5.1_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
+<p align="center"><img alt="Versi 0.6.0 pratinjau" src="https://img.shields.io/badge/versi-0.6.0_pratinjau-d74124"> <img alt="Kode MIT" src="https://img.shields.io/badge/kode-MIT-426b52"> <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-426b52"></p>
 
 ## Unduh Android
 
 | Pilih varian | Ukuran | Kegunaan |
 | --- | ---: | --- |
-| [Unduh Lengkap 0.5.1](https://github.com/hairift/Bento/releases/download/v0.5.1/Bento-0.5.1-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
-| [Unduh Ringan 0.5.1](https://github.com/hairift/Bento/releases/download/v0.5.1/Bento-0.5.1-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
+| [Unduh Lengkap 0.6.0](https://github.com/hairift/Bento/releases/download/v0.6.0/Bento-0.6.0-lengkap-debug.apk) | 208 MB | Mengunduh dari halaman yang didukung, mengolah video dan mengekstrak audio |
+| [Unduh Ringan 0.6.0](https://github.com/hairift/Bento/releases/download/v0.6.0/Bento-0.6.0-ringan-debug.apk) | 4,5 MB | Menyimpan berkas dari tautan langsung |
 
-Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.5.1) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.5.1/SHA256SUMS-0.5.1.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.5.1/LISENSI-KOMPONEN-0.5.1.txt)
+Keduanya memerlukan Android 10 atau lebih baru dan dapat dipasang berdampingan. APK memakai **tanda tangan debug** untuk pengujian. Simpan salinan data sebelum berpindah ke paket dengan sertifikat berbeda. [Catatan prarilis](https://github.com/hairift/Bento/releases/tag/v0.6.0) · [SHA-256](https://github.com/hairift/Bento/releases/download/v0.6.0/SHA256SUMS-0.6.0.txt) · [Atribusi](https://github.com/hairift/Bento/releases/download/v0.6.0/LISENSI-KOMPONEN-0.6.0.txt)
 
-**Status pengujian.** Kedua APK 0.5.1 lulus dua putaran navigasi di emulator Android 12 (API 31). Di emulator Android API 36, Ringan pernah berhenti merespons saat menerima input dan saat kehilangan fokus. Perangkat fisik ARM belum diuji. Paket iOS belum tersedia. Periksa [hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md).
+**Status pengujian.** Prarilis 0.6.0 memperbarui mesin APK Lengkap, pemilihan berkas, konversi gambar dan penanganan album TikTok. ANR pernah terjadi di API 36. Pengujian perangkat ARM fisik belum dilakukan. [Hasil uji 18 layanan](docs/layanan.md) dan [perbandingan fitur](replica/parity.md).
 
-Cabang utama memuat pengembangan 0.5.2. Versi ini dapat menampilkan prarilis melalui Cek pembaruan jika belum ada rilis stabil. Di 0.5.1, gunakan tautan unduhan di atas atau buka menu Periksa rilis.
+Gunakan menu Cek pembaruan untuk melihat prarilis saat belum ada versi stabil.
 
 ![Beranda web](docs/web/beranda.png)
 

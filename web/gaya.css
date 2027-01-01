@@ -105,7 +105,7 @@ aside {
   flex-direction: column;
   z-index: 3;
 }
-strong {
+aside strong, header strong {
   display: flex;
   align-items: center;
   font-size: 28px;
@@ -748,4 +748,61 @@ html:not([lang="id"]) .kotak {
 }
 #rilis code {
   overflow-wrap: anywhere;
+}
+
+#alat {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 18px;
+  margin: 20px 0 0;
+  padding: 0;
+  max-width: none;
+  box-shadow: none;
+  outline: none;
+}
+#alat label { margin: 0; font-size: 14px; font-weight: 650; }
+#alat select, #alat input[type=number] {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+#alat input[type=range] { margin: 6px 0 0; width: 100%; padding: 0; height: 30px; accent-color: var(--aksen); }
+#nilaiMutu { float: right; color: var(--aksen); font-variant-numeric: tabular-nums; }
+#alat .pilih-media {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 12px;
+  border: 1px dashed var(--aksen);
+  border-radius: 15px;
+  background: var(--muda);
+}
+.pilih-media:focus-within { outline: 2px solid var(--aksen); outline-offset: 3px; }
+.pilih-media input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pilih-media span { min-width: 0; flex: 1; }
+.pilih-media strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pilih-media small { font-size: 12px; font-weight: 500; }
+.pilih-media b, .pilih-media svg { color: var(--aksen); flex-shrink: 0; }
+.pilih-media img { width: 44px; height: 48px; object-fit: cover; border-radius: 8px; }
+.pilih-media img:not([hidden]) + * { display:none; }
+#alat .utama { min-height: 48px; width: 100%; }
+#keluar:not(:empty) { display: grid; gap: 10px; margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
+#keluar a { display:block; padding: 14px; border-radius: 12px; background: var(--muda); color: var(--aksen); text-align:center; }
+#hasil .baris { gap: 12px; padding: 16px; }
+#hasil .kendala { display:grid; grid-template-columns:minmax(0,1fr); }
+.kendala small { display:block; margin-top:5px; }
+.kendala > div:last-child { display:flex; gap:12px; justify-content:end; }
+.kendala button { padding:10px 14px; min-height:44px; }
+.kendala button:last-child { color:var(--aksen); background:var(--muda); }
+@media (max-width: 540px) {
+  dialog { width:calc(100% - 32px); padding:20px; max-height:88dvh; border-radius:22px; }
+  dialog .judul { gap:12px; }
+  dialog h2 { font-size:19px; line-height:1.35; }
+  #alat { gap:16px; }
+  #alat .pilih-media { gap:10px; }
 }
