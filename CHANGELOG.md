@@ -2,6 +2,8 @@
 
 ## 0.10.0
 
+- Gunakan kolom tautan Android pada API 36 ke atas agar sentuhan dan pengetikan tidak perlu menunggu pemrosesan sentuhan Chromium. Abaikan pengulangan otomatis tombol cetak virtual sambil mempertahankan ketukan terpisah.
+
 - Tambahkan mesin foto Weibo di APK Lengkap dengan pembatasan domain dan pemeriksaan jumlah foto.
 - Pilih sumber luar dari kartu Spotify, Apple Music atau pesan gagal TeraBox. Tautan disalin tanpa parameter pelacakan. Pengguna memutuskan apakah akan menempelkannya di situs.
 - Konfirmasi sumber dan nama berkas sebelum mengantrekan tautan unduh publik dari peramban.

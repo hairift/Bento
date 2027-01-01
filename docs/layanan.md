@@ -1,5 +1,43 @@
 # Hasil uji 18 layanan
 
+## Android Lengkap 0.10.0
+
+Pada build 0.10.0 sebelum perubahan kolom input API 36, di emulator Android 12 API 31 x86_64, **15 dari 18** contoh menghasilkan media terbaca. Pengujian memakai Beranda dengan satu kali tekan Unduh jika tombol tersedia. Pemulihan jaringan otomatis aktif. Android memeriksa dimensi gambar atau keberadaan aliran media, tanpa memutar seluruh berkas. Hasil satu contoh tidak menjamin seluruh unggahan di layanan tersebut.
+
+| Layanan | Hasil | Berkas terbaca | Jumlah byte |
+| --- | --- | ---: | ---: |
+| TikTok | Terbaca | 1 | 783.065 |
+| Instagram | Terbaca | 1 | 763.442 |
+| YouTube | Terbaca | 1 | 1.980.660 |
+| Twitter | Terbaca | 1 | 1.386.503 |
+| Spotify | Hanya katalog | - | - |
+| Apple | Hanya katalog | - | - |
+| SoundCloud | Terbaca | 1 | 1.744.152 |
+| Pinterest | Terbaca | 1 | 3.236.861 |
+| Facebook | Terbaca | 1 | 1.481.322 |
+| Bandcamp | Terbaca | 2 | 9.009.943 |
+| Pixiv | Terbaca | 6 | 503.926 |
+| Bilibili | Terbaca | 1 | 38.026.157 |
+| Douyin | Terbaca | 1 | 4.076.253 |
+| RedNote | Terbaca | 13 | 5.496.295 |
+| Reddit | Terbaca | 1 | 2.699.234 |
+| Threads | Terbaca | 1 | 92.249 |
+| TeraBox | Gagal saat analisis | - | - |
+| Weibo | Terbaca | 1 | 174.376 |
+
+- Foto Weibo diuji terpisah dari 17 layanan lain pada APK yang sama. X memakai video NASA dan Facebook memakai video CNN seperti pada 0.9.0. Threads dan Weibo diuji dengan foto.
+- Spotify dan Apple Music hanya memberikan katalog pada uji otomatis. Contoh TeraBox gagal pada analisis langsung. Pilihan penyedia luar di APK Lengkap memerlukan interaksi pengguna. Tidak ada unduhan penuh terverifikasi untuk ketiganya.
+- Uji terpisah memakai [MP3 CC0 dari MDN](https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3) sebagai masukan dialog penerimaan berkas. Android menyimpan dan mengenali audio 39.868 byte. Uji ini tidak mencakup situs penyedia luar.
+- Uji Chromium dengan penghubung Android simulasi memeriksa pilihan situs, penghapusan parameter pelacakan dan kode akses, serta dialog pada lebar 320 piksel. Sebanyak 68 tes Node lulus. Pemasangan CLI dari 0.9.0 ke 0.10.0 lulus dalam lingkungan terpisah dengan respons GitHub simulasi.
+
+## Pemeriksaan Android 16 API 36
+
+Pada emulator x86_64 1080 × 2340, APK Lengkap awal mengalami ANR saat menyentuh kolom tautan. Android menunggu 5.002 ms pada MotionEvent. Jejak utas utama menunjukkan WebView.onTouchEvent. Kolom URL kini menggunakan EditText pada API 36 ke atas. Perubahan pertama mengatasi penantian pada percobaan berikutnya, tetapi input otomatis cepat masih menghasilkan huruf tambahan. Revisi berikutnya mengabaikan pengulangan tombol cetak virtual dengan repeatCount positif.
+
+Pada pengujian akhir dengan BENTO_UJI_INPUT=1, kedua varian menerima teks bento dengan tepat. Masing-masing lulus satu putaran membuka keyboard, Alat, Beranda, keluar dan kembali tanpa ANR atau crash proses Bento dan tanpa layar hitam pada sampel. Waktu pembukaan aktivitas adalah 6.547 ms untuk Lengkap dan 8.175 ms untuk Ringan. Waktu ini tidak mengukur kesiapan seluruh isi. Gangguan sistem termasuk ANR Pixel Launcher terjadi pada pengujian awal. Perangkat ARM fisik belum diuji.
+
+[Bukti input Lengkap](android/input-lengkap-api36.png) · [Bukti input Ringan](android/input-ringan-api36.png)
+
 ## Android Lengkap 0.9.0
 
 **14 dari 18** contoh menghasilkan berkas yang terbaca pada emulator Android 12 API 31 x86_64. Uji memakai Beranda dan satu kali tekan Unduh ketika pilihan tersedia, tanpa menekan Coba lagi. Pemulihan jaringan otomatis tetap aktif. Pemeriksaan mencakup dimensi gambar atau aliran audio dan video, tanpa memutar seluruh berkas. Hasil satu contoh tidak menjamin seluruh unggahan dapat diakses.

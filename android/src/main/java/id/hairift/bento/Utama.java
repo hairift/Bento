@@ -24,6 +24,17 @@ import org.json.*;
 
 public class Utama extends Activity {
     private WebView layar;
+    private KolomTautan tautanAsli;
+    @JavascriptInterface public boolean kolomAsli(){return Build.VERSION.SDK_INT>=36;}
+    @JavascriptInterface public void teksTautan(String teks){
+        bingkai.post(()->{if(tautanAsli!=null)tautanAsli.isi(teks);});
+    }
+    @JavascriptInterface public void posisiTautan(int x,int y,int w,int h,int ukuran,boolean gelap,String petunjuk){
+        bingkai.post(()->{
+            if(tautanAsli!=null)tautanAsli.letak(x,y,w,h,ukuran,gelap,petunjuk);
+        });
+    }
+
     private ValueCallback<Uri[]> pemilih;
     private final ExecutorService pekerja = Executors.newFixedThreadPool(3);
     private static final String ASAL = "https://appassets.androidplatform.net/";
@@ -254,6 +265,15 @@ public class Utama extends Activity {
         layar.setBackgroundColor(0xfffcfbf8);
         if(pemulihan && bingkai.isHardwareAccelerated())layar.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bingkai.addView(layar,0,new FrameLayout.LayoutParams(-1,-1));
+        if(kolomAsli()){
+            if(tautanAsli!=null)bingkai.removeView(tautanAsli);
+            tautanAsli=new KolomTautan(this,layar);
+            bingkai.addView(tautanAsli,1,new FrameLayout.LayoutParams(1,1));
+            layar.setOnTouchListener((v,aksi)->{
+                if(aksi.getActionMasked()==MotionEvent.ACTION_DOWN && tautanAsli.hasFocus())tautanAsli.clearFocus();
+                return false;
+            });
+        }
         WebSettings opsi = layar.getSettings();
         opsi.setJavaScriptEnabled(true);
         opsi.setDomStorageEnabled(true);

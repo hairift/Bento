@@ -208,7 +208,8 @@ $("#tempel").onclick = async () => {
     kolom.value = ponsel
       ? ponsel.tempel()
       : await navigator.clipboard.readText();
-    kolom.focus();
+    if (asli) ponsel.teksTautan(kolom.value);
+    else kolom.focus();
   } catch {
     pesan("Izinkan akses papan klip atau tempel secara manual.");
   }
@@ -307,8 +308,9 @@ window.bagikan = (s) => {
   if (dialog.open) dialog.close();
   pindah(0);
   kolom.value = s;
+  if (asli) ponsel.teksTautan(s);
   if (tautan(s).length === 1) $("#masuk").requestSubmit();
-  else kolom.focus();
+  else if (!asli) kolom.focus();
 };
 $("#masuk").onsubmit = async (e) => {
   e.preventDefault();
@@ -507,6 +509,7 @@ $("#masuk").onsubmit = async (e) => {
             el.remove();
             if (!$("#hasil").children.length) {
               kolom.value = "";
+              if (asli) ponsel.teksTautan("");
               pindah(1);
             } else pesan("Masuk antrean unduhan");
           } catch (e) {
@@ -1034,8 +1037,40 @@ async function tempelOtomatis() {
     return;
   try {
     let isi = ponsel ? ponsel.tempel() : await navigator.clipboard.readText();
-    if (tautan(isi).length && !kolom.value) kolom.value = isi;
+    if (tautan(isi).length && !kolom.value) {
+      kolom.value = isi;
+      if (asli) ponsel.teksTautan(isi);
+    }
   } catch {}
+}
+const asli = ponsel?.kolomAsli?.();
+if (asli) {
+  let jadwal, terakhir;
+  window.isiDariAndroid = teks => {
+    kolom.value = teks;
+    kolom.oninput();
+  };
+  const tempat = () => {
+    jadwal = null;
+    const r = kolom.getBoundingClientRect(), d = devicePixelRatio;
+    const terlihat = halaman === 0 && !dialog.open && r.width > 0 &&
+      document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === kolom;
+    const posisi = [r.x, r.y, terlihat ? r.width : 0, r.height,
+      parseFloat(getComputedStyle(kolom).fontSize)].map(x => Math.round(x*d));
+    posisi.push(document.body.classList.contains("malam"), kolom.placeholder);
+    const kunci = JSON.stringify(posisi);
+    if (kunci === terakhir) return;
+    terakhir = kunci;
+    ponsel.posisiTautan(...posisi);
+  };
+  const ukur = () => { jadwal ??= requestAnimationFrame(tempat); };
+  new ResizeObserver(ukur).observe(kolom);
+  new MutationObserver(ukur).observe(dialog, {attributes:true, attributeFilter:["open"]});
+  new MutationObserver(ukur).observe(document.body, {attributes:true, attributeFilter:["class"]});
+  document.fonts.ready.then(ukur);
+  window.addEventListener("resize", ukur);
+  document.addEventListener("scroll", ukur, true);
+  ukur();
 }
 window.addEventListener("focus", tempelOtomatis);
 pindah(0);
